@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Impressum | Taviq{% endblock %}
+
+{% block styles %}
+<style>
+.impressum-page { width: min(900px, 100%); margin: 0 auto; padding: 24px 0 48px; color: #263746; }
+.impressum-page h1 { margin-bottom: 24px; font-weight: 800; }
+.impressum-card { padding: 26px; border: 1px solid #dce3e8; border-radius: 14px; background: #fff; line-height: 1.7; box-shadow: 0 8px 28px rgba(24,52,72,.06); }
+.impressum-card h2 { margin: 24px 0 8px; font-size: 1.12rem; font-weight: 750; }
+.impressum-card h2:first-child { margin-top: 0; }
+.impressum-page a { color: #1769aa; }
+.impressum-page .back-link { display: inline-block; margin-top: 24px; font-weight: 700; text-decoration: none; }
+.impressum-note { padding: 12px 14px; border-left: 4px solid #d99a28; background: #fff8e9; border-radius: 6px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="impressum-page">
+    <h1>Impressum</h1>
+    <div class="impressum-card">
+        <h2>Angaben gemäß § 5 Digitale-Dienste-Gesetz (DDG)</h2>
+        <p><strong>Hannes Freitag</strong><br>
+        Hauptverantwortlicher für "Taviq - Patientensimulation"<br>
+        <strong>Anschrift:</strong> <em>Eine Anschrift kann bei Bedarf per Email-Konakt mitgeteilt werden.</em></p>
+
+        <h2>Kontakt</h2>
+        <p>E-Mail: <a href="mailto:mail@hannesfreitag.de">mail@hannesfreitag.de</a></p>
+
+        <h2>Hinweis zur technischen Entwicklung</h2>
+        <p>Der Quellcode von "Taviq - Patientensimulation" wurde mit ChatGPT (OpenAI) erstellt. ChatGPT war maßgeblich an der Konzeption und technischen Entwicklung des Simulators beteiligt. Hannes Freitag hat die fachlichen und inhaltlichen Anforderungen eingebracht und die Ergebnisse, sowohl Code als auch medizinisch,  insbesondere aus fachlicher Sicht geprüft und verantwortet. Falls Codeblöcke oder Funktionen nicht verwendet werden sollten, ist eine Entfernung jederzeit auf Anfrage per Mail möglich.</p>
+
+        
+    </div>
+    <a class="back-link" href="{{ url_for('index') }}">← Zurück zu Taviq - Patientensimulation</a>
+</section>
+{% endblock %}

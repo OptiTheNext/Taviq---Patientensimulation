@@ -1,0 +1,2970 @@
+
+"use strict";
+
+// =========================================
+// SIMULATIONSDATEN
+// =========================================
+
+const vitals = {
+    hr: {
+        name: "Herzfrequenz",
+        current: 80,
+        target: 80,
+        default: 80,
+        min: 0,
+        max: 250,
+        enabled: false
+    },
+
+    bp: {
+        name: "Blutdruck",
+        current: 120,
+        currentSecondary: 80,
+        target: 120,
+        targetSecondary: 80,
+        default: 120,
+        defaultSecondary: 80,
+        min: 0,
+        max: 250,
+        minSecondary: 0,
+        maxSecondary: 150,
+        enabled: false
+    },
+
+    af: {
+        name: "Atemfrequenz",
+        current: 16,
+        target: 16,
+        default: 16,
+        min: 0,
+        max: 60,
+        enabled: false
+    },
+
+    co2: {
+        name: "etCO₂",
+        current: 35,
+        target: 35,
+        default: 35,
+        min: 0,
+        max: 100,
+        enabled: false
+    },
+
+    spo2: {
+        name: "SpO₂",
+        current: 98,
+        target: 98,
+        default: 98,
+        min: 0,
+        max: 100,
+        enabled: false
+    }
+};
+
+
+// =========================================
+// MONITORSICHTBARKEIT
+// =========================================
+
+const vitalVisibility = {
+    hr: false,
+    bp: false,
+    af: false,
+    co2: false,
+    spo2: false
+};
+
+const curveVisibility = {
+    ecg: false,
+    spo2: false,
+    co2: false,
+    art: false,
+    resp: false
+};
+
+
+// =========================================
+// SIMULATIONSSTATUS
+// =========================================
+
+let resuscitationActive = false;
+
+let ecgMode = 6;
+let ecgPatchesConnected = false;
+let defibPadsConnected = false;
+let spo2SensorConnected = true;
+
+
+
+let lastAlarm = null;
+
+let timerStartedAt = null;
+let currentPagerPhase = "waiting";
+let pagerSkipPending = false;
+
+
+// =========================================
+// EKG-PATHOLOGIEN
+// =========================================
+
+let ecgPathologyConfig = {
+    selected: [],
+    avBlock: null,
+    bundleBranchBlock: null,
+    axis: "normal",
+    rhythm: null,
+    pacerThreshold: 50,
+    extrasystoles: {
+        sves: 0,
+        ves: 0
+    }
+};
+
+
+// =========================================
+// VITALWERT-ÜBERTRAGUNG
+// =========================================
+
+const MIN_BP_GAP = 20;
+
+const TRANSITION_TICK_MS = 100;
+const TRANSITION_SEND_INTERVAL = 1000;
+
+let vitalTransition = null;
+let vitalTransitionInterval = null;
+
+
+// =========================================
+// HTML-ELEMENTE
+// =========================================
+
+const pagerSkipButton = document.getElementById("pagerSkipButton");
+
+const runtimeDisplay = document.getElementById("runtime");
+
+const durationSlider = document.getElementById("durationSlider");
+const durationDisplay = document.getElementById("durationDisplay");
+
+const transferProgress = document.getElementById("transferProgress");
+const transferStatus = document.getElementById("transferStatus");
+const transferPercent = document.getElementById("transferPercent");
+const transferProgressBar = document.getElementById("transferProgressBar");
+const transferProgressTrack = document.getElementById("transferProgressTrack");
+const transferRemaining = document.getElementById("transferRemaining");
+
+const resusButton = document.getElementById("resusButton");
+const resusStatus = document.getElementById("resusStatus");
+
+const ecgModeButton = document.getElementById("ecgModeButton");
+const patchButton = document.getElementById("patchButton");
+const defibPadsButton = document.getElementById("defibPadsButton");
+
+const spo2SensorButton = document.getElementById("spo2SensorButton");
+
+const sendButton = document.getElementById("sendButton");
+const backButton = document.getElementById("backButton");
+
+const toast = document.getElementById("toast");
+
+const simulationStatus = document.querySelector(".simulation-status");
+
+
+// Alarmierung
+
+const alarmOpenButton = document.getElementById("alarmOpenButton");
+const alarmModal = document.getElementById("alarmModal");
+const alarmCloseButton = document.getElementById("alarmCloseButton");
+const alarmCancelButton = document.getElementById("alarmCancelButton");
+const alarmForm = document.getElementById("alarmForm");
+
+const alarmKeyword = document.getElementById("alarmKeyword");
+const alarmInfo = document.getElementById("alarmInfo");
+const alarmAddress = document.getElementById("alarmAddress");
+
+
+// =========================================
+// TOAST-NACHRICHT
+// =========================================
+
+let toastTimeout;
+
+function showToast(message) {
+
+    if (!toast) return;
+
+    toast.textContent = message;
+    toast.classList.add("show");
+
+    clearTimeout(toastTimeout);
+
+    toastTimeout = setTimeout(() => {
+        toast.classList.remove("show");
+    }, 2500);
+}
+
+
+// =========================================
+// SOCKET.IO – VERBINDUNG
+// =========================================
+
+let controlSocket = null;
+
+
+function updateConnectionStatus(connected, message) {
+
+    if (!simulationStatus) return;
+
+    const dot = simulationStatus.querySelector(".status-dot");
+    const label = simulationStatus.querySelector(".simulation-status-label");
+
+    if (label) label.textContent = connected ? "Verbunden" : "Verbindung getrennt – erneut verbinden";
+    simulationStatus.classList.toggle("is-disconnected", !connected);
+    simulationStatus.setAttribute("aria-label", connected ? "Verbunden" : "Verbindung getrennt – zum Wiederverbinden klicken");
+
+    if (dot) {
+        dot.classList.toggle("connected", connected);
+        dot.classList.toggle("disconnected", !connected);
+    }
+}
+
+// Bei einer unterbrochenen Dozentenverbindung kann der Statusknopf
+// eine erneute Socket-Verbindung anstoßen.
+if (simulationStatus) {
+    simulationStatus.addEventListener("click", () => {
+        if (controlSocket && !controlSocket.connected) {
+            simulationStatus.disabled = true;
+            controlSocket.connect();
+            window.setTimeout(() => { simulationStatus.disabled = false; }, 1200);
+        }
+    });
+}
+
+
+// =========================================
+// PAGERSTATUS EMPFANGEN
+// =========================================
+
+function handlePagerState(state) {
+
+    if (!state) return;
+
+    console.log("Pagerstatus empfangen:", state);
+
+    currentPagerPhase = state.phase || "waiting";
+
+    if (state.timer_started_at !== undefined) {
+
+        timerStartedAt = state.timer_started_at;
+
+        updateRuntime();
+    }
+
+    updatePagerSkipButton();
+}
+
+
+// =========================================
+// PAGER-BUTTON AKTUALISIEREN
+// =========================================
+
+function updatePagerSkipButton() {
+
+    if (!pagerSkipButton) return;
+
+    const alreadyStarted = currentPagerPhase !== "waiting";
+
+    pagerSkipButton.disabled =
+        alreadyStarted || pagerSkipPending;
+
+    pagerSkipButton.classList.toggle(
+        "pager-skipped",
+        currentPagerPhase === "monitor"
+    );
+
+    pagerSkipButton.classList.toggle(
+        "is-pending",
+        pagerSkipPending
+    );
+
+    if (currentPagerPhase === "monitor") {
+
+        pagerSkipButton.innerHTML =
+            '<i data-lucide="check"></i><span>Pager übersprungen</span>';
+
+    } else if (pagerSkipPending) {
+
+        pagerSkipButton.innerHTML =
+            '<i data-lucide="loader-circle"></i><span>Wird übersprungen ...</span>';
+
+    } else {
+
+        pagerSkipButton.innerHTML =
+            '<i data-lucide="fast-forward"></i><span>Pager überspringen</span>';
+    }
+
+    refreshIcons();
+}
+
+
+// =========================================
+// SOCKET INITIALISIEREN
+// =========================================
+
+function initializeSocket() {
+
+    const config = window.SIMULATION_SESSION;
+
+    if (!config || !config.id || config.role !== "instructor") {
+
+        console.error(
+            "Socket.IO: Keine gültige Instructor-Sitzung gefunden.",
+            config
+        );
+
+        updateConnectionStatus(false, "Keine Sitzung");
+
+        return;
+    }
+
+    const token = sessionStorage.getItem(
+        `simulation:${config.id}:token`
+    );
+
+    if (!token) {
+
+        console.error("Socket.IO: Sitzungstoken fehlt.");
+
+        updateConnectionStatus(false, "Token fehlt");
+
+        return;
+    }
+
+    if (!window.io) {
+
+        console.error("Socket.IO-Client wurde nicht geladen.");
+
+        updateConnectionStatus(false, "Socket.IO fehlt");
+
+        return;
+    }
+
+    controlSocket = io({
+        auth: {
+            session_id: config.id,
+            role: config.role,
+            token: token
+        }
+    });
+
+    controlSocket.on("connect", () => {
+
+        console.log(
+            "Socket.IO verbunden:",
+            controlSocket.id
+        );
+
+        updateConnectionStatus(true, "Verbunden");
+
+        sendSimulationData("Monitor verbunden.");
+    });
+
+
+    controlSocket.on("connect_error", error => {
+
+        console.error(
+            "Socket.IO-Verbindungsfehler:",
+            error.message
+        );
+
+        updateConnectionStatus(false, "Verbindungsfehler");
+    });
+
+
+    controlSocket.on("disconnect", reason => {
+
+        console.warn(
+            "Socket.IO getrennt:",
+            reason
+        );
+
+        updateConnectionStatus(false, "Getrennt");
+    });
+
+
+    controlSocket.on("pager_state", handlePagerState);
+}
+
+
+// =========================================
+// SIMULATIONSDATEN ERSTELLEN
+// =========================================
+
+function getSimulationData() {
+
+    return {
+
+        timestamp: new Date().toISOString(),
+
+        runtime: runtimeDisplay
+            ? runtimeDisplay.textContent
+            : "00:00",
+
+        duration: durationSlider
+            ? Number(durationSlider.value)
+            : 60,
+
+        resuscitation: resuscitationActive,
+
+        ecgMode: ecgMode,
+        ecgPathologies: JSON.parse(
+            JSON.stringify(ecgPathologyConfig)
+        ),
+
+        ecgPatchesConnected: ecgPatchesConnected,
+        defibPadsConnected: defibPadsConnected,
+
+        spo2SensorConnected: spo2SensorConnected,
+
+        alarm: lastAlarm,
+
+        visibility: {
+            vitals: { ...vitalVisibility },
+            curves: { ...curveVisibility }
+        },
+
+        vitals: {
+
+            hr: {
+                current: vitals.hr.current,
+                target: vitals.hr.target,
+                enabled: vitals.hr.enabled
+            },
+
+            bp: {
+                currentSystolic: vitals.bp.current,
+                currentDiastolic: vitals.bp.currentSecondary,
+                targetSystolic: vitals.bp.target,
+                targetDiastolic: vitals.bp.targetSecondary,
+                enabled: vitals.bp.enabled
+            },
+
+            af: {
+                current: vitals.af.current,
+                target: vitals.af.target,
+                enabled: vitals.af.enabled
+            },
+
+            co2: {
+                current: vitals.co2.current,
+                target: vitals.co2.target,
+                enabled: vitals.co2.enabled
+            },
+
+            spo2: {
+                current: vitals.spo2.current,
+                target: vitals.spo2.target,
+                enabled: vitals.spo2.enabled
+            }
+        }
+    };
+}
+
+
+// =========================================
+// SIMULATIONSDATEN ÜBER SOCKET.IO SENDEN
+// =========================================
+
+function sendSimulationData(
+    successMessage = "Simulation erfolgreich übertragen.",
+    silent = false
+) {
+
+    if (!controlSocket) {
+
+        if (!silent) {
+            showToast("Keine Socket-Verbindung vorhanden.");
+        }
+
+        console.error("Keine Socket.IO-Verbindung initialisiert.");
+
+        return;
+    }
+
+    if (!controlSocket.connected) {
+
+        if (!silent) {
+            showToast("Verbindung zum Monitor nicht verfügbar.");
+        }
+
+        console.error("Socket.IO ist momentan nicht verbunden.");
+
+        return;
+    }
+
+    const simulationData = getSimulationData();
+
+    console.log(
+        "Sende Simulationsdaten:",
+        simulationData
+    );
+
+    controlSocket.emit(
+        "simulation_update",
+        simulationData,
+        response => {
+
+            console.log(
+                "Antwort des Servers:",
+                response
+            );
+
+            if (response && response.success) {
+
+                if (!silent) {
+                    showToast(successMessage);
+                }
+
+            } else {
+
+                console.error(
+                    "Server hat die Übertragung abgelehnt:",
+                    response
+                );
+
+                showToast("Übertragung fehlgeschlagen.");
+            }
+        }
+    );
+}
+
+
+// =========================================
+// LUCIDE ICONS
+// =========================================
+
+function refreshIcons() {
+
+    if (window.lucide) {
+        window.lucide.createIcons();
+    }
+}
+
+
+// =========================================
+// AUGEN-BUTTON DARSTELLUNG
+// =========================================
+
+function updateEyeButton(button, visible, label) {
+
+    if (!button) return;
+
+    if (visible) {
+
+        button.classList.remove("inactive");
+        button.classList.add("active");
+
+        button.title = `${label}: Anzeige aktiviert`;
+
+        button.innerHTML = '<i data-lucide="eye"></i>';
+
+    } else {
+
+        button.classList.remove("active");
+        button.classList.add("inactive");
+
+        button.title = `${label}: Anzeige deaktiviert`;
+
+        button.innerHTML = '<i data-lucide="eye-off"></i>';
+    }
+
+    refreshIcons();
+}
+
+
+// =========================================
+// KOMBINIERTE MONITORSICHTBARKEIT
+// =========================================
+
+const visibilityGroups = {
+
+    spo2: {
+        label: "SpO₂",
+        vitals: ["hr", "spo2"],
+        curves: ["spo2"]
+    },
+
+    ecg: {
+        label: "EKG",
+        vitals: [],
+        curves: ["ecg"]
+    },
+
+    co2: {
+        label: "CO₂",
+        vitals: ["co2"],
+        curves: ["co2"]
+    },
+
+    af: {
+        label: "Atemfrequenz",
+        vitals: ["af"],
+        curves: ["resp"]
+    },
+
+    bp: {
+        label: "Blutdruck",
+        vitals: ["bp"],
+        curves: ["art"]
+    }
+};
+
+
+// =========================================
+// AUGEN-BUTTONS INITIALISIEREN
+// =========================================
+
+document.querySelectorAll(".eye-button[data-visibility]").forEach(button => {
+
+    const key = button.dataset.visibility;
+    const group = visibilityGroups[key];
+
+    if (!group) return;
+
+    const isVisible = () => {
+
+        const vitalStates = group.vitals.map(
+            vital => vitalVisibility[vital]
+        );
+
+        const curveStates = group.curves.map(
+            curve => curveVisibility[curve]
+        );
+
+        return [...vitalStates, ...curveStates].every(
+            state => state === true
+        );
+    };
+
+    updateEyeButton(
+        button,
+        isVisible(),
+        group.label
+    );
+
+    button.addEventListener("click", () => {
+
+        const newVisibility = !isVisible();
+
+        group.vitals.forEach(vital => {
+            vitalVisibility[vital] = newVisibility;
+        });
+
+        group.curves.forEach(curve => {
+            curveVisibility[curve] = newVisibility;
+        });
+
+        updateEyeButton(
+            button,
+            newVisibility,
+            group.label
+        );
+
+        sendSimulationData(
+            `${group.label}-Anzeige aktualisiert.`
+        );
+    });
+});
+
+
+// =========================================
+// KURVEN SICHTBARKEIT
+// =========================================
+
+const curveLabels = {
+    ecg: "EKG",
+    spo2: "SpO₂",
+    co2: "CO₂",
+    art: "ART",
+    resp: "RESP"
+};
+
+
+document.querySelectorAll(".eye-button[data-curve]").forEach(button => {
+
+    const key = button.dataset.curve;
+
+    updateEyeButton(
+        button,
+        curveVisibility[key] === true,
+        curveLabels[key] || key
+    );
+
+    button.addEventListener("click", () => {
+
+        if (!(key in curveVisibility)) return;
+
+        curveVisibility[key] = !curveVisibility[key];
+
+        updateEyeButton(
+            button,
+            curveVisibility[key],
+            curveLabels[key] || key
+        );
+
+        sendSimulationData("Kurvenanzeige aktualisiert.");
+    });
+});
+
+
+// =========================================
+// SIMULATIONSZEIT
+// =========================================
+
+function updateRuntime() {
+
+    if (!runtimeDisplay) return;
+
+    if (timerStartedAt === null || timerStartedAt === undefined) {
+
+        runtimeDisplay.textContent = "00:00";
+
+        return;
+    }
+
+    const elapsed = Math.max(
+        0,
+        Math.floor(Date.now() / 1000 - timerStartedAt)
+    );
+
+    const hours = Math.floor(elapsed / 3600);
+    const minutes = Math.floor((elapsed % 3600) / 60);
+    const seconds = elapsed % 60;
+
+    if (hours > 0) {
+
+        runtimeDisplay.textContent =
+            `${String(hours).padStart(2, "0")}:` +
+            `${String(minutes).padStart(2, "0")}:` +
+            `${String(seconds).padStart(2, "0")}`;
+
+    } else {
+
+        runtimeDisplay.textContent =
+            `${String(minutes).padStart(2, "0")}:` +
+            `${String(seconds).padStart(2, "0")}`;
+    }
+}
+
+updateRuntime();
+
+setInterval(updateRuntime, 1000);
+
+
+// =========================================
+// ZEITSTEUERUNG
+// =========================================
+
+function formatDuration(seconds) {
+
+    seconds = Math.max(0, Math.round(seconds));
+
+    if (seconds === 0) return "0 Sekunden";
+
+    if (seconds < 60) {
+        return seconds === 1
+            ? "1 Sekunde"
+            : `${seconds} Sekunden`;
+    }
+
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = seconds % 60;
+
+    if (remainingSeconds === 0) {
+        return minutes === 1
+            ? "1 Minute"
+            : `${minutes} Minuten`;
+    }
+
+    return `${minutes} Min. ${remainingSeconds} Sek.`;
+}
+
+
+function updateDuration() {
+
+    if (!durationSlider || !durationDisplay) return;
+
+    const value = Number(durationSlider.value);
+
+    const min = Number(durationSlider.min);
+    const max = Number(durationSlider.max);
+
+    const percentage =
+        ((value - min) / (max - min)) * 100;
+
+    durationSlider.style.background = `
+        linear-gradient(
+            to right,
+            #398dcc 0%,
+            #398dcc ${percentage}%,
+            #dddddd ${percentage}%,
+            #dddddd 100%
+        )
+    `;
+
+    durationDisplay.textContent = formatDuration(value);
+}
+
+
+if (durationSlider) {
+
+    durationSlider.addEventListener("input", updateDuration);
+
+    updateDuration();
+}
+
+
+// =========================================
+// VITALWERTE ANZEIGEN
+// =========================================
+
+function updateVitalDisplay(key) {
+
+    const vital = vitals[key];
+
+    if (!vital) return;
+
+    const transitioning = vitalTransition !== null;
+
+    if (key === "bp") {
+
+        const systolic = transitioning
+            ? vital.current
+            : vital.target;
+
+        const diastolic = transitioning
+            ? vital.currentSecondary
+            : vital.targetSecondary;
+
+        const element = document.getElementById("bpValue");
+
+        if (element) {
+            element.textContent = `${systolic}/${diastolic}`;
+        }
+
+    } else {
+
+        const element = document.getElementById(`${key}Value`);
+
+        if (element) {
+            element.textContent = transitioning
+                ? vital.current
+                : vital.target;
+        }
+    }
+}
+
+
+// =========================================
+// BLUTDRUCK-SICHERHEIT
+// =========================================
+
+function setBloodPressureTarget(sys, dia, changed = "sys") {
+
+    const sysSlider = document.getElementById("bpSysSlider");
+    const diaSlider = document.getElementById("bpDiaSlider");
+
+    if (!sysSlider || !diaSlider) return;
+
+    const sysMin = Number(sysSlider.min);
+    const sysMax = Number(sysSlider.max);
+    const diaMin = Number(diaSlider.min);
+    const diaMax = vitals.bp.maxSecondary;
+
+    sys = Math.round(Number(sys));
+    dia = Math.round(Number(dia));
+
+    sys = Math.max(sysMin, Math.min(sysMax, sys));
+    dia = Math.max(diaMin, Math.min(diaMax, dia));
+
+    if (dia > sys - MIN_BP_GAP) {
+        dia = Math.max(diaMin, sys - MIN_BP_GAP);
+    }
+
+    sysSlider.value = sys;
+    diaSlider.value = dia;
+
+    vitals.bp.target = sys;
+    vitals.bp.targetSecondary = dia;
+
+    updateVitalDisplay("bp");
+}
+
+
+// =========================================
+// VITALPARAMETER SCHIEBEREGLER
+// =========================================
+
+function updateVitalFromSlider(key, changed = null) {
+
+    const vital = vitals[key];
+
+    if (!vital) return;
+
+    if (key === "bp") {
+
+        const sysSlider = document.getElementById("bpSysSlider");
+        const diaSlider = document.getElementById("bpDiaSlider");
+
+        if (!sysSlider || !diaSlider) return;
+
+        setBloodPressureTarget(
+            Number(sysSlider.value),
+            Number(diaSlider.value),
+            changed
+        );
+
+    } else {
+
+        const slider = document.getElementById(`${key}Slider`);
+
+        if (!slider) return;
+
+        vital.target = Number(slider.value);
+
+        updateVitalDisplay(key);
+    }
+}
+
+
+Object.keys(vitals).forEach(key => {
+
+    if (key === "bp") {
+
+        const sysSlider = document.getElementById("bpSysSlider");
+        const diaSlider = document.getElementById("bpDiaSlider");
+
+        if (sysSlider) {
+
+            sysSlider.min = MIN_BP_GAP;
+
+            sysSlider.addEventListener("input", () => {
+                updateVitalFromSlider("bp", "sys");
+            });
+        }
+
+        if (diaSlider) {
+
+            diaSlider.addEventListener("input", () => {
+                updateVitalFromSlider("bp", "dia");
+            });
+        }
+
+        setBloodPressureTarget(
+            vitals.bp.target,
+            vitals.bp.targetSecondary,
+            "sys"
+        );
+
+    } else {
+
+        const slider = document.getElementById(`${key}Slider`);
+
+        if (slider) {
+
+            slider.addEventListener("input", () => {
+                updateVitalFromSlider(key);
+            });
+        }
+    }
+});
+
+
+// =========================================
+// VITALWERTE ÜBERTRAGUNG
+// =========================================
+
+function setVitalControlsDisabled(disabled) {
+
+    document.querySelectorAll(
+        ".vital-card input[type='range'], .options-menu button"
+    ).forEach(element => {
+        element.disabled = disabled;
+    });
+
+    if (durationSlider) {
+        durationSlider.disabled = disabled;
+    }
+}
+
+
+// =========================================
+// FORTSCHRITTSANZEIGE
+// =========================================
+
+function updateTransferProgress(progress, remaining) {
+
+    if (!transferProgress) return;
+
+    const percentage = Math.round(
+        Math.max(0, Math.min(1, progress)) * 100
+    );
+
+    transferProgress.hidden = false;
+
+    if (transferProgressBar) {
+        transferProgressBar.style.width = `${percentage}%`;
+    }
+
+    if (transferPercent) {
+        transferPercent.textContent = `${percentage} %`;
+    }
+
+    if (transferProgressTrack) {
+        transferProgressTrack.setAttribute(
+            "aria-valuenow",
+            percentage
+        );
+    }
+
+    if (transferRemaining) {
+        transferRemaining.textContent = remaining;
+    }
+}
+
+
+// =========================================
+// INTERPOLATION
+// =========================================
+
+function interpolateValue(start, target, progress) {
+
+    return Math.round(
+        start + (target - start) * progress
+    );
+}
+
+
+// =========================================
+// ZWISCHENWERTE ANWENDEN
+// =========================================
+
+function applyTransitionValues(values) {
+
+    vitals.hr.current = values.hr;
+
+    vitals.bp.current = values.bpSys;
+
+    vitals.bp.currentSecondary = Math.max(
+        0,
+        Math.min(
+            values.bpDia,
+            values.bpSys - MIN_BP_GAP
+        )
+    );
+
+    vitals.af.current = values.af;
+    vitals.co2.current = values.co2;
+    vitals.spo2.current = values.spo2;
+
+    Object.keys(vitals).forEach(key => {
+        updateVitalDisplay(key);
+    });
+}
+
+
+// =========================================
+// ZEITGESTEUERTE ÜBERTRAGUNG STARTEN
+// =========================================
+
+function startVitalTransition() {
+
+    if (!controlSocket || !controlSocket.connected) {
+
+        showToast("Keine Verbindung zum Monitor.");
+
+        return;
+    }
+
+    const durationSeconds = Number(
+        durationSlider ? durationSlider.value : 0
+    );
+
+    const durationMs = durationSeconds * 1000;
+
+    const start = {
+        hr: vitals.hr.current,
+        bpSys: vitals.bp.current,
+        bpDia: vitals.bp.currentSecondary,
+        af: vitals.af.current,
+        co2: vitals.co2.current,
+        spo2: vitals.spo2.current
+    };
+
+    const target = {
+        hr: vitals.hr.target,
+        bpSys: vitals.bp.target,
+        bpDia: vitals.bp.targetSecondary,
+        af: vitals.af.target,
+        co2: vitals.co2.target,
+        spo2: vitals.spo2.target
+    };
+
+    if (durationMs <= 0) {
+
+        applyTransitionValues(target);
+
+        sendSimulationData(
+            "Vitalwerte sofort übertragen."
+        );
+
+        updateTransferProgress(
+            1,
+            "Alle Zielwerte erreicht"
+        );
+
+        if (transferStatus) {
+            transferStatus.textContent =
+                "Übertragung abgeschlossen";
+        }
+
+        showToast("Vitalwerte übertragen.");
+
+        return;
+    }
+
+    vitalTransition = {
+        start: start,
+        target: target,
+        startedAt: Date.now(),
+        durationMs: durationMs,
+        lastSentSecond: -1
+    };
+
+    setVitalControlsDisabled(true);
+
+    if (sendButton) {
+
+        sendButton.classList.add("canceling");
+
+        sendButton.innerHTML =
+            '<i data-lucide="x"></i> Abbrechen';
+    }
+
+    if (transferStatus) {
+        transferStatus.textContent =
+            "Vitalwerte werden angepasst";
+    }
+
+    showToast("Zeitgesteuerte Übertragung gestartet.");
+
+    refreshIcons();
+
+    updateTransferProgress(
+        0,
+        `Verbleibend: ${formatDuration(durationSeconds)}`
+    );
+
+    updateVitalTransition();
+
+    vitalTransitionInterval = setInterval(
+        updateVitalTransition,
+        TRANSITION_TICK_MS
+    );
+}
+
+
+// =========================================
+// ÜBERTRAGUNG AKTUALISIEREN
+// =========================================
+
+function updateVitalTransition() {
+
+    if (!vitalTransition) return;
+
+    const transition = vitalTransition;
+
+    const elapsed = Math.max(
+        0,
+        Date.now() - transition.startedAt
+    );
+
+    const progress = Math.min(
+        1,
+        elapsed / transition.durationMs
+    );
+
+    const values = {
+
+        hr: interpolateValue(
+            transition.start.hr,
+            transition.target.hr,
+            progress
+        ),
+
+        bpSys: interpolateValue(
+            transition.start.bpSys,
+            transition.target.bpSys,
+            progress
+        ),
+
+        bpDia: interpolateValue(
+            transition.start.bpDia,
+            transition.target.bpDia,
+            progress
+        ),
+
+        af: interpolateValue(
+            transition.start.af,
+            transition.target.af,
+            progress
+        ),
+
+        co2: interpolateValue(
+            transition.start.co2,
+            transition.target.co2,
+            progress
+        ),
+
+        spo2: interpolateValue(
+            transition.start.spo2,
+            transition.target.spo2,
+            progress
+        )
+    };
+
+    applyTransitionValues(values);
+
+    const remainingSeconds = Math.ceil(
+        (transition.durationMs - elapsed) / 1000
+    );
+
+    updateTransferProgress(
+        progress,
+        `Verbleibend: ${formatDuration(remainingSeconds)}`
+    );
+
+    const elapsedWholeSeconds = Math.floor(
+        elapsed / 1000
+    );
+
+    if (
+        elapsedWholeSeconds > transition.lastSentSecond ||
+        progress >= 1
+    ) {
+
+        transition.lastSentSecond = elapsedWholeSeconds;
+
+        sendSimulationData(
+            "Zwischenwerte übertragen.",
+            true
+        );
+    }
+
+    if (progress >= 1) {
+        finishVitalTransition();
+    }
+}
+
+
+// =========================================
+// ÜBERTRAGUNG ABSCHLIESSEN
+// =========================================
+
+function finishVitalTransition() {
+
+    if (!vitalTransition) return;
+
+    if (vitalTransitionInterval !== null) {
+
+        clearInterval(vitalTransitionInterval);
+
+        vitalTransitionInterval = null;
+    }
+
+    const target = vitalTransition.target;
+
+    applyTransitionValues(target);
+
+    sendSimulationData(
+        "Vitalwerte vollständig übertragen.",
+        true
+    );
+
+    vitalTransition = null;
+
+    setVitalControlsDisabled(false);
+
+    if (sendButton) {
+
+        sendButton.classList.remove("canceling");
+
+        sendButton.innerHTML =
+            '<i data-lucide="send"></i> Senden';
+    }
+
+    if (transferStatus) {
+        transferStatus.textContent =
+            "Übertragung abgeschlossen";
+    }
+
+    updateTransferProgress(
+        1,
+        "Alle Zielwerte erreicht"
+    );
+
+    refreshIcons();
+
+    showToast("Vitalwerte vollständig übertragen.");
+}
+
+
+// =========================================
+// ÜBERTRAGUNG ABBRECHEN
+// =========================================
+
+function cancelVitalTransition() {
+
+    if (!vitalTransition) return;
+
+    if (vitalTransitionInterval !== null) {
+
+        clearInterval(vitalTransitionInterval);
+
+        vitalTransitionInterval = null;
+    }
+
+    Object.keys(vitals).forEach(key => {
+        vitals[key].target = vitals[key].current;
+    });
+
+    vitals.bp.targetSecondary =
+        vitals.bp.currentSecondary;
+
+    ["hr", "af", "co2", "spo2"].forEach(key => {
+
+        const slider = document.getElementById(`${key}Slider`);
+
+        if (slider) {
+            slider.value = vitals[key].current;
+        }
+    });
+
+    setBloodPressureTarget(
+        vitals.bp.current,
+        vitals.bp.currentSecondary,
+        "sys"
+    );
+
+    vitalTransition = null;
+
+    setVitalControlsDisabled(false);
+
+    if (sendButton) {
+
+        sendButton.classList.remove("canceling");
+
+        sendButton.innerHTML =
+            '<i data-lucide="send"></i> Senden';
+    }
+
+    Object.keys(vitals).forEach(key => {
+        updateVitalDisplay(key);
+    });
+
+    if (transferStatus) {
+        transferStatus.textContent =
+            "Übertragung abgebrochen";
+    }
+
+    if (transferRemaining) {
+        transferRemaining.textContent =
+            "Aktuelle Werte beibehalten";
+    }
+
+    refreshIcons();
+
+    sendSimulationData(
+        "Aktuelle Werte beibehalten.",
+        true
+    );
+
+    showToast("Wertübertragung abgebrochen.");
+}
+
+
+// =========================================
+// SENDEN / ABBRECHEN
+// =========================================
+
+function toggleVitalTransition() {
+
+    if (vitalTransition !== null) {
+        cancelVitalTransition();
+    } else {
+        startVitalTransition();
+    }
+}
+
+
+// =========================================
+// EKG-PATCHES
+// =========================================
+
+if (patchButton) {
+
+    patchButton.addEventListener("click", () => {
+
+        ecgPatchesConnected = !ecgPatchesConnected;
+
+        if (ecgPatchesConnected) {
+
+            patchButton.classList.remove("disconnected");
+            patchButton.classList.add("connected");
+
+            patchButton.title = "EKG-Patches angeschlossen";
+
+            showToast("EKG-Patches angeschlossen.");
+
+        } else {
+
+            patchButton.classList.remove("connected");
+            patchButton.classList.add("disconnected");
+
+            patchButton.title = "EKG-Patches nicht angeschlossen";
+
+            showToast("EKG-Patches getrennt.");
+        }
+    });
+}
+
+// =========================================
+// DEFIBRILLATIONSELEKTRODEN
+// =========================================
+
+if (defibPadsButton) {
+
+    defibPadsButton.addEventListener("click", () => {
+
+        defibPadsConnected = !defibPadsConnected;
+
+        if (defibPadsConnected) {
+
+            defibPadsButton.classList.remove("disconnected");
+            defibPadsButton.classList.add("connected");
+
+            defibPadsButton.title =
+                "Defibrillationselektroden angeschlossen";
+
+        } else {
+
+            defibPadsButton.classList.remove("connected");
+            defibPadsButton.classList.add("disconnected");
+
+            defibPadsButton.title =
+                "Defibrillationselektroden nicht angeschlossen";
+        }
+
+        sendSimulationData(
+            defibPadsConnected
+                ? "Defibrillationselektroden angeschlossen."
+                : "Defibrillationselektroden entfernt."
+        );
+    });
+}
+
+
+// =========================================
+// OPTIONS-MENÜS
+// =========================================
+
+document.querySelectorAll(".options-button").forEach(button => {
+
+    button.addEventListener("click", event => {
+
+        event.stopPropagation();
+
+        const key = button.dataset.menu;
+        const menu = document.getElementById(`menu-${key}`);
+
+        if (!menu) return;
+
+        document.querySelectorAll(".options-menu").forEach(otherMenu => {
+
+            if (otherMenu !== menu) {
+                otherMenu.classList.remove("show");
+            }
+        });
+
+        menu.classList.toggle("show");
+    });
+});
+
+
+document.addEventListener("click", event => {
+
+    if (
+        !event.target.closest(".options-menu") &&
+        !event.target.closest(".options-button")
+    ) {
+
+        document.querySelectorAll(".options-menu").forEach(menu => {
+            menu.classList.remove("show");
+        });
+    }
+});
+
+
+// =========================================
+// MINIMALWERT / MAXIMALWERT / RESET
+// =========================================
+
+document.querySelectorAll(".options-menu button").forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        const key = button.dataset.vital;
+        const action = button.dataset.action;
+
+        const vital = vitals[key];
+
+        if (!vital || vitalTransition !== null) return;
+
+        if (key === "bp") {
+
+            const sysSlider = document.getElementById("bpSysSlider");
+            const diaSlider = document.getElementById("bpDiaSlider");
+
+            if (!sysSlider || !diaSlider) return;
+
+            if (action === "min") {
+
+                setBloodPressureTarget(MIN_BP_GAP, 0, "sys");
+
+            } else if (action === "max") {
+
+                setBloodPressureTarget(
+                    Number(sysSlider.max),
+                    vital.maxSecondary,
+                    "sys"
+                );
+
+            } else if (action === "reset") {
+
+                setBloodPressureTarget(
+                    vital.default,
+                    vital.defaultSecondary,
+                    "sys"
+                );
+            }
+
+        } else {
+
+            const slider = document.getElementById(`${key}Slider`);
+
+            if (!slider) return;
+
+            if (action === "min") {
+                vital.target = vital.min;
+            } else if (action === "max") {
+                vital.target = Number(slider.max);
+            } else if (action === "reset") {
+                vital.target = vital.default;
+            }
+
+            slider.value = vital.target;
+
+            updateVitalDisplay(key);
+        }
+
+        document.querySelectorAll(".options-menu").forEach(menu => {
+            menu.classList.remove("show");
+        });
+
+        showToast(`${vital.name} angepasst.`);
+    });
+});
+
+
+// =========================================
+// EKG-ABLEITUNG
+// =========================================
+
+if (ecgModeButton) {
+
+    ecgModeButton.addEventListener("click", () => {
+
+        ecgMode = ecgMode === 6 ? 12 : 6;
+
+        ecgModeButton.textContent = `${ecgMode}-Kanal`;
+
+        showToast(`EKG-Ableitung auf ${ecgMode}-Kanal gestellt.`);
+
+        sendSimulationData(
+            `EKG-Modus auf ${ecgMode}-Kanal gestellt.`
+        );
+    });
+}
+
+
+// =========================================
+// SPO2-SENSOR
+// =========================================
+
+if (spo2SensorButton) {
+
+    spo2SensorButton.addEventListener("click", () => {
+
+        spo2SensorConnected = !spo2SensorConnected;
+
+        if (spo2SensorConnected) {
+
+            spo2SensorButton.textContent = "Sensor angeschlossen";
+            spo2SensorButton.classList.remove("disconnected");
+
+            showToast("SpO₂-Sensor angeschlossen.");
+
+        } else {
+
+            spo2SensorButton.textContent = "Sensor getrennt";
+            spo2SensorButton.classList.add("disconnected");
+
+            showToast("SpO₂-Sensor getrennt.");
+        }
+    });
+}
+
+
+// =========================================
+// REANIMATION – ZENTRALE STEUERUNG
+// =========================================
+
+const resusModal = document.getElementById("resusModal");
+
+
+// =========================================
+// REANIMATIONSSTATUS AKTUALISIEREN
+// =========================================
+
+function updateResuscitationUI() {
+
+    if (resusButton) {
+
+        resusButton.classList.toggle(
+            "active",
+            resuscitationActive
+        );
+
+        resusButton.textContent = resuscitationActive
+            ? "Reanimation aktiv"
+            : "Reanimation starten";
+
+        // Wichtig:
+        // Der Button bleibt auch bei aktiver Reanimation klickbar.
+        resusButton.disabled = false;
+    }
+
+    if (resusStatus) {
+
+        resusStatus.textContent = resuscitationActive
+            ? "Reanimation aktiv"
+            : "Reanimation inaktiv";
+
+        resusStatus.classList.toggle(
+            "active",
+            resuscitationActive
+        );
+
+        // Klickbarkeit auch optisch kenntlich machen
+        resusStatus.style.cursor = resuscitationActive
+            ? "pointer"
+            : "default";
+    }
+}
+
+
+// =========================================
+// REANIMATIONSFENSTER ÖFFNEN
+// =========================================
+
+function openResusModal() {
+
+    if (!resusModal) return;
+
+    resusModal.classList.add("show");
+
+    resusModal.setAttribute(
+        "aria-hidden",
+        "false"
+    );
+}
+
+
+// =========================================
+// REANIMATIONSFENSTER SCHLIESSEN
+// =========================================
+
+function closeResusModal() {
+
+    if (!resusModal) return;
+
+    resusModal.classList.remove("show");
+
+    resusModal.setAttribute(
+        "aria-hidden",
+        "true"
+    );
+}
+
+
+// =========================================
+// REANIMATION STARTEN
+// =========================================
+
+function startResuscitation() {
+
+    // Falls bereits aktiv:
+    // Nur das Fenster erneut öffnen.
+    // Der Status bleibt unverändert.
+
+    if (resuscitationActive) {
+
+        openResusModal();
+
+        return;
+    }
+
+    resuscitationActive = true;
+
+    updateResuscitationUI();
+
+    openResusModal();
+
+    sendSimulationData(
+        "Reanimation gestartet."
+    );
+
+    showToast("Reanimation gestartet.");
+}
+
+
+// =========================================
+// REANIMATION BEENDEN
+// =========================================
+
+function endResuscitation() {
+
+    if (!resuscitationActive) {
+
+        closeResusModal();
+
+        showToast(
+            "Die Reanimation ist bereits beendet."
+        );
+
+        return;
+    }
+
+    resuscitationActive = false;
+
+    updateResuscitationUI();
+
+    closeResusModal();
+
+    sendSimulationData(
+        "Reanimation beendet."
+    );
+
+    submitInstructorEvent(
+        "Reanimation",
+        "Reanimation beendet",
+        "Reanimation durch Dozenten beendet"
+    );
+
+    showToast("Reanimation beendet.");
+}
+
+
+// =========================================
+// HAUPTBUTTON
+// =========================================
+
+if (resusButton) {
+
+    resusButton.addEventListener("click", () => {
+
+        if (resuscitationActive) {
+
+            // Bei aktiver Reanimation Fenster erneut öffnen.
+            openResusModal();
+
+        } else {
+
+            // Bei inaktiver Reanimation starten.
+            startResuscitation();
+        }
+    });
+}
+
+
+// =========================================
+// STATUS KLICKBAR MACHEN
+// =========================================
+
+if (resusStatus) {
+
+    resusStatus.addEventListener("click", () => {
+
+        if (resuscitationActive) {
+
+            openResusModal();
+        }
+    });
+}
+
+
+// =========================================
+// MODAL ÜBER X SCHLIESSEN
+// =========================================
+
+document.getElementById("resusModalClose")
+    ?.addEventListener("click", () => {
+
+        closeResusModal();
+    });
+
+
+// =========================================
+// MODAL DURCH KLICK AUF HINTERGRUND SCHLIESSEN
+// =========================================
+
+resusModal?.addEventListener("click", event => {
+
+    if (event.target === resusModal) {
+
+        closeResusModal();
+    }
+});
+
+
+// =========================================
+// INITIALEN ZUSTAND SETZEN
+// =========================================
+
+updateResuscitationUI();
+
+
+// =========================================
+// ALARMIERUNGSMASKE
+// =========================================
+
+function openAlarmModal() {
+
+    if (!alarmModal) return;
+
+    alarmModal.classList.add("show");
+
+    document.body.classList.add("modal-open");
+
+    if (alarmKeyword) {
+        setTimeout(() => alarmKeyword.focus(), 100);
+    }
+}
+
+
+function closeAlarmModal() {
+
+    if (!alarmModal) return;
+
+    alarmModal.classList.remove("show");
+
+    document.body.classList.remove("modal-open");
+}
+
+
+if (alarmOpenButton) {
+    alarmOpenButton.addEventListener("click", openAlarmModal);
+}
+
+if (alarmCloseButton) {
+    alarmCloseButton.addEventListener("click", closeAlarmModal);
+}
+
+if (alarmCancelButton) {
+    alarmCancelButton.addEventListener("click", closeAlarmModal);
+}
+
+
+if (alarmModal) {
+
+    alarmModal.addEventListener("click", event => {
+
+        if (event.target === alarmModal) {
+            closeAlarmModal();
+        }
+    });
+}
+
+
+document.addEventListener("keydown", event => {
+
+    if (event.key === "Escape") {
+        closeAlarmModal();
+    }
+});
+
+
+// =========================================
+// PAGER-ALARMIERUNG SENDEN
+// =========================================
+
+function sendPagerAlert(alarm) {
+
+    if (!controlSocket || !controlSocket.connected) {
+
+        console.error(
+            "Pager-Alarmierung nicht möglich: Socket nicht verbunden."
+        );
+
+        showToast("Keine Verbindung zum Teilnehmer.");
+
+        return;
+    }
+
+    const message = [
+        alarm.keyword,
+        alarm.info,
+        alarm.address
+    ].filter(Boolean).join("\n\n");
+
+    console.log("Sende Pager-Alarmierung:", message);
+
+    controlSocket.emit(
+        "pager_alert",
+        {
+            message: message
+        },
+        response => {
+
+            if (response && response.success) {
+
+                showToast("Pager-Alarmierung gesendet.");
+
+            } else {
+
+                console.error("Pager-Alarm fehlgeschlagen:", response);
+
+                showToast(
+                    response?.error || "Alarmierung fehlgeschlagen."
+                );
+            }
+        }
+    );
+}
+
+
+// =========================================
+// PAGER-PHASE ÜBERSPRINGEN
+// =========================================
+
+function skipPagerPhase() {
+
+    if (!controlSocket || !controlSocket.connected) {
+
+        showToast("Keine Verbindung zum Teilnehmer.");
+
+        return;
+    }
+
+    if (currentPagerPhase !== "waiting" || pagerSkipPending) {
+
+        showToast("Die Pagerphase wurde bereits gestartet.");
+
+        return;
+    }
+
+    pagerSkipPending = true;
+
+    updatePagerSkipButton();
+
+    controlSocket.emit(
+        "pager_skip",
+        {},
+        response => {
+
+            pagerSkipPending = false;
+
+            if (response && response.success) {
+
+                showToast("Pagerphase übersprungen.");
+
+            } else {
+
+                updatePagerSkipButton();
+
+                console.error(
+                    "Pager konnte nicht übersprungen werden:",
+                    response
+                );
+
+                showToast(
+                    response?.error || "Pager überspringen fehlgeschlagen."
+                );
+            }
+        }
+    );
+}
+
+
+// =========================================
+// ALARMIERUNG SENDEN
+// =========================================
+
+if (alarmForm) {
+
+    alarmForm.addEventListener("submit", event => {
+
+        event.preventDefault();
+
+        const keyword = alarmKeyword.value.trim();
+        const info = alarmInfo.value.trim();
+        const address = alarmAddress.value.trim();
+
+        if (!keyword || !address) {
+
+            showToast("Bitte Stichwort und Adresse eingeben.");
+
+            return;
+        }
+
+        if (currentPagerPhase !== "waiting") {
+
+            showToast("Die Pagerphase wurde bereits gestartet.");
+
+            return;
+        }
+
+        lastAlarm = {
+            timestamp: new Date().toISOString(),
+            keyword: keyword,
+            info: info,
+            address: address
+        };
+
+        try {
+
+            localStorage.setItem(
+                "patientSimulationAlarm",
+                JSON.stringify(lastAlarm)
+            );
+
+            window.dispatchEvent(
+                new CustomEvent("patientSimulationAlarm", {
+                    detail: lastAlarm
+                })
+            );
+
+            console.log("Alarmierungsdaten:", lastAlarm);
+
+            sendPagerAlert(lastAlarm);
+
+            sendSimulationData("Alarmierungsdaten übertragen.");
+
+            closeAlarmModal();
+
+        } catch (error) {
+
+            console.error("Fehler bei der Alarmierung:", error);
+
+            showToast("Fehler beim Übermitteln der Alarmierung.");
+        }
+    });
+}
+
+
+// =========================================
+// SIMULATION SENDEN
+// =========================================
+
+if (sendButton) {
+
+    sendButton.addEventListener("click", () => {
+        toggleVitalTransition();
+    });
+}
+
+
+// =========================================
+// ZURÜCK-BUTTON
+// =========================================
+
+if (backButton) {
+
+    backButton.addEventListener("click", () => {
+        window.history.back();
+    });
+}
+
+
+// =========================================
+// PAGER ÜBERSPRINGEN
+// =========================================
+
+if (pagerSkipButton) {
+
+    pagerSkipButton.addEventListener("click", () => {
+        skipPagerPhase();
+    });
+}
+
+
+// =========================================
+// EKG-PATHOLOGIEN: FENSTERSTEUERUNG
+// =========================================
+
+const ecgPathologyModal =
+    document.getElementById("ecgPathologyModal");
+
+const ecgPathologyOpenButton =
+    document.getElementById("ecgPathologyOpenButton");
+
+const ecgPathologyCloseButton =
+    document.getElementById("ecgPathologyCloseButton");
+
+const ecgPathologyApplyButton =
+    document.getElementById("ecgPathologyApplyButton");
+
+const ecgPathologyResetButton =
+    document.getElementById("ecgPathologyResetButton");
+
+
+if (ecgPathologyOpenButton) {
+
+    ecgPathologyOpenButton.addEventListener("click", () => {
+
+        loadECGPathologyForm();
+
+        ecgPathologyModal.classList.add("show");
+    });
+}
+
+
+function closeECGPathologyModal() {
+
+    if (ecgPathologyModal) {
+        ecgPathologyModal.classList.remove("show");
+    }
+}
+
+
+if (ecgPathologyCloseButton) {
+    ecgPathologyCloseButton.addEventListener(
+        "click",
+        closeECGPathologyModal
+    );
+}
+
+
+if (ecgPathologyModal) {
+
+    ecgPathologyModal.addEventListener("click", event => {
+
+        if (event.target === ecgPathologyModal) {
+            closeECGPathologyModal();
+        }
+    });
+}
+
+
+// =========================================
+// TABS WECHSELN
+// =========================================
+
+document.querySelectorAll(".ecg-tab").forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        const tab = button.dataset.tab;
+
+        document.querySelectorAll(".ecg-tab")
+            .forEach(item => item.classList.remove("active"));
+
+        document.querySelectorAll(".ecg-tab-content")
+            .forEach(item => item.classList.remove("active"));
+
+        button.classList.add("active");
+
+        const content = document.querySelector(
+            `.ecg-tab-content[data-content="${tab}"]`
+        );
+
+        if (content) {
+            content.classList.add("active");
+        }
+    });
+});
+
+
+// =========================================
+// FORMULAR MIT AKTUELLER AUSWAHL FÜLLEN
+// =========================================
+
+function loadECGPathologyForm() {
+
+    document.querySelectorAll("[data-pathology]")
+        .forEach(input => {
+
+            input.checked =
+                ecgPathologyConfig.selected.includes(
+                    input.dataset.pathology
+                );
+        });
+
+
+    document.querySelectorAll(
+        'input[name="avBlock"]'
+    ).forEach(input => {
+
+        input.checked =
+            input.value === ecgPathologyConfig.avBlock;
+    });
+
+
+    document.querySelectorAll(
+        'input[name="bundleBranchBlock"]'
+    ).forEach(input => {
+
+        input.checked =
+            input.value === ecgPathologyConfig.bundleBranchBlock;
+    });
+
+
+    document.querySelectorAll(
+        'input[name="ecgAxis"]'
+    ).forEach(input => {
+
+        input.checked =
+            input.value === ecgPathologyConfig.axis;
+    });
+
+
+    document.querySelectorAll(
+        'input[name="resusRhythm"]'
+    ).forEach(input => {
+
+        const expected =
+            ecgPathologyConfig.rhythm || "NONE";
+
+        input.checked = input.value === expected;
+    });
+
+    const thresholdSlider = document.getElementById("pacerThreshold");
+    const thresholdValue = document.getElementById("pacerThresholdValue");
+    if (thresholdSlider) thresholdSlider.value = Number(ecgPathologyConfig.pacerThreshold ?? 50);
+    if (thresholdValue) thresholdValue.textContent = String(Number(ecgPathologyConfig.pacerThreshold ?? 50));
+
+    const extras = ecgPathologyConfig.extrasystoles || {};
+    const svesSlider = document.getElementById("svesIntensity");
+    const vesSlider = document.getElementById("vesIntensity");
+
+    if (svesSlider) {
+        svesSlider.value = Number(extras.sves) || 0;
+        updateExtrasystoleIntensityDisplay("sves");
+    }
+
+    if (vesSlider) {
+        vesSlider.value = Number(extras.ves) || 0;
+        updateExtrasystoleIntensityDisplay("ves");
+    }
+}
+
+
+// =========================================
+// AUSWAHL AUSLESEN
+// =========================================
+
+function readECGPathologyForm() {
+
+    const selected = [];
+
+    document.querySelectorAll("[data-pathology]:checked")
+        .forEach(input => {
+            selected.push(input.dataset.pathology);
+        });
+
+    const avBlock = document.querySelector(
+        'input[name="avBlock"]:checked'
+    )?.value || null;
+
+    const bundleBranchBlock = document.querySelector(
+        'input[name="bundleBranchBlock"]:checked'
+    )?.value || null;
+
+    const axis = document.querySelector(
+        'input[name="ecgAxis"]:checked'
+    )?.value || "normal";
+
+    let rhythm = document.querySelector(
+        'input[name="resusRhythm"]:checked'
+    )?.value || "NONE";
+
+    if (rhythm === "NONE") {
+        rhythm = null;
+    }
+
+    const extrasystoles = {
+        sves: Number(document.getElementById("svesIntensity")?.value || 0),
+        ves: Number(document.getElementById("vesIntensity")?.value || 0)
+    };
+    const pacerThreshold = Number(document.getElementById("pacerThreshold")?.value || 50);
+
+    return {
+        selected,
+        avBlock,
+        bundleBranchBlock,
+        axis,
+        rhythm,
+        extrasystoles,
+        pacerThreshold
+    };
+}
+
+
+// PACER-SCHWELLE: Anzeige während des Ziehens sofort aktualisieren.
+const pacerThresholdInput = document.getElementById("pacerThreshold");
+const pacerThresholdValue = document.getElementById("pacerThresholdValue");
+if (pacerThresholdInput && pacerThresholdValue) {
+    const updatePacerThresholdDisplay = () => {
+        const value = Number(pacerThresholdInput.value);
+        pacerThresholdValue.textContent = String(value);
+        ecgPathologyConfig.pacerThreshold = value;
+    };
+
+    pacerThresholdInput.addEventListener("input", updatePacerThresholdDisplay);
+    pacerThresholdInput.addEventListener("change", updatePacerThresholdDisplay);
+    updatePacerThresholdDisplay();
+}
+
+// =========================================
+// PATHOLOGIEN ÜBERNEHMEN
+// =========================================
+
+if (ecgPathologyApplyButton) {
+
+    ecgPathologyApplyButton.addEventListener("click", () => {
+
+        ecgPathologyConfig = readECGPathologyForm();
+
+        sendSimulationData(
+            "EKG-Pathologien wurden übertragen."
+        );
+
+        closeECGPathologyModal();
+
+        console.log(
+            "Ausgewählte EKG-Pathologien:",
+            ecgPathologyConfig
+        );
+    });
+}
+
+
+// =========================================
+// EKG-PATHOLOGIEN – AKTUELLE KATEGORIE ZURÜCKSETZEN
+// =========================================
+
+if (ecgPathologyResetButton) {
+
+    ecgPathologyResetButton.addEventListener("click", () => {
+
+        const activeCategory = document.querySelector(
+            ".ecg-tab-content.active"
+        );
+
+        if (!activeCategory) return;
+
+        const inputs = activeCategory.querySelectorAll(
+            'input[type="checkbox"], input[type="radio"]'
+        );
+
+        inputs.forEach(input => {
+
+            input.checked = false;
+
+            input.dispatchEvent(
+                new Event("change", { bubbles: true })
+            );
+        });
+
+        if (activeCategory.dataset.content === "extrasystoles") {
+
+            ["sves", "ves"].forEach(type => {
+
+                const slider = document.getElementById(
+                    type === "sves" ? "svesIntensity" : "vesIntensity"
+                );
+
+                if (slider) {
+                    slider.value = 0;
+                    updateExtrasystoleIntensityDisplay(type);
+                }
+            });
+        }
+
+        const noRhythm = activeCategory.querySelector(
+            'input[name="resusRhythm"][value="NONE"]'
+        );
+
+        if (noRhythm) {
+
+            noRhythm.checked = true;
+
+            noRhythm.dispatchEvent(
+                new Event("change", { bubbles: true })
+            );
+        }
+
+        showToast("Aktuelle Kategorie zurückgesetzt.");
+    });
+}
+
+
+// =========================================
+// EXTRASYSTOLEN – INTENSITÄTSANZEIGE
+// =========================================
+
+function updateExtrasystoleIntensityDisplay(type) {
+
+    const slider = document.getElementById(
+        type === "sves" ? "svesIntensity" : "vesIntensity"
+    );
+
+    const output = document.getElementById(
+        type === "sves" ? "svesIntensityValue" : "vesIntensityValue"
+    );
+
+    if (slider && output) {
+        output.textContent = slider.value;
+    }
+}
+
+
+["sves", "ves"].forEach(type => {
+
+    const slider = document.getElementById(
+        type === "sves" ? "svesIntensity" : "vesIntensity"
+    );
+
+    if (slider) {
+
+        slider.addEventListener("input", () => {
+            updateExtrasystoleIntensityDisplay(type);
+        });
+    }
+});
+
+
+// Hypo- und Hyperkaliämie schließen sich gegenseitig aus.
+const hypoKInput = document.querySelector('[data-pathology="hypokalemia"]');
+const hyperKInput = document.querySelector('[data-pathology="hyperkalemia"]');
+
+hypoKInput?.addEventListener("change", () => {
+    if (hypoKInput.checked && hyperKInput) {
+        hyperKInput.checked = false;
+    }
+});
+
+hyperKInput?.addEventListener("change", () => {
+    if (hyperKInput.checked && hypoKInput) {
+        hypoKInput.checked = false;
+    }
+});
+
+
+// =========================================
+// INITIALISIERUNG
+// =========================================
+
+Object.keys(vitals).forEach(key => {
+    updateVitalDisplay(key);
+});
+
+refreshIcons();
+
+updateRuntime();
+
+updatePagerSkipButton();
+
+initializeSocket();
+
+console.log(
+    "Patientensimulation: Steuerung erfolgreich initialisiert."
+);
+
+
+// =========================================
+// SIMULATIONSABSCHLUSS UND DOZENTENPROTOKOLL
+// =========================================
+
+const endSimulationButton = document.getElementById("endSimulationButton");
+const addEventButton = document.getElementById("addEventButton");
+const eventCategory = document.getElementById("eventCategory");
+const eventTitle = document.getElementById("eventTitle");
+const eventNote = document.getElementById("eventNote");
+const instructorEventList = document.getElementById("instructorEventList");
+
+
+function renderInstructorEvent(event) {
+
+    if (!instructorEventList || !event) return;
+
+    const item = document.createElement("div");
+    item.className = "instructor-event-item";
+
+    const time = document.createElement("time");
+    time.textContent = event.runtime || "--:--";
+
+    const category = document.createElement("strong");
+    category.textContent = event.category || "Dokumentation";
+
+    const title = document.createElement("span");
+    title.textContent = event.title || "";
+
+    item.append(time, category, title);
+
+    if (event.note) {
+
+        const note = document.createElement("span");
+        note.textContent = event.note;
+
+        item.append(note);
+    }
+
+    instructorEventList.prepend(item);
+}
+
+
+if (controlSocket) {
+    controlSocket.on("instructor_event_added", renderInstructorEvent);
+}
+
+
+if (addEventButton) {
+
+    addEventButton.addEventListener("click", () => {
+
+        const title = eventTitle?.value.trim();
+
+        if (!title) {
+
+            showToast("Bitte eine Ereignisbezeichnung eingeben.");
+
+            eventTitle?.focus();
+
+            return;
+        }
+
+        if (!controlSocket?.connected) {
+
+            showToast("Keine Verbindung zum Server.");
+
+            return;
+        }
+
+        addEventButton.disabled = true;
+
+        controlSocket.emit(
+            "instructor_event",
+            {
+                category: eventCategory?.value || "Dokumentation",
+                title,
+                note: eventNote?.value.trim() || "",
+                runtime: runtimeDisplay?.textContent || "--:--"
+            },
+            response => {
+
+                addEventButton.disabled = false;
+
+                if (!response?.success) {
+
+                    showToast(
+                        response?.error ||
+                        "Ereignis konnte nicht gespeichert werden."
+                    );
+
+                    return;
+                }
+
+                eventTitle.value = "";
+
+                if (eventNote) {
+                    eventNote.value = "";
+                }
+
+                showToast("Ereignis wurde dokumentiert.");
+            }
+        );
+    });
+}
+
+
+if (endSimulationButton) {
+
+    endSimulationButton.addEventListener("click", () => {
+
+        if (!controlSocket?.connected) {
+
+            showToast("Keine Verbindung zum Monitor.");
+
+            return;
+        }
+
+        if (!confirm(
+            "Simulation für alle Teilnehmer beenden? Der Teilnehmer erhält anschließend die Auswertung."
+        )) {
+            return;
+        }
+
+        endSimulationButton.disabled = true;
+
+        endSimulationButton.textContent =
+            "Beendigung wird angefordert ...";
+
+        controlSocket.emit(
+            "simulation_end",
+            response => {
+
+                if (!response?.success) {
+
+                    endSimulationButton.disabled = false;
+
+                    endSimulationButton.textContent =
+                        "Simulation beenden";
+
+                    showToast(
+                        response?.error ||
+                        "Simulation konnte nicht beendet werden."
+                    );
+
+                    return;
+                }
+
+                endSimulationButton.textContent =
+                    "Warte auf Bestätigung des Teilnehmers";
+
+                showToast(
+                    "Beendigungsanfrage an den Monitor gesendet."
+                );
+            }
+        );
+    });
+}
+
+
+// =========================================
+// KOMPAKTE EREIGNISERFASSUNG
+// =========================================
+
+function submitInstructorEvent(category, title, note = "") {
+
+    if (!controlSocket?.connected) {
+
+        showToast("Keine Verbindung zum Server.");
+
+        return;
+    }
+
+    controlSocket.emit(
+        "instructor_event",
+        {
+            category,
+            title,
+            note,
+            runtime: runtimeDisplay?.textContent || "--:--"
+        },
+        response => {
+
+            if (!response?.success) {
+
+                showToast(
+                    response?.error ||
+                    "Ereignis konnte nicht gespeichert werden."
+                );
+
+                return;
+            }
+
+            showToast("Ereignis dokumentiert: " + title);
+        }
+    );
+}
+
+
+// =========================================
+// REANIMATIONSEREIGNISSE
+// =========================================
+
+document.querySelectorAll("[data-resus-event]").forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        const detail =
+            document.getElementById("resusEventNote")?.value.trim() || "";
+
+        submitInstructorEvent(
+            button.dataset.resusEvent,
+            button.dataset.eventTitle,
+            detail
+        );
+
+        const log = document.getElementById("resusLiveLog");
+
+        if (log) {
+
+            const line = document.createElement("div");
+
+            line.textContent =
+                `${runtimeDisplay?.textContent || "--:--"} · ` +
+                `${button.dataset.eventTitle}` +
+                `${detail ? " – " + detail : ""}`;
+
+            log.prepend(line);
+        }
+
+        const note = document.getElementById("resusEventNote");
+
+        if (note) {
+            note.value = "";
+        }
+    });
+});
+
+
+document.getElementById("resusCustomEventButton")
+    ?.addEventListener("click", () => {
+
+        const note = document.getElementById("resusEventNote");
+        const value = note?.value.trim();
+
+        if (!value) {
+
+            showToast(
+                "Bitte zuerst eine Maßnahme oder Beobachtung eintragen."
+            );
+
+            return;
+        }
+
+        submitInstructorEvent(
+            "Reanimation",
+            "Freie Reanimationsnotiz",
+            value
+        );
+
+        note.value = "";
+    });
+
+
+document.getElementById("quickEventButton")
+    ?.addEventListener("click", () => {
+
+        const input = document.getElementById("quickEventText");
+        const value = input?.value.trim();
+
+        if (!value) {
+
+            showToast("Bitte eine kurze Notiz eingeben.");
+
+            return;
+        }
+
+        submitInstructorEvent(
+            "Sonstiges",
+            value,
+            "Allgemeine Dokumentation"
+        );
+
+        if (input) {
+            input.value = "";
+        }
+    });
+
+
+// =========================================
+// REANIMATION BEENDEN
+// =========================================
+
+document.getElementById("resusEndButton")
+    ?.addEventListener("click", () => {
+
+        endResuscitation();
+
+    });
+
+
+// =========================================
+// SITZUNG SCHLIESSEN
+// =========================================
+
+if (controlSocket) {
+
+    controlSocket.on("session_closed", () => {
+        window.location.assign("/");
+    });
+
+    controlSocket.on("simulation_report_ready", data => {
+
+        if (data?.url) {
+            window.location.assign(data.url);
+        }
+    });
+}
+
+
+// =========================================
+// REANIMATIONSRHYTHMUS ÜBERNEHMEN
+// =========================================
+
+document.getElementById("resusApplyButton")
+    ?.addEventListener("click", () => {
+
+        const selected = document.querySelector(
+            'input[name="resusRhythm"]:checked'
+        );
+
+        if (!selected) {
+
+            showToast(
+                "Bitte einen Reanimationsrhythmus auswählen."
+            );
+
+            return;
+        }
+
+        ecgPathologyConfig.rhythm =
+            selected.value === "NONE"
+                ? null
+                : selected.value;
+
+        sendSimulationData(
+            "Reanimationsrhythmus an Monitor übertragen."
+        );
+
+        const label =
+            selected.closest("label")?.innerText?.trim() ||
+            selected.value;
+
+        submitInstructorEvent(
+            "Reanimationsrhythmus",
+            "Rhythmus eingestellt",
+            label
+        );
+
+        const log = document.getElementById("resusLiveLog");
+
+        if (log) {
+
+            const line = document.createElement("div");
+
+            line.textContent =
+                `${runtimeDisplay?.textContent || "--:--"} · ` +
+                `Rhythmus übernommen: ${label}`;
+
+            log.prepend(line);
+        }
+
+        console.log(
+            "Reanimationsrhythmus übertragen:",
+            ecgPathologyConfig.rhythm
+        );
+
+        showToast("Reanimationsrhythmus übertragen.");
+    
+
+});
+
+// =========================================
+// MONITOR-STATUS UND SICHERE ROLLENFREIGABE
+// Der Status selbst wird bei Verbindungsverlust zum Freigabeknopf.
+(function initializeMonitorReservationStatus() {
+    const config = window.SIMULATION_SESSION;
+    const panel = document.getElementById("monitorConnectionPanel");
+    if (!panel || !config?.id || config.role !== "instructor") return;
+
+    const stateButton = document.getElementById("releaseMonitorButton");
+    const stateLabel = document.getElementById("monitorConnectionState");
+    const detail = document.getElementById("monitorConnectionDetail");
+    const token = sessionStorage.getItem(`simulation:${config.id}:token`);
+    if (!token) {
+        stateLabel.textContent = "Dozentenverbindung nicht verfügbar";
+        stateButton.disabled = true;
+        return;
+    }
+
+    const statusUrl = `/api/sessions/${encodeURIComponent(config.id)}/monitor-status`;
+    const releaseUrl = `/api/sessions/${encodeURIComponent(config.id)}/release-monitor`;
+    let monitorDisconnected = false;
+    let releaseInProgress = false;
+
+    async function refreshStatus() {
+        try {
+            const response = await fetch(statusUrl, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ token })
+            });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || "Status nicht verfügbar");
+
+            monitorDisconnected = !!data.reserved && !data.connected;
+            panel.classList.toggle("is-disconnected", monitorDisconnected);
+            panel.classList.toggle("is-reserved", !data.reserved);
+
+            if (!data.reserved) {
+                stateLabel.textContent = "Kein Monitor angemeldet";
+                detail.textContent = "Ein Tablet kann der Simulation beitreten.";
+                stateButton.disabled = true;
+                stateButton.setAttribute("aria-label", "Kein Monitor angemeldet");
+            } else if (data.connected) {
+                stateLabel.textContent = "Verbunden";
+                detail.textContent = "Monitor aktiv – die Rolle ist exklusiv belegt.";
+                stateButton.disabled = true;
+                stateButton.setAttribute("aria-label", "Monitor verbunden");
+            } else {
+                stateLabel.textContent = "Verbindung unterbrochen · Rolle freigeben";
+                detail.textContent = `Letzter Kontakt vor ${data.age} Sekunden. Tippen, um die reservierte Monitorrolle freizugeben.`;
+                stateButton.disabled = releaseInProgress;
+                stateButton.setAttribute("aria-label", "Monitorrolle freigeben");
+            }
+        } catch (error) {
+            stateLabel.textContent = "Status momentan nicht abrufbar";
+            detail.textContent = error.message;
+            stateButton.disabled = true;
+        }
+    }
+
+    stateButton.addEventListener("click", async () => {
+        if (!monitorDisconnected || releaseInProgress) return;
+        if (!window.confirm("Monitorrolle wirklich freigeben? Das bisherige Tablet muss danach neu beitreten.")) return;
+        releaseInProgress = true;
+        stateButton.disabled = true;
+        try {
+            const response = await fetch(releaseUrl, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ token })
+            });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || "Freigabe fehlgeschlagen");
+            if (typeof showToast === "function") showToast("Monitorrolle wurde freigegeben.");
+        } catch (error) {
+            window.alert(error.message);
+        } finally {
+            releaseInProgress = false;
+            await refreshStatus();
+        }
+    });
+
+    refreshStatus();
+    window.setInterval(refreshStatus, 4000);
+})();;

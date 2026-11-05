@@ -1,0 +1,893 @@
+
+{% extends "base.html" %}
+
+{% block title %}LIFEPAK 15 | Patientensimulation{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/lp15.css') }}">
+
+<div class="lp15-page" id="lp15-page">
+    <button class="lp15-fullscreen-toggle" id="lp15-fullscreen-toggle"
+            type="button" aria-label="Vollbild aktivieren"
+            aria-pressed="false" title="Vollbild">
+        <span aria-hidden="true">⛶</span>
+    </button>
+
+    <!-- =====================================
+         PAGER-ANSICHT
+    ===================================== -->
+
+    <div class="pager-screen" id="pager-screen">
+
+        <div class="pager-device">
+
+            <div class="pager-header">
+                <span>FUNKEMPFÄNGER</span>
+            </div>
+
+            <div class="pager-display">
+
+                <!-- DISPLAY-KOPFZEILE MIT UHRZEIT -->
+                <div class="pager-display-header">
+
+                    <div class="pager-brand">
+                        DIGITALER MELDEEMPFÄNGER
+                    </div>
+
+                    <div class="pager-clock" id="pager-clock">
+                        --:--
+                    </div>
+
+                </div>
+
+                <div class="pager-status" id="pager-status">
+                    BEREITSCHAFT
+                </div>
+
+                <div class="pager-icon" id="pager-icon">
+                    <span>◉</span>
+                </div>
+
+                <!-- EINSATZMELDUNG -->
+
+                <div class="pager-message" id="pager-message">
+
+                    <div class="pager-message-title">
+                        EINSATZINFORMATION
+                    </div>
+
+                    <div class="pager-message-field">
+                        <div class="pager-field-label">STICHWORT</div>
+                        <div class="pager-field-value" id="pager-keyword">
+                            --
+                        </div>
+                    </div>
+
+                    <div class="pager-message-field">
+                        <div class="pager-field-label">INFO</div>
+                        <div class="pager-field-value" id="pager-info">
+                            --
+                        </div>
+                    </div>
+
+                    <div class="pager-message-field">
+                        <div class="pager-field-label">EINSATZADRESSE</div>
+                        <div class="pager-field-value" id="pager-address">
+                            --
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="pager-timer" id="pager-timer">
+                    --
+                </div>
+
+            </div>
+
+            <div class="pager-footer">
+
+                <div class="pager-signal" id="pager-signal">
+                    <span></span>
+                    EMPFANG BEREIT
+                </div>
+
+                <div class="pager-buttons">
+
+                    <button
+                        type="button"
+                        class="pager-acknowledge-button"
+                        id="pager-acknowledge-button"
+                        disabled>
+                        QUITTIEREN
+                    </button>
+
+                    <button
+                        type="button"
+                        class="pager-ok-button"
+                        id="pager-ok-button"
+                        disabled>
+                        OK
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- =====================================
+         SITZUNG VERLASSEN
+         NUR WÄHREND DER PAGER-PHASE
+    ===================================== -->
+
+    <div class="pager-exit-area" id="pager-exit-area">
+
+        <button type="button" id="leave-session-button">
+            ← ZURÜCK ZUR STARTSEITE
+        </button>
+
+    </div>
+
+    <!-- =====================================
+         LIFEPAK 15
+    ===================================== -->
+
+    <div class="lp15-device" id="lp15-device">
+
+        <!-- KOPFZEILE -->
+
+        <div class="lp15-header">
+            <span>LIFEPAK 15</span>
+            <span class="simulation-label">PATIENTENSIMULATION</span>
+        </div>
+
+        <!-- LINKES BEDIENFELD -->
+
+        <div class="lp15-left-panel">
+
+            <button class="lp15-button side-button" data-action="12-Kanal">
+                12-Kanal
+            </button>
+
+            <button class="lp15-button side-button" data-action="Transmitter">
+                Transmitter
+            </button>
+
+            <button class="lp15-button side-button" data-action="Drucken">
+                Drucken
+            </button>
+
+        </div>
+
+        <!-- MONITOR-DISPLAY -->
+
+        <div class="lp15-display" id="lp15-display">
+
+            <div class="monitor-alarm-banner"
+                 id="monitor-alarm-banner"
+                 aria-live="assertive">
+
+                <span class="alarm-symbol">⚠</span>
+                <span class="alarm-message" id="alarm-message">ALARM</span>
+                <span class="alarm-indicator">ALARM</span>
+
+            </div>
+
+            <!-- DISPLAY-KOPFZEILE -->
+
+            <div class="display-header">
+                <span>LIFEPAK 15 MONITOR</span>
+                <span id="monitor-clock">14:49:14</span>
+            </div>
+
+            <div class="display-content">
+
+                <!-- VITALWERTE -->
+
+                <div class="vital-column">
+
+                    <div class="vital-box hr-box"
+                         data-vital="HR"
+                         role="button"
+                         tabindex="0">
+
+                        <div class="vital-label">HR <small>bpm</small></div>
+                        <div class="vital-value" id="hr-value">73</div>
+
+                    </div>
+
+                    <div class="vital-box spo2-box"
+                         data-vital="SpO2"
+                         role="button"
+                         tabindex="0">
+
+                        <div class="vital-label">SpO2 <small>%</small></div>
+                        <div class="vital-value" id="spo2-value">98</div>
+
+                    </div>
+
+                    <div class="vital-box co2-box"
+                         data-vital="CO2"
+                         role="button"
+                         tabindex="0">
+
+                        <div class="vital-label">CO2 <small>mmHg</small></div>
+                        <div class="vital-value" id="co2-value">37</div>
+
+                    </div>
+
+                    <div class="vital-box af-box"
+                         data-vital="AF"
+                         role="button"
+                         tabindex="0">
+
+                        <div class="vital-label">AF <small>/min</small></div>
+                        <div class="vital-value" id="af-value">16</div>
+
+                    </div>
+
+                    <div class="vital-box bp-box"
+                         data-vital="NIBP"
+                         role="button"
+                         tabindex="0">
+
+                        <div class="vital-label">NIBP <small>mmHg</small></div>
+
+                        <div class="vital-value bp-value" id="bp-value">
+                            120/80
+                        </div>
+
+                        <small class="bp-map" id="map-value">MAP 93</small>
+
+                        <div id="nibp-timestamp" class="nibp-timestamp">
+                            Letzte Messung: --
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- KURVEN -->
+
+                <div class="waveform-column">
+
+                    <div class="waveform-row selected" data-curve="0">
+
+                        <div class="waveform-label ecg-label">ECG</div>
+
+                        <svg id="ecg-svg"
+                             viewBox="0 0 500 50"
+                             preserveAspectRatio="none">
+
+                            <path id="ecg-path"
+                                  class="waveform-path ecg-path"
+                                  d="M0 25 L500 25"/>
+
+                        </svg>
+
+                    </div>
+
+                    <div class="waveform-row" data-curve="1">
+
+                        <div class="waveform-label spo2-label">SpO2</div>
+
+                        <svg id="spo2-svg"
+                             viewBox="0 0 500 50"
+                             preserveAspectRatio="none">
+
+                            <path id="spo2-path"
+                                  class="waveform-path spo2-path"
+                                  d="M0 36 L500 36"/>
+
+                        </svg>
+
+                    </div>
+
+                    <div class="waveform-row" data-curve="2">
+
+                        <div class="waveform-label co2-label">CO2</div>
+
+                        <svg id="co2-svg"
+                             viewBox="0 0 500 50"
+                             preserveAspectRatio="none">
+
+                            <path id="co2-path"
+                                  class="waveform-path co2-path"
+                                  d="M0 42 L500 42"/>
+
+                        </svg>
+
+                    </div>
+
+                    <div class="waveform-row" data-curve="3">
+
+                        <div class="waveform-label resp-label">AF</div>
+
+                        <svg id="af-svg"
+                             viewBox="0 0 500 50"
+                             preserveAspectRatio="none">
+
+                            <path id="af-path"
+                                  class="waveform-path resp-path"
+                                  d="M0 25 L500 25"/>
+
+                        </svg>
+
+                    </div>
+
+                    <div class="waveform-row" data-curve="4">
+
+                        <div class="waveform-label art-label">RR</div>
+
+                        <svg id="rr-svg"
+                             viewBox="0 0 500 50"
+                             preserveAspectRatio="none">
+
+                            <path id="rr-path"
+                                  class="waveform-path art-path"
+                                  d="M0 36 L500 36"/>
+
+                        </svg>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- EINSTELLUNGS-OVERLAY -->
+
+            <div class="monitor-overlay"
+                 id="monitor-overlay"
+                 aria-hidden="true">
+
+                <div class="overlay-window">
+
+                    <div class="overlay-header">
+                        <span id="overlay-title">EINSTELLUNGEN</span>
+                        <span class="overlay-mode" id="overlay-mode">AUSWAHL</span>
+                    </div>
+
+                    <div class="overlay-content">
+                        <div class="overlay-list" id="overlay-list"></div>
+                    </div>
+
+                    <div class="overlay-footer">
+                        <span id="overlay-hint">
+                            DREHEN: AUSWÄHLEN · DRÜCKEN: BESTÄTIGEN
+                        </span>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- FUNKTIONS-OVERLAY -->
+
+            <div class="function-overlay"
+                 id="function-overlay"
+                 aria-hidden="true">
+
+                <div class="function-screen cpr-screen" id="cpr-screen">
+    <div class="function-header" id="cpr-window-title">CPR / AED</div>
+    <div class="function-content cpr-function-content">
+        <section class="cpr-aed-section" id="cpr-aed-content">
+            <div class="function-title">DEFIBRILLATION</div>
+            <div id="cpr-electrode-icon" class="cpr-electrode-icon">🩹 🫀 🩹</div>
+            <div id="cpr-electrode-state" class="cpr-electrode-state">DEFIBRILLATIONSELEKTRODEN ANSCHLIESSEN</div>
+            <div id="cpr-electrode-instruction" class="cpr-electrode-instruction">Elektroden auf dem Brustkorb anlegen</div>
+        </section>
+        <section class="cpr-pacer-section" id="cpr-pacer-content" aria-label="Schrittmachersteuerung" hidden>
+            <div class="function-title">TRANSCUTANEOUS PACING</div>
+            <div class="cpr-pacer-values">
+                <div class="pacer-value" id="pacer-current-select"><span>STROM</span><strong><span id="pacer-current-value">0</span> mA</strong></div>
+                <div class="pacer-value" id="pacer-rate-select"><span>FREQUENZ</span><strong><span id="pacer-rate-value">70</span> /min</strong></div>
+            </div>
+            <div class="cpr-pacer-status" role="status" aria-live="polite">
+                <strong id="pacer-status">Pacer bereit</strong>
+                <span id="pacer-hint">PACER startet · SYNC synchronisiert · RATE/CURRENT wählen den Wert · Drehrad drehen und drücken zum Übernehmen · START stoppt/startet</span>
+            </div>
+            <div class="cpr-pacer-keymap">RATE oder CURRENT wählen · DREHEN: WERT ÄNDERN · DRÜCKEN: WERT ÜBERNEHMEN</div>
+        </section>
+    </div>
+    <div class="function-footer" id="cpr-window-footer">AED / REANIMATIONS-MODUS</div>
+</div>
+
+                <div class="function-screen energy-screen" id="energy-screen">
+
+                    <div class="function-header">DEFIBRILLATOR</div>
+
+                    <div class="function-content">
+
+                        <div class="function-title">ENERGIEAUSWAHL</div>
+
+                        <div class="energy-display">
+                            <span id="energy-value">50</span>
+                            <span>J</span>
+                        </div>
+
+                        <div class="function-description">
+                            ENERGIE MIT DEM DREHRAD EINSTELLEN
+                        </div>
+
+                    </div>
+
+                    <div class="function-footer">
+                        ENERGY + / ENERGY − · CHARGE
+                    </div>
+
+                </div>
+
+                <div class="function-screen charging-screen" id="charging-screen">
+
+                    <div class="function-header">DEFIBRILLATOR</div>
+
+                    <div class="function-content">
+
+                        <div class="function-title">LADEVORGANG</div>
+
+                        <div class="energy-display">
+                            <span id="charging-energy-value">50</span>
+                            <span>J</span>
+                        </div>
+
+                        <div class="charging-progress">
+                            <div class="charging-progress-bar"
+                                 id="charging-bar"></div>
+                        </div>
+
+                        <div class="function-description" id="charging-status">
+                            LADE...
+                        </div>
+
+                    </div>
+
+                    <div class="function-footer">BITTE WARTEN</div>
+
+                </div>
+
+                <div class="function-screen shock-screen" id="shock-screen">
+
+                    <div class="function-header">DEFIBRILLATOR</div>
+
+                    <div class="function-content">
+
+                        <div class="function-title">SCHOCK BEREIT</div>
+
+                        <div class="shock-symbol">⚡</div>
+
+                        <div class="shock-instruction" id="shock-instruction">
+                            SCHOCK ABGEBEN
+                        </div>
+
+                        <div class="function-description" id="shock-hint">
+                            SCHOCKTASTE 1 SEKUNDEN GEDRÜCKT HALTEN
+                        </div>
+
+                    </div>
+
+                    <div class="function-footer">
+                        PATIENTENKONTAKT PRÜFEN
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- =====================================
+                 12-KANAL-EKG OVERLAY
+            ===================================== -->
+
+            <div class="twelve-lead-overlay"
+                 id="twelve-lead-overlay"
+                 aria-hidden="true">
+
+                <div class="twelve-lead-window">
+
+                    <div class="twelve-lead-header">
+
+                        <span>12-KANAL-EKG</span>
+
+                        <button
+                            type="button"
+                            class="twelve-lead-close"
+                            id="twelve-lead-close"
+                            aria-label="12-Kanal-EKG schließen">
+                            ×
+                        </button>
+
+                    </div>
+
+                    <div class="twelve-lead-info">
+                        <span>12 Ableitungen</span>
+                        <span id="twelve-lead-hr">HF: -- /min</span>
+                    </div>
+
+                    <div class="twelve-lead-grid">
+
+                        <div class="twelve-lead-cell">
+                            <span>I</span>
+                            <svg viewBox="0 0 220 60">
+                                <path id="lead-I" d="" />
+                            </svg>
+                        </div>
+
+                        <div class="twelve-lead-cell">
+                            <span>aVR</span>
+                            <svg viewBox="0 0 220 60">
+                                <path id="lead-aVR" d="" />
+                            </svg>
+                        </div>
+
+                        <div class="twelve-lead-cell">
+                            <span>V1</span>
+                            <svg viewBox="0 0 220 60">
+                                <path id="lead-V1" d="" />
+                            </svg>
+                        </div>
+
+                        <div class="twelve-lead-cell">
+                            <span>V4</span>
+                            <svg viewBox="0 0 220 60">
+                                <path id="lead-V4" d="" />
+                            </svg>
+                        </div>
+
+                        <div class="twelve-lead-cell">
+                            <span>II</span>
+                            <svg viewBox="0 0 220 60">
+                                <path id="lead-II" d="" />
+                            </svg>
+                        </div>
+
+                        <div class="twelve-lead-cell">
+                            <span>aVL</span>
+                            <svg viewBox="0 0 220 60">
+                                <path id="lead-aVL" d="" />
+                            </svg>
+                        </div>
+
+                        <div class="twelve-lead-cell">
+                            <span>V2</span>
+                            <svg viewBox="0 0 220 60">
+                                <path id="lead-V2" d="" />
+                            </svg>
+                        </div>
+
+                        <div class="twelve-lead-cell">
+                            <span>V5</span>
+                            <svg viewBox="0 0 220 60">
+                                <path id="lead-V5" d="" />
+                            </svg>
+                        </div>
+
+                        <div class="twelve-lead-cell">
+                            <span>III</span>
+                            <svg viewBox="0 0 220 60">
+                                <path id="lead-III" d="" />
+                            </svg>
+                        </div>
+
+                        <div class="twelve-lead-cell">
+                            <span>aVF</span>
+                            <svg viewBox="0 0 220 60">
+                                <path id="lead-aVF" d="" />
+                            </svg>
+                        </div>
+
+                        <div class="twelve-lead-cell">
+                            <span>V3</span>
+                            <svg viewBox="0 0 220 60">
+                                <path id="lead-V3" d="" />
+                            </svg>
+                        </div>
+
+                        <div class="twelve-lead-cell">
+                            <span>V6</span>
+                            <svg viewBox="0 0 220 60">
+                                <path id="lead-V6" d="" />
+                            </svg>
+                        </div>
+
+                    </div>
+
+                    <!-- LANGER RHYTHMUSSTREIFEN II -->
+
+                    <div class="twelve-lead-rhythm">
+
+                        <span>II – Rhythmusstreifen</span>
+
+                        <svg viewBox="0 0 900 70"
+                             preserveAspectRatio="none">
+
+                            <path id="lead-II-long" d="" />
+
+                        </svg>
+
+                    </div>
+
+                    <div class="twelve-lead-footer">
+                        <span>25 mm/s</span>
+                        <span>10 mm/mV</span>
+                        <span>Simulation</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- DISPLAY-FUSSZEILE -->
+
+            <div class="display-footer">
+                <span id="display-message">SYSTEM BEREIT</span>
+                <span>SIMULATION MODE</span>
+            </div>
+        </div>
+
+        <!-- DRUCKER UND EKG-ARCHIV -->
+
+        <div class="lp15-printer-area" id="lp15-printer-area">
+
+            <div class="lp15-printer">
+                <div class="printer-slot"></div>
+
+                <div class="ecg-paper" id="ecg-paper">
+                    <svg viewBox="0 0 300 50" preserveAspectRatio="none">
+                        <path d="M0 25 L45 25 L52 22 L58 25 L65 25 L72 5 L79 43 L86 25 L110 25 L300 25"/>
+                    </svg>
+                </div>
+            </div>
+
+            <button class="lp15-button ecg-archive-button archive-button"
+                    type="button"
+                    data-action="EKGArchiv">
+                EKG-ARCHIV
+            </button>
+
+        </div>
+
+        <!-- RECHTES BEDIENFELD -->
+
+        <div class="lp15-control-panel">
+
+            <div class="control-column">
+
+                <button class="lp15-button" data-action="CPR">CPR</button>
+
+                <button class="lp15-button" data-action="Analyse">
+                    ANALYZE
+                </button>
+
+                <button class="lp15-button" data-action="Synchronisation">
+                    SYNC
+                </button>
+
+                <button class="lp15-button" data-action="NIBP">NIBP</button>
+
+                <button class="lp15-button alarm-button" data-action="Alarm">
+                    ALARMS
+                </button>
+
+                <button class="lp15-button" data-action="Optionen">
+                    OPTIONS
+                </button>
+
+                <button class="lp15-button" data-action="Beenden">
+                    EXIT
+                </button>
+
+            </div>
+
+            <div class="control-column">
+
+                <button class="lp15-button power-button power-active"
+                        id="power-button">
+                    ON
+                </button>
+
+                <div class="defib-control-row">
+
+                    <button class="lp15-button energy-button"
+                            data-action="EnergiePlus">
+                        ENERGY +
+                    </button>
+
+                    <button class="lp15-button energy-button"
+                            data-action="EnergieMinus">
+                        ENERGY −
+                    </button>
+
+                    <button class="lp15-button charge-button"
+                            data-action="Laden">
+                        CHARGE
+                    </button>
+
+                    <button class="lp15-button shock-button"
+                            data-action="Schock"
+                            aria-label="Schock">
+                        ⚡
+                    </button>
+
+                </div>
+
+                <div class="pacer-control-row">
+
+                    <button class="lp15-button pacer-button"
+                            data-action="Pacer"
+                            id="pacer-button"
+                            aria-pressed="false">
+                        PACER
+                    </button>
+
+                    <button class="lp15-button" data-action="Frequenz">
+                        RATE
+                    </button>
+
+                    <button class="lp15-button" data-action="Strom">
+                        CURRENT
+                    </button>
+
+                    <button class="lp15-button" data-action="Pause">
+                        START
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- DREHRAD UNTEN RECHTS -->
+
+        <div class="lp15-dial-area">
+
+            <button class="lp15-dial"
+                    id="dial-button"
+                    type="button"
+                    aria-label="Drehrad: drehen zum Auswählen, drücken zum Bestätigen und Bearbeiten">
+
+                <span class="dial-indicator"></span>
+                <span class="dial-center"></span>
+
+            </button>
+
+            <div class="dial-hint">DREHEN / DRÜCKEN</div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- SITZUNGSKONFIGURATION -->
+
+<script>
+    window.SIMULATION_SESSION = {
+        id: {{ session_id | default(None) | tojson }},
+        role: {{ session_role | default(None) | tojson }}
+    };
+</script>
+
+<!-- PAGER-UHRZEIT UND ABMELDUNG -->
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // =====================================
+    // PAGER-UHRZEIT
+    // =====================================
+
+    const pagerClock = document.getElementById("pager-clock");
+
+    function updatePagerClock() {
+
+        if (!pagerClock) return;
+
+        const now = new Date();
+
+        pagerClock.textContent = now.toLocaleTimeString("de-DE", {
+            hour: "2-digit",
+            minute: "2-digit"
+        });
+    }
+
+    // Sofort aktualisieren
+    updatePagerClock();
+
+    // Jede Sekunde aktualisieren
+    window.setInterval(updatePagerClock, 1000);
+
+
+    // =====================================
+    // SITZUNG VERLASSEN
+    // =====================================
+
+    const leaveButton = document.getElementById("leave-session-button");
+
+    if (!leaveButton) return;
+
+    leaveButton.addEventListener("click", async function () {
+
+        const sessionConfig = window.SIMULATION_SESSION;
+
+        if (!sessionConfig || !sessionConfig.id || !sessionConfig.role) {
+            window.location.replace("/");
+            return;
+        }
+
+        const confirmed = confirm(
+            "Möchtest du die Simulation wirklich verlassen und zur Startseite zurückkehren?"
+        );
+
+        if (!confirmed) return;
+
+        const token = sessionStorage.getItem(
+            `simulation:${sessionConfig.id}:token`
+        );
+
+        if (!token) {
+            alert("Sitzungstoken nicht gefunden. Die Sitzung konnte nicht regulär verlassen werden.");
+            return;
+        }
+
+        leaveButton.disabled = true;
+        leaveButton.textContent = "SITZUNG WIRD VERLASSEN ...";
+
+        try {
+
+            const response = await fetch(
+                `/api/sessions/${encodeURIComponent(sessionConfig.id)}/leave`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    credentials: "same-origin",
+                    body: JSON.stringify({
+                        role: sessionConfig.role,
+                        token: token
+                    })
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error("Abmeldung fehlgeschlagen.");
+            }
+
+            sessionStorage.removeItem(
+                `simulation:${sessionConfig.id}:token`
+            );
+
+            window.location.replace("/");
+
+        } catch (error) {
+
+            console.error(error);
+
+            alert("Die Sitzung konnte nicht verlassen werden. Bitte versuche es erneut.");
+
+            leaveButton.disabled = false;
+            leaveButton.textContent = "← ZURÜCK ZUR STARTSEITE";
+
+        }
+
+    });
+
+});
+</script>
+
+<!-- SOCKET.IO -->
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+
+<!-- AUDIO UND EKG ZUERST INITIALISIEREN -->
+<script src="{{ url_for('static', filename='js/session.js') }}"></script>
+<script src="{{ url_for('static', filename='js/audio.js') }}"></script>
+<script src="{{ url_for('static', filename='js/ecg.js') }}"></script>
+
+<!-- MONITOR-JAVASCRIPT ZULETZT -->
+<script src="{{ url_for('static', filename='js/lp15.js') }}"></script>
+{% endblock %}

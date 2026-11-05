@@ -1,0 +1,1819 @@
+/* =========================================
+   PATIENTENSIMULATION – STEUERUNGSSEITE
+   Helles Design / Kompaktes Desktop-Layout
+========================================= */
+
+/* =========================================
+   GRUNDLAYOUT
+========================================= */
+
+body:has(.simulation-container) {
+    background: #ffffff !important;
+    color: #252525;
+}
+
+.simulation-container {
+    width: 100%;
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 16px 28px 18px;
+
+    background: #ffffff;
+    color: #252525;
+
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 13px 16px;
+
+    box-sizing: border-box;
+}
+
+/* =========================================
+   HEADER
+========================================= */
+
+.simulation-header {
+    grid-column: 1 / -1;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding-bottom: 10px;
+    border-bottom: 1px solid #dddddd;
+}
+
+.simulation-header h1 {
+    margin: 0;
+    font-size: 25px;
+    font-weight: 750;
+    letter-spacing: 0.7px;
+    color: #222222;
+}
+
+.simulation-header p {
+    margin: 3px 0 0;
+    font-size: 14px;
+    color: #777777;
+}
+
+.simulation-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 11px;
+    border: 1px solid #dce8df;
+    border-radius: 999px;
+    background: #f5faf6;
+    font: inherit;
+    font-size: 13px;
+    color: #28633e;
+    cursor: default;
+    transition: background .15s ease, border-color .15s ease;
+}
+.simulation-status.is-disconnected {
+    border-color: #e8c5c5;
+    background: #fff7f7;
+    color: #a33333;
+    cursor: pointer;
+}
+.simulation-status:focus-visible { outline: 2px solid #3978ad; outline-offset: 2px; }
+
+.status-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #269b58;
+}
+
+/* =========================================
+   SIMULATIONSZEIT
+========================================= */
+
+.runtime-panel {
+    grid-column: 1 / -1;
+
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+
+    padding: 11px 16px;
+
+    background: #ffffff;
+    border: 1px solid #dddddd;
+    border-radius: 5px;
+}
+
+.runtime-panel > div {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.panel-label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    color: #777777;
+}
+
+.runtime-panel strong {
+    font-size: 23px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: #2674ad;
+}
+
+/* =========================================
+   VITALPARAMETER
+========================================= */
+
+.vitals-grid {
+    grid-column: 1 / -1;
+
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.vital-card {
+    position: relative;
+    min-width: 0;
+
+    padding: 15px 17px;
+
+    background: #ffffff;
+    border: 1px solid #d8d8d8;
+    border-radius: 6px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+/* =========================================
+   KARTENKOPF
+========================================= */
+
+.card-header {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    min-height: 30px;
+    padding-bottom: 6px;
+
+    border-bottom: 1px solid #eeeeee;
+
+    font-size: 13px;
+    font-weight: 750;
+    letter-spacing: 0.5px;
+    color: #555555;
+}
+
+.card-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.card-actions button {
+    width: 30px;
+    height: 30px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid #dddddd;
+    border-radius: 4px;
+
+    background: #ffffff;
+    color: #555555;
+
+    cursor: pointer;
+    transition: 0.15s ease;
+}
+
+.card-actions button:hover {
+    background: #f2f6f9;
+    border-color: #2674ad;
+    color: #2674ad;
+}
+
+.card-actions svg {
+    width: 17px;
+    height: 17px;
+}
+
+.options-button {
+    font-size: 20px;
+    line-height: 1;
+}
+
+.eye-button.inactive {
+    color: #999999;
+}
+
+/* =========================================
+   OPTIONSMENÜS
+========================================= */
+
+.options-menu {
+    display: none;
+
+    position: absolute;
+    z-index: 20;
+    top: 35px;
+    right: 0;
+
+    min-width: 175px;
+    padding: 5px;
+
+    background: #ffffff;
+    border: 1px solid #d8d8d8;
+    border-radius: 5px;
+
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.10);
+}
+
+.options-menu.show {
+    display: flex;
+    flex-direction: column;
+}
+
+.options-menu button {
+    padding: 10px;
+
+    text-align: left;
+
+    border: none;
+    border-radius: 3px;
+
+    background: #ffffff;
+    color: #333333;
+
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.options-menu button:hover {
+    background: #f0f4f7;
+}
+
+/* =========================================
+   VITALWERTE
+========================================= */
+
+.vital-value {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+
+    margin: 2px 0;
+}
+
+.vital-value span {
+    font-size: 35px;
+    line-height: 1.1;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: #2674ad;
+}
+
+.vital-value small {
+    font-size: 13px;
+    color: #777777;
+}
+
+/* =========================================
+   SLIDER
+========================================= */
+
+.vital-card input[type="range"],
+.timeline-control input[type="range"] {
+    width: 100%;
+    height: 7px;
+    margin: 7px 0;
+
+    appearance: none;
+    -webkit-appearance: none;
+
+    border-radius: 10px;
+    background: #dddddd;
+
+    cursor: pointer;
+}
+
+/* Slider-Knopf Chrome / Edge / Safari */
+
+.vital-card input[type="range"]::-webkit-slider-thumb,
+.timeline-control input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    -webkit-appearance: none;
+
+    width: 18px;
+    height: 18px;
+
+    border-radius: 50%;
+    background: #2674ad;
+    border: 2px solid #ffffff;
+
+    box-shadow: 0 0 0 1px #2674ad;
+}
+
+/* Slider-Knopf Firefox */
+
+.vital-card input[type="range"]::-moz-range-thumb,
+.timeline-control input[type="range"]::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+
+    border-radius: 50%;
+    background: #2674ad;
+    border: 2px solid #ffffff;
+
+    box-shadow: 0 0 0 1px #2674ad;
+}
+
+/* Slider-Beschriftungen */
+
+.range-labels {
+    display: flex;
+    justify-content: space-between;
+
+    margin-top: -3px;
+
+    font-size: 12px;
+    color: #888888;
+}
+
+.card-footer {
+    font-size: 12px;
+    color: #777777;
+}
+
+/* =========================================
+   BLUTDRUCK
+========================================= */
+
+.bp-sliders {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.bp-sliders > div {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.bp-sliders label {
+    font-size: 12px;
+    color: #777777;
+}
+
+.bp-sliders input[type="range"] {
+    margin: 5px 0;
+}
+
+/* =========================================
+   EKG UND SENSOR
+========================================= */
+
+.ecg-controls,
+.sensor-control {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+
+    margin-top: auto;
+    padding-top: 9px;
+
+    border-top: 1px solid #eeeeee;
+
+    font-size: 13px;
+    color: #666666;
+}
+
+.ecg-controls button,
+.sensor-control button {
+    padding: 7px 11px;
+
+    border: 1px solid #cccccc;
+    border-radius: 4px;
+
+    background: #ffffff;
+    color: #333333;
+
+    font-size: 12px;
+    cursor: pointer;
+    transition: 0.15s ease;
+}
+
+.ecg-controls button:hover,
+.sensor-control button:hover {
+    border-color: #2674ad;
+    color: #2674ad;
+}
+
+.sensor-control button.disconnected {
+    border-color: #c75a5a;
+    color: #b33c3c;
+    background: #fffafa;
+}
+
+/* =========================================
+   REANIMATION UND ZEITSTEUERUNG
+========================================= */
+
+.control-panel {
+    min-width: 0;
+
+    padding: 13px 16px;
+
+    background: #ffffff;
+    border: 1px solid #d8d8d8;
+    border-radius: 6px;
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+
+    margin-bottom: 11px;
+    padding-bottom: 7px;
+
+    border-bottom: 1px solid #eeeeee;
+}
+
+.section-heading h2 {
+    margin: 0;
+
+    font-size: 13px;
+    font-weight: 750;
+    letter-spacing: 0.6px;
+    color: #444444;
+}
+
+.section-heading span {
+    font-size: 12px;
+    color: #888888;
+}
+
+/* =========================================
+   REANIMATION
+========================================= */
+
+.resus-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.resus-controls button {
+    padding: 10px 16px;
+
+    border: 1px solid #2674ad;
+    border-radius: 4px;
+
+    background: #2674ad;
+    color: #ffffff;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: 0.15s ease;
+}
+
+.resus-controls button:hover {
+    background: #1d5e8d;
+}
+
+#resusStatus {
+    font-size: 13px;
+    color: #777777;
+}
+
+#resusStatus.active {
+    color: #c0392b;
+    font-weight: 700;
+}
+
+/* =========================================
+   ZEITSTEUERUNG
+========================================= */
+
+.timeline-control {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.timeline-value {
+    display: flex;
+    justify-content: flex-start;
+}
+
+.timeline-value strong {
+    font-size: 17px;
+    color: #2674ad;
+}
+
+.timeline-control input[type="range"] {
+    margin: 5px 0;
+}
+
+/* =========================================
+   FOOTER
+========================================= */
+
+.simulation-footer {
+    grid-column: 1 / -1;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding-top: 10px;
+    border-top: 1px solid #dddddd;
+}
+
+.simulation-footer button {
+    padding: 10px 18px;
+
+    border-radius: 4px;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: 0.15s ease;
+}
+
+.secondary-button {
+    border: 1px solid #cccccc;
+    background: #ffffff;
+    color: #444444;
+}
+
+.secondary-button:hover {
+    background: #f4f4f4;
+}
+
+.primary-button {
+    border: 1px solid #2674ad;
+    background: #2674ad;
+    color: #ffffff;
+}
+
+.primary-button:hover {
+    background: #1d5e8d;
+}
+
+/* =========================================
+   PAGER ÜBERSPRINGEN BUTTON
+========================================= */
+
+.pager-skip-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    padding: 10px 16px;
+
+    border: 1px solid #d5dfe8;
+    border-radius: 5px;
+
+    background: #f7f9fb;
+    color: #526579;
+
+    font-size: 14px;
+    font-weight: 650;
+
+    cursor: pointer;
+
+    transition:
+        background 0.18s ease,
+        border-color 0.18s ease,
+        color 0.18s ease,
+        box-shadow 0.18s ease,
+        transform 0.18s ease;
+}
+
+.pager-skip-button:hover:not(:disabled) {
+    background: #edf3f8;
+    border-color: #2674ad;
+    color: #2674ad;
+
+    box-shadow: 0 2px 6px rgba(38, 116, 173, 0.10);
+}
+
+.pager-skip-button:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+.pager-skip-button svg {
+    width: 17px;
+    height: 17px;
+    stroke-width: 2;
+}
+
+/* Pager bereits übersprungen / nicht mehr verfügbar */
+
+.pager-skip-button:disabled {
+    background: #f3f5f6;
+    border-color: #e0e4e8;
+    color: #a0a8b0;
+
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+/* Optionaler Status bei übersprungener Pagerphase */
+
+.pager-skip-button.is-skipped {
+    background: #edf7f0;
+    border-color: #b9dfc5;
+    color: #27834b;
+}
+
+/* =========================================
+   TOAST
+========================================= */
+
+.toast-message {
+    position: fixed;
+    z-index: 1000;
+
+    right: 20px;
+    bottom: 20px;
+
+    padding: 11px 16px;
+
+    background: #ffffff;
+    border: 1px solid #cccccc;
+    border-left: 4px solid #2674ad;
+    border-radius: 5px;
+
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.10);
+
+    color: #333333;
+    font-size: 13px;
+
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+
+    transition: 0.2s ease;
+}
+
+.toast-message.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+/* =========================================
+   NIEDRIGE DESKTOP-BILDSCHIRME
+========================================= */
+
+@media (max-height: 800px) and (min-width: 801px) {
+    .simulation-container {
+        padding: 10px 20px;
+        gap: 9px 13px;
+    }
+
+    .simulation-header h1 {
+        font-size: 22px;
+    }
+
+    .vitals-grid {
+        gap: 9px;
+    }
+
+    .vital-card {
+        padding: 10px 13px;
+        gap: 6px;
+    }
+
+    .vital-value span {
+        font-size: 30px;
+    }
+
+    .control-panel {
+        padding: 10px 13px;
+    }
+
+    .section-heading {
+        margin-bottom: 7px;
+    }
+
+    .simulation-footer {
+        padding-top: 6px;
+    }
+}
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 800px) {
+    .simulation-container {
+        display: flex;
+        flex-direction: column;
+        padding: 12px;
+    }
+
+    .vitals-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .simulation-footer {
+        gap: 10px;
+    }
+}
+
+/* =========================================
+   SMARTPHONE
+========================================= */
+
+@media (max-width: 500px) {
+    .simulation-header {
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .simulation-header h1 {
+        font-size: 18px;
+    }
+
+    .simulation-header p {
+        font-size: 12px;
+    }
+
+    .simulation-status {
+        font-size: 10px;
+    }
+
+    .vitals-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .simulation-footer button {
+        flex: 1;
+    }
+
+    .resus-controls {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .pager-skip-button {
+        padding: 9px 12px;
+        font-size: 12px;
+    }
+}
+
+/* =========================================
+   HEADER-AKTIONEN
+========================================= */
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.alarm-open-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    padding: 10px 16px;
+
+    border: 1px solid #2674ad;
+    border-radius: 5px;
+
+    background: #ffffff;
+    color: #2674ad;
+
+    font-size: 14px;
+    font-weight: 650;
+
+    cursor: pointer;
+    transition: 0.15s ease;
+}
+
+.alarm-open-button:hover {
+    background: #2674ad;
+    color: #ffffff;
+}
+
+.alarm-open-button svg {
+    width: 17px;
+    height: 17px;
+}
+
+/* =========================================
+   EKG-PATCHES
+========================================= */
+
+.patch-button {
+    width: 30px;
+    height: 30px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid #dddddd;
+    border-radius: 4px;
+
+    background: #ffffff;
+    color: #999999;
+
+    cursor: pointer;
+    transition: 0.15s ease;
+}
+
+.patch-button svg {
+    width: 17px;
+    height: 17px;
+}
+
+.patch-button.connected {
+    background: #eaf6ee;
+    border-color: #269b58;
+    color: #269b58;
+}
+
+.patch-button.disconnected {
+    background: #ffffff;
+    border-color: #dddddd;
+    color: #999999;
+}
+
+.patch-button:hover {
+    border-color: #269b58;
+    color: #269b58;
+}
+
+/* =========================================
+   GRÜNER SENDEN-BUTTON
+========================================= */
+
+.send-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    border: 1px solid #269b58 !important;
+    background: #269b58 !important;
+    color: #ffffff !important;
+}
+
+.send-button:hover {
+    border-color: #1d8048 !important;
+    background: #1d8048 !important;
+}
+
+.send-button svg {
+    width: 17px;
+    height: 17px;
+}
+
+/* =========================================
+   ALARMIERUNGSMODAL
+========================================= */
+
+.alarm-modal {
+    display: none;
+
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    background: rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(2px);
+}
+
+.alarm-modal.show {
+    display: flex;
+}
+
+.alarm-modal-content {
+    width: 100%;
+    max-width: 520px;
+
+    padding: 24px;
+
+    background: #ffffff;
+    border: 1px solid #dddddd;
+    border-radius: 8px;
+
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+
+    animation: alarmModalIn 0.18s ease;
+}
+
+@keyframes alarmModalIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.alarm-modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 15px;
+
+    margin-bottom: 22px;
+    padding-bottom: 15px;
+
+    border-bottom: 1px solid #eeeeee;
+}
+
+.alarm-modal-header h2 {
+    margin: 0;
+
+    font-size: 21px;
+    font-weight: 750;
+    color: #252525;
+}
+
+.alarm-modal-header p {
+    margin: 4px 0 0;
+
+    font-size: 13px;
+    color: #888888;
+}
+
+.modal-close-button {
+    width: 32px;
+    height: 32px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid #dddddd;
+    border-radius: 4px;
+
+    background: #ffffff;
+    color: #666666;
+
+    cursor: pointer;
+}
+
+.modal-close-button:hover {
+    background: #f2f2f2;
+    color: #222222;
+}
+
+.modal-close-button svg {
+    width: 18px;
+    height: 18px;
+}
+
+/* =========================================
+   ALARMIERUNGSFORMULAR
+========================================= */
+
+.alarm-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+
+    margin-bottom: 17px;
+}
+
+.alarm-form-group label {
+    font-size: 13px;
+    font-weight: 700;
+    color: #444444;
+}
+
+.alarm-form-group input,
+.alarm-form-group textarea {
+    width: 100%;
+    box-sizing: border-box;
+
+    padding: 11px 12px;
+
+    border: 1px solid #d5d5d5;
+    border-radius: 5px;
+
+    background: #ffffff;
+    color: #252525;
+
+    font-family: inherit;
+    font-size: 14px;
+
+    outline: none;
+    transition: 0.15s ease;
+}
+
+.alarm-form-group input {
+    height: 43px;
+}
+
+.alarm-form-group textarea {
+    min-height: 105px;
+    resize: vertical;
+}
+
+.alarm-form-group input:focus,
+.alarm-form-group textarea:focus {
+    border-color: #2674ad;
+    box-shadow: 0 0 0 3px rgba(38, 116, 173, 0.10);
+}
+
+.alarm-form-group input::placeholder,
+.alarm-form-group textarea::placeholder {
+    color: #aaaaaa;
+}
+
+/* =========================================
+   ALARMIERUNG BUTTONS
+========================================= */
+
+.alarm-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+
+    margin-top: 24px;
+    padding-top: 16px;
+
+    border-top: 1px solid #eeeeee;
+}
+
+.alarm-modal-footer button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    padding: 10px 16px;
+
+    border-radius: 5px;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: 0.15s ease;
+}
+
+.alarm-submit-button {
+    border: 1px solid #2674ad;
+    background: #2674ad;
+    color: #ffffff;
+}
+
+.alarm-submit-button:hover {
+    background: #1d5e8d;
+}
+
+.alarm-submit-button svg {
+    width: 17px;
+    height: 17px;
+}
+
+/* =========================================
+   RESPONSIVE ALARMIERUNG
+========================================= */
+
+@media (max-width: 800px) {
+    .header-actions {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+}
+
+@media (max-width: 500px) {
+    .simulation-header {
+        flex-wrap: wrap;
+    }
+
+    .header-actions {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .alarm-open-button {
+        padding: 9px 12px;
+        font-size: 12px;
+    }
+
+    .alarm-modal-content {
+        padding: 18px;
+    }
+
+    .alarm-modal-footer {
+        flex-direction: column-reverse;
+    }
+
+    .alarm-modal-footer button {
+        width: 100%;
+    }
+}
+
+
+/* =========================================
+   ZEITGESTEUERTE VITALWERTÜBERTRAGUNG
+========================================= */
+
+.transfer-progress {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    margin-top: 13px;
+    padding-top: 11px;
+
+    border-top: 1px solid #eeeeee;
+}
+
+.transfer-progress[hidden] {
+    display: none;
+}
+
+.transfer-progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    font-size: 12px;
+    color: #666666;
+}
+
+.transfer-progress-header strong {
+    font-size: 13px;
+    color: #2674ad;
+    font-variant-numeric: tabular-nums;
+}
+
+.transfer-progress-track {
+    width: 100%;
+    height: 9px;
+
+    overflow: hidden;
+
+    background: #e5e5e5;
+    border-radius: 10px;
+}
+
+.transfer-progress-bar {
+    width: 0%;
+    height: 100%;
+
+    background: #269b58;
+    border-radius: 10px;
+
+    transition: width 0.15s linear;
+}
+
+.transfer-progress-footer {
+    display: flex;
+    justify-content: space-between;
+
+    font-size: 11px;
+    color: #888888;
+}
+
+/* Senden-Button während der Übertragung */
+
+.send-button.canceling {
+    border-color: #c75a5a !important;
+    background: #c75a5a !important;
+}
+
+.send-button.canceling:hover {
+    border-color: #a83d3d !important;
+    background: #a83d3d !important;
+}
+
+/* Deaktivierte Slider während der Übertragung */
+
+.vital-card input[type="range"]:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+
+/* =========================================
+   EKG-PATHOLOGIEN – AUSWAHLFENSTER
+========================================= */
+
+.ecg-pathology-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 2100;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 24px;
+    background: rgba(18, 30, 43, 0.58);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+}
+
+.ecg-pathology-modal.show {
+    display: flex;
+}
+
+.ecg-pathology-window {
+    width: min(100%, 820px);
+    max-height: min(92vh, 860px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+
+    background: #ffffff;
+    border: 1px solid rgba(210, 220, 230, 0.9);
+    border-radius: 14px;
+    box-shadow: 0 24px 70px rgba(8, 24, 40, 0.28);
+
+    animation: ecgPathologyIn 0.2s ease-out;
+}
+
+@keyframes ecgPathologyIn {
+    from { opacity: 0; transform: translateY(12px) scale(0.985); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Kopfbereich */
+.ecg-pathology-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+
+    padding: 23px 26px 19px;
+    background: linear-gradient(135deg, #f8fbfe 0%, #eef5fa 100%);
+    border-bottom: 1px solid #e1e9f0;
+}
+
+.ecg-pathology-header h2 {
+    margin: 0;
+    color: #24384b;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: 0.7px;
+}
+
+.ecg-pathology-header p {
+    margin: 5px 0 0;
+    color: #718096;
+    font-size: 13px;
+}
+
+#ecgPathologyCloseButton {
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid #d8e1e9;
+    border-radius: 9px;
+    background: #ffffff;
+    color: #64748b;
+
+    font-size: 25px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.16s ease, color 0.16s ease,
+                border-color 0.16s ease, transform 0.16s ease;
+}
+
+#ecgPathologyCloseButton:hover {
+    border-color: #c65b5b;
+    background: #fff4f4;
+    color: #b94343;
+    transform: rotate(90deg);
+}
+
+/* Reiter */
+.ecg-pathology-tabs {
+    display: flex;
+    gap: 6px;
+    padding: 13px 22px 0;
+    overflow-x: auto;
+
+    background: #ffffff;
+    border-bottom: 1px solid #e8edf2;
+    scrollbar-width: thin;
+}
+
+.ecg-tab {
+    position: relative;
+    flex: 0 0 auto;
+    padding: 11px 15px 13px;
+
+    border: 0;
+    border-radius: 8px 8px 0 0;
+    background: transparent;
+    color: #718096;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 650;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.16s ease, color 0.16s ease;
+}
+
+.ecg-tab:hover {
+    background: #f3f7fa;
+    color: #2674ad;
+}
+
+.ecg-tab.active {
+    background: #edf5fb;
+    color: #216b9f;
+}
+
+.ecg-tab.active::after {
+    position: absolute;
+    right: 10px;
+    bottom: 0;
+    left: 10px;
+    height: 3px;
+    border-radius: 3px 3px 0 0;
+    background: #2674ad;
+    content: "";
+}
+
+/* Inhalt / Auswahlfelder */
+.ecg-pathology-content {
+    min-height: 250px;
+    max-height: 56vh;
+    overflow-y: auto;
+    padding: 23px 26px 25px;
+    background: #fbfcfd;
+    overscroll-behavior: contain;
+}
+
+.ecg-tab-content { display: none; }
+
+.ecg-tab-content.active {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 10px 12px;
+}
+
+.ecg-tab-content h3 {
+    grid-column: 1 / -1;
+    margin: 4px 0 2px;
+    padding-bottom: 8px;
+
+    border-bottom: 1px solid #e5ebf0;
+    color: #40566b;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.65px;
+    text-transform: uppercase;
+}
+
+.ecg-tab-content h3:not(:first-child) { margin-top: 13px; }
+
+.ecg-tab-content > label {
+    min-width: 0;
+    min-height: 47px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+
+    box-sizing: border-box;
+    padding: 10px 13px;
+
+    border: 1px solid #e0e7ed;
+    border-radius: 9px;
+    background: #ffffff;
+    color: #34475a;
+
+    font-size: 13px;
+    font-weight: 550;
+    line-height: 1.4;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease,
+                box-shadow 0.15s ease, color 0.15s ease;
+}
+
+.ecg-tab-content > label:hover {
+    border-color: #9fc4df;
+    background: #f6fafe;
+}
+
+.ecg-tab-content > label:has(input:checked) {
+    border-color: #6aa5ce;
+    background: #edf6fc;
+    color: #205f8e;
+    box-shadow: inset 0 0 0 1px rgba(38, 116, 173, 0.08);
+}
+
+.ecg-tab-content input[type="checkbox"],
+.ecg-tab-content input[type="radio"] {
+    flex: 0 0 17px;
+    width: 17px;
+    height: 17px;
+    margin: 0;
+    accent-color: #2674ad;
+    cursor: pointer;
+}
+
+.ecg-tab-content input:focus-visible {
+    outline: 3px solid rgba(38, 116, 173, 0.22);
+    outline-offset: 3px;
+}
+
+.ecg-pathology-hint {
+    grid-column: 1 / -1;
+    margin: 5px 0 0;
+    padding: 12px 14px;
+
+    border: 1px solid #dce8f1;
+    border-left: 3px solid #6b9fc4;
+    border-radius: 7px;
+    background: #f1f7fb;
+    color: #60778b;
+
+    font-size: 12px;
+    line-height: 1.55;
+}
+
+/* Fußbereich */
+.ecg-pathology-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    padding: 16px 26px;
+    background: #ffffff;
+    border-top: 1px solid #e7edf2;
+}
+
+.ecg-pathology-footer button {
+    min-height: 40px;
+    padding: 9px 17px;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease,
+                color 0.15s ease, transform 0.15s ease;
+}
+
+.ecg-pathology-footer button:active { transform: translateY(1px); }
+
+.ecg-pathology-footer .secondary-button {
+    border: 1px solid #d5dee6;
+    background: #ffffff;
+    color: #5d6d7d;
+}
+
+.ecg-pathology-footer .secondary-button:hover {
+    border-color: #aebdca;
+    background: #f5f7f9;
+    color: #34475a;
+}
+
+.ecg-pathology-footer .primary-button {
+    min-width: 132px;
+    border: 1px solid #2674ad;
+    background: #2674ad;
+    color: #ffffff;
+    box-shadow: 0 3px 8px rgba(38, 116, 173, 0.18);
+}
+
+.ecg-pathology-footer .primary-button:hover {
+    border-color: #1d5e8d;
+    background: #1d5e8d;
+}
+
+/* Öffnen-Button in der EKG-Karte */
+#ecgPathologyOpenButton {
+    border-color: #b9d3e5;
+    background: #f1f7fb;
+    color: #216b9f;
+    font-weight: 700;
+}
+
+#ecgPathologyOpenButton:hover {
+    border-color: #2674ad;
+    background: #2674ad;
+    color: #ffffff;
+}
+
+/* Responsive Darstellung */
+@media (max-width: 650px) {
+    .ecg-pathology-modal {
+        align-items: flex-end;
+        padding: 10px;
+    }
+
+    .ecg-pathology-window {
+        width: 100%;
+        max-height: 94vh;
+        border-radius: 13px;
+    }
+
+    .ecg-pathology-header { padding: 18px 18px 15px; }
+    .ecg-pathology-header h2 { font-size: 16px; }
+    .ecg-pathology-header p { max-width: 260px; font-size: 12px; }
+    .ecg-pathology-tabs { gap: 2px; padding: 9px 10px 0; }
+    .ecg-tab { padding: 10px 11px 12px; font-size: 12px; }
+
+    .ecg-pathology-content {
+        min-height: 180px;
+        max-height: 60vh;
+        padding: 17px 15px 20px;
+    }
+
+    .ecg-tab-content.active {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .ecg-tab-content h3,
+    .ecg-pathology-hint { grid-column: 1; }
+
+    .ecg-tab-content > label { min-height: 44px; padding: 9px 11px; }
+    .ecg-pathology-footer { padding: 12px 15px; }
+}
+
+@media (max-width: 380px) {
+    .ecg-pathology-footer {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .ecg-pathology-footer button { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ecg-pathology-window,
+    .ecg-tab,
+    .ecg-tab-content > label,
+    .ecg-pathology-footer button {
+        animation: none;
+        transition: none;
+    }
+}
+/* =========================================
+   ERWEITERTE EKG-PATHOLOGIEN
+========================================= */
+
+.intensity-control {
+    display: grid !important;
+    grid-template-columns: 1fr minmax(120px, 2fr) 28px;
+    align-items: center;
+    gap: 12px;
+}
+
+.intensity-control input[type="range"] {
+    width: 100%;
+    accent-color: #2674ad;
+}
+
+.intensity-control output {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 26px;
+    padding: 4px 6px;
+    border-radius: 5px;
+    background: #edf5fb;
+    color: #216b9f;
+    font-weight: 700;
+}
+
+/* Reanimationsrhythmen */
+
+.resus-rhythm-details {
+    margin-top: 12px;
+}
+
+.resus-rhythm-details summary {
+    cursor: pointer;
+    padding: 9px 11px;
+    border: 1px solid #d8e1e9;
+    border-radius: 6px;
+    background: #f7fafc;
+    color: #31516b;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.resus-rhythm-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 12px 2px 2px;
+}
+
+.resus-rhythm-options label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 8px 10px;
+    border: 1px solid #e1e7ed;
+    border-radius: 5px;
+    background: #ffffff;
+    font-size: 13px;
+}
+
+@media (max-width: 650px) {
+
+    .intensity-control {
+        grid-template-columns: 1fr 1.5fr 28px;
+        gap: 8px;
+    }
+
+    .resus-rhythm-options {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+/* SIMULATIONSABSCHLUSS UND DOZENTENPROTOKOLL */
+.end-simulation-button {
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    padding:11px 16px; border:1px solid #b83b3b; border-radius:5px;
+    background:#fff7f7; color:#a52d2d; font-weight:700; cursor:pointer;
+}
+.end-simulation-button:hover { background:#a52d2d; color:#fff; }
+.end-simulation-button:disabled { opacity:.55; cursor:not-allowed; }
+.instructor-log-panel { grid-column:1 / -1; }
+.instructor-log-form {
+    display:grid; grid-template-columns:minmax(170px,.8fr) minmax(200px,1fr) minmax(240px,1.5fr) auto;
+    gap:10px; align-items:end;
+}
+.instructor-log-form .log-field { display:flex; flex-direction:column; gap:5px; min-width:0; }
+.instructor-log-form label { font-size:12px; color:#666; font-weight:650; }
+.instructor-log-form input,.instructor-log-form select,.instructor-log-form textarea {
+    min-width:0; width:100%; padding:9px 10px; border:1px solid #d4d9de;
+    border-radius:4px; background:#fff; color:#252525; font:inherit;
+}
+.instructor-log-form textarea { resize:vertical; }
+.instructor-event-list { margin-top:12px; display:grid; gap:6px; }
+.instructor-event-item {
+    display:flex; flex-wrap:wrap; gap:8px 12px; align-items:baseline;
+    padding:8px 10px; border-left:3px solid #2674ad; background:#f5f8fa; font-size:13px;
+}
+.instructor-event-item time { color:#777; font-variant-numeric:tabular-nums; }
+@media(max-width:850px) { .instructor-log-form { grid-template-columns:1fr; } }
+
+/* Ergänzungen: kompakte Dokumentation und Reanimationsdialog */
+.quick-documentation{margin-top:10px;padding-top:9px;border-top:1px solid rgba(255,255,255,.12)}
+.quick-documentation label{display:block;font-size:11px;font-weight:700;margin-bottom:5px;color:inherit}
+.quick-documentation-row{display:flex;gap:5px;min-width:0}
+.quick-documentation-row input{width:100%;min-width:0;padding:7px 8px;border-radius:5px;border:1px solid #66737a;background:#11191d;color:#fff;font-size:11px}
+.quick-documentation-row button{white-space:nowrap;padding:6px 9px;font-size:11px}
+.resus-modal{display:none;position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.72);padding:24px;align-items:center;justify-content:center}
+.resus-modal.show{display:flex}
+.resus-modal-content{width:min(760px,100%);max-height:90vh;overflow:auto;background:#172126;color:#f4f7f8;border:1px solid #425159;border-radius:12px;padding:22px;box-shadow:0 20px 70px #0009}
+.resus-modal-header{display:flex;justify-content:space-between;gap:20px;align-items:flex-start}.resus-modal-header h2{margin:0}.resus-modal-header p{margin:5px 0 15px;color:#aebbc1}
+#resusModalClose{font-size:25px;border:0;background:transparent;color:#fff;cursor:pointer}
+.resus-modal-content h3{font-size:14px;margin:18px 0 9px;color:#9fc4d4}
+.resus-modal-content .resus-rhythm-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.resus-modal-content .resus-rhythm-options label{padding:8px;background:#222f35;border-radius:6px;font-size:13px}
+.resus-action-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.resus-action-grid button,.resus-custom-event button{padding:11px;background:#263b45;color:#fff;border:1px solid #47616d;border-radius:6px;cursor:pointer;text-align:left}
+.resus-action-grid button:hover,.resus-custom-event button:hover{background:#345362}
+.resus-custom-event{display:flex;gap:8px;margin-top:12px}.resus-custom-event input{flex:1;min-width:0;padding:10px;border-radius:6px;border:1px solid #53646b;background:#0e171b;color:#fff}
+.resus-live-log{margin-top:14px;max-height:140px;overflow:auto;font-size:12px;color:#c3d0d5}.resus-live-log div{padding:5px 0;border-bottom:1px solid #33434a}
+
+/* Layout: sechstes Feld für allgemeine Dokumentation */
+.general-documentation-card textarea{width:100%;min-height:82px;resize:vertical;padding:9px;border:1px solid #d3d9de;border-radius:6px;background:#fff;color:#26323a;font:inherit;font-size:13px;box-sizing:border-box;margin:7px 0}
+.general-documentation-card .secondary-button{width:100%;font-size:12px;padding:8px}
+.general-documentation-card .documentation-footnote{font-size:11px;color:#78838a;margin-top:7px}
+.general-documentation-card .documentation-hint{font-size:11px;color:#78838a}
+.resus-control-card{background:#fff!important;color:#27343b!important;border:1px solid #d8dfe4!important}
+.resus-control-card .section-heading{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e6eaed;padding-bottom:8px}
+.resus-control-card .section-heading h2{margin:0;color:#27343b}
+.resus-control-card #resusStatus{color:#65737c}
+.resus-control-card #resusStatus.active{color:#d93025}
+
+/* Reanimationsfenster: helles, ruhiges Layout */
+.resus-modal-content{background:#fff!important;color:#263238!important;border:1px solid #d9e0e5!important;box-shadow:0 24px 70px rgba(20,35,45,.22)!important}
+.resus-modal-content h2,.resus-modal-content h3,.resus-modal-content p,.resus-modal-content label{color:#263238!important}
+.resus-modal-content .resus-rhythm-options label{background:#f7f9fb!important;border:1px solid #d5dde3!important;color:#263238!important}
+.resus-modal-content .resus-action-grid button,.resus-modal-content .resus-custom-event button{background:#eef3f6!important;color:#20313a!important;border:1px solid #ccd7de!important}
+.resus-modal-content input[type=text]{background:#fff!important;color:#263238!important;border:1px solid #cbd5dc!important}
+.resus-modal-actions{display:flex;justify-content:flex-end;gap:12px;margin-top:18px;padding-top:16px;border-top:1px solid #e3e8ec}
+.resus-modal-actions button{border:0;border-radius:8px;padding:12px 18px;font-weight:700;cursor:pointer}
+.resus-apply-button{background:#1976b9;color:#fff}.resus-end-button{background:#fff;color:#bd3030;border:1px solid #d66!important}
+
+.pacer-threshold-control{display:flex;align-items:center;gap:18px;max-width:520px;margin:14px 0}
+.pacer-threshold-control input{flex:1;min-width:150px}
+.pacer-threshold-control strong{min-width:70px}
+
+
+/* MONITOR-VERBINDUNGSSTATUS / SICHERE ROLLENRESERVIERUNG */
+.monitor-connection-panel {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    margin: 14px 0 18px; padding: 12px 16px; background: #fff;
+    border: 1px solid #d9e0e7; border-left: 4px solid #269b58; border-radius: 6px;
+}
+.monitor-connection-copy { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.monitor-connection-copy strong { font-size: 14px; color: #263442; }
+.monitor-connection-copy span { font-size: 14px; font-weight: 650; color: #269b58; }
+.monitor-connection-copy small { font-size: 12px; color: #707b86; }
+.monitor-connection-panel.is-disconnected { border-left-color: #d58a16; }
+.monitor-connection-panel.is-disconnected .monitor-connection-copy span { color: #a96700; }
+.monitor-connection-panel.is-reserved { border-left-color: #64748b; }
+.monitor-connection-panel.is-reserved .monitor-connection-copy span { color: #475569; }
+#releaseMonitorButton { border: 1px solid #b45309; border-radius: 5px; padding: 9px 12px;
+    background: #fff; color: #9a3412; font-weight: 650; cursor: pointer; }
+#releaseMonitorButton:disabled { opacity: .45; cursor: not-allowed; }
+@media (max-width: 640px) {
+    .monitor-connection-panel { align-items: stretch; flex-direction: column; }
+    #releaseMonitorButton { width: 100%; }
+}
+
+
+/* Monitorstatus: Freigabe ist direkt in den Status integriert. */
+.monitor-connection-copy .monitor-status-action {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    min-height: 26px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #269b58;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: left;
+}
+.monitor-connection-copy .monitor-status-action:disabled {
+    opacity: 1;
+    cursor: default;
+}
+.monitor-connection-panel.is-disconnected .monitor-status-action:not(:disabled) {
+    margin: 1px 0;
+    padding: 6px 10px;
+    border: 1px solid #c77b21;
+    border-radius: 5px;
+    background: #fff8ed;
+    color: #98540b;
+    cursor: pointer;
+}
+.monitor-connection-panel.is-disconnected .monitor-status-action:not(:disabled):hover {
+    background: #ffefd8;
+}
+.monitor-connection-copy .monitor-status-action:focus-visible {
+    outline: 2px solid #3978ad;
+    outline-offset: 3px;
+}
+.monitor-connection-panel.is-reserved .monitor-status-action { color: #64748b; }
+@media (max-width: 640px) {
+    .monitor-connection-copy .monitor-status-action { max-width: 100%; }
+}
+
+#releaseMonitorButton.monitor-status-action:disabled { opacity: 1 !important; }
+#releaseMonitorButton.monitor-status-action:not(:disabled) {
+    border: 1px solid #c77b21 !important;
+    background: #fff8ed !important;
+    color: #98540b !important;
+    padding: 6px 10px !important;
+}
+#releaseMonitorButton.monitor-status-action:not(:disabled):hover {
+    background: #ffefd8 !important;
+}
