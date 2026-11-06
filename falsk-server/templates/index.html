@@ -9,13 +9,31 @@
 
 {% block content %}
 
-<div class="home-page">
+<!-- KURZES START-INTRO -->
+<div class="app-intro" id="app-intro" aria-hidden="true">
+    <img
+        src="{{ url_for('static', filename='img/taviq-logo.png') }}"
+        alt="Taviq"
+        class="app-intro-logo"
+    >
+</div>
+
+<div class="home-page" id="home-page">
 
     <!-- SERVERSTATUS: eigenständige Zeile oberhalb des Marken-Headers -->
     <div class="server-status-bar">
         <div class="server-status">
             <span class="status-dot"></span>
             <span>Server online</span>
+            <button
+                type="button"
+                class="server-address-btn"
+                id="server-address"
+                aria-live="polite"
+                aria-haspopup="dialog"
+                aria-controls="qr-modal">
+                iPad-IP wird ermittelt …
+            </button>
         </div>
     </div>
 
@@ -131,6 +149,37 @@
         TAVIQ · PATIENTENSIMULATION
     </footer>
 
+</div>
+
+
+<!-- =====================================
+     MODAL: iPAD-ZUGANG PER QR-CODE
+===================================== -->
+
+<div class="modal-overlay" id="qr-modal" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
+    <div class="custom-modal qr-modal">
+        <div class="modal-header">
+            <div>
+                <h3 id="qr-modal-title">Mit dem iPad verbinden</h3>
+                <p>QR-Code mit der iPad-Kamera scannen.</p>
+            </div>
+            <button class="modal-close" type="button" data-close="qr-modal" aria-label="Schließen">×</button>
+        </div>
+
+        <div class="qr-code-wrap">
+            <img id="server-qr-code" alt="QR-Code zum Öffnen der Simulation" width="210" height="210">
+            <p class="qr-fallback" id="qr-fallback" hidden>QR-Code konnte nicht erstellt werden.</p>
+        </div>
+
+        <div class="qr-address-block">
+            <span>Netzwerkadresse</span>
+            <strong id="qr-server-url">Wird ermittelt …</strong>
+        </div>
+
+        <div class="modal-actions">
+            <button type="button" class="btn-cancel" data-close="qr-modal">Schließen</button>
+        </div>
+    </div>
 </div>
 
 
@@ -316,6 +365,8 @@
 
 <footer class="home-footer">
     <a href="{{ url_for('impressum') }}">Impressum</a>
+    <span class="footer-separator" aria-hidden="true">·</span>
+    <a href="{{ url_for('versionsverlauf') }}">Versionsverlauf</a>
 </footer>
 
 {% endblock %}

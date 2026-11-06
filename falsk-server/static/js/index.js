@@ -464,7 +464,94 @@ document.addEventListener("keydown", event => {
 // LIVE-AKTUALISIERUNG
 // =========================================
 
+// Netzwerkadresse des Dozenten-PCs für die iPads anzeigen.
+let serverUrl = "";
+
+async function loadServerInfo() {
+    const addressElement = document.getElementById("server-address");
+    if (!addressElement) return;
+
+    try {
+        const response = await fetch("/api/server-info");
+        if (!response.ok) throw new Error("Serverinformationen nicht verfügbar");
+
+        const info = await response.json();
+        serverUrl = info.url;
+
+        addressElement.textContent = `iPad-IP öffnen · ${info.url}`;
+        addressElement.title = "QR-Code und Netzwerkadresse für die iPads anzeigen.";
+        document.getElementById("qr-server-url").textContent = info.url;
+
+    } catch (error) {
+        addressElement.textContent = "iPad-IP nicht verfügbar";
+        addressElement.disabled = true;
+    }
+}
+
+// QR-Popup öffnen. Der Server liefert den QR-Code als PNG; es wird keine
+// externe JavaScript-Bibliothek und keine CDN-Verbindung benötigt.
+document.getElementById("server-address")?.addEventListener("click", () => {
+    if (!serverUrl) return;
+
+    const qrImage = document.getElementById("server-qr-code");
+    const fallback = document.getElementById("qr-fallback");
+    if (!qrImage || !fallback) return;
+
+    fallback.hidden = true;
+    qrImage.hidden = false;
+    qrImage.onerror = () => {
+        qrImage.hidden = true;
+        fallback.hidden = false;
+        fallback.textContent = "QR-Code konnte nicht vom Server geladen werden.";
+    };
+    qrImage.onload = () => {
+        qrImage.hidden = false;
+        fallback.hidden = true;
+    };
+    qrImage.src = `/api/server-qr-code?t=${Date.now()}`;
+    showModal(document.getElementById("qr-modal"));
+});
+
+// Logo-Intro nur einmal pro Programmstart / Browser-Tab anzeigen.
+(function playStartupIntro() {
+    const intro = document.getElementById("app-intro");
+    if (!intro) return;
+
+    const introKey = "taviq:startup-intro:played:v1";
+    let alreadyPlayed = false;
+
+    try {
+        alreadyPlayed = sessionStorage.getItem(introKey) === "1";
+    } catch (error) {
+        // Falls Session Storage nicht verfügbar ist, Intro normal abspielen.
+    }
+
+    // Bei erneutem Aufruf der Startseite das Intro sofort entfernen.
+    if (alreadyPlayed) {
+        intro.remove();
+        return;
+    }
+
+    // Direkt markieren, damit auch ein sofortiger Reload es nicht erneut startet.
+    try {
+        sessionStorage.setItem(introKey, "1");
+    } catch (error) {
+        // Die Seite bleibt auch ohne verfügbaren Session Storage funktionsfähig.
+    }
+
+    intro.classList.add("is-active");
+
+    const reducedMotion = window.matchMedia &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    window.setTimeout(() => {
+        intro.classList.add("is-hidden");
+        window.setTimeout(() => intro.remove(), 700);
+    }, reducedMotion ? 250 : 2150);
+})();
+
 // Regelmäßige Aktualisierung als Fallback.
+loadServerInfo();
 loadSessions();
 setInterval(loadSessions, 3000);
 

@@ -72,6 +72,7 @@
 .server-status {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 8px;
     font-size: 13px;
     font-weight: 600;
@@ -996,3 +997,145 @@
 .brand { display: inline-flex; align-items: center; text-decoration: none; min-width: 0; }
 .brand-logo { display: block; width: min(300px, 48vw); height: auto; max-height: 82px; object-fit: contain; object-position: left center; }
 @media (max-width: 600px) { .brand-logo { width: min(230px, 62vw); max-height: 64px; } }
+
+
+.server-address {
+    margin-left: 10px;
+    color: #71818c;
+    font-weight: 500;
+}
+
+
+/* =========================================
+   START-INTRO (max. 3 Sekunden)
+========================================= */
+
+.app-intro {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffffff;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 650ms ease, visibility 650ms ease;
+}
+
+/* Erst per JavaScript aktivieren, wenn das Intro wirklich abgespielt werden soll. */
+.app-intro.is-active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.app-intro.is-hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.app-intro-logo {
+    display: block;
+    width: min(58vw, 420px);
+    max-height: 45vh;
+    object-fit: contain;
+}
+
+.app-intro.is-active .app-intro-logo {
+    animation: taviq-intro-logo 1.7s ease both;
+}
+
+@keyframes taviq-intro-logo {
+    0% { opacity: 0; transform: scale(.97); }
+    22% { opacity: 1; transform: scale(1); }
+    72% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1.015); }
+}
+
+/* =========================================
+   iPAD-IP / QR-CODE
+========================================= */
+
+.server-address-btn {
+    border: 0;
+    padding: 5px 10px;
+    border-radius: 7px;
+    background: #edf5f8;
+    color: #347f9e;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease;
+}
+
+.server-address-btn:hover {
+    background: #dcecf2;
+    color: #245f78;
+}
+
+.qr-modal {
+    max-width: 420px;
+    text-align: left;
+}
+
+.qr-code-wrap {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 230px;
+    margin: 18px 0;
+    padding: 16px;
+    background: #f5f8fa;
+    border: 1px solid #e8eef1;
+    border-radius: 12px;
+}
+
+#server-qr-code {
+    display: block;
+    width: 210px;
+    height: 210px;
+    max-width: 100%;
+    background: #fff;
+}
+
+.qr-fallback {
+    margin: 0;
+    color: #a34b4b;
+    font-size: 13px;
+    text-align: center;
+}
+
+.qr-address-block {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 12px 14px;
+    border-radius: 9px;
+    background: #f3f7f9;
+}
+
+.qr-address-block span {
+    color: #81909a;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .7px;
+}
+
+.qr-address-block strong {
+    color: #2c4859;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .app-intro,
+    .app-intro-logo {
+        animation: none;
+        transition-duration: 1ms;
+    }
+}

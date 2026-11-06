@@ -1,4 +1,4 @@
-from flask import Flask, render_template, jsonify, request
+from flask import Flask, render_template, jsonify, request, send_file
 from flask_socketio import SocketIO, join_room
 from datetime import datetime, timezone
 from threading import Lock
@@ -6,8 +6,23 @@ from uuid import uuid4
 from copy import deepcopy
 import time
 import math
+import socket
+import sys
+from pathlib import Path
+from io import BytesIO
+import qrcode
 
-app = Flask(__name__)
+# Ressourcenpfade funktionieren sowohl im Quellprojekt als auch im PyInstaller-Onefile-Build.
+if getattr(sys, "frozen", False):
+    TAVIQ_SERVER_DIR = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent)) / "falsk-server"
+else:
+    TAVIQ_SERVER_DIR = Path(__file__).resolve().parent
+
+app = Flask(
+    __name__,
+    template_folder=str(TAVIQ_SERVER_DIR / "templates"),
+    static_folder=str(TAVIQ_SERVER_DIR / "static"),
+)
 app.config["SECRET_KEY"] = "patientensimulation-local-secret"
 
 socketio = SocketIO(
@@ -154,6 +169,51 @@ def index():
 @app.route("/impressum")
 def impressum():
     return render_template("impressum.html")
+
+
+@app.route("/versionsverlauf")
+def versionsverlauf():
+    return render_template("versionsverlauf.html")
+
+
+def get_lan_ip():
+    """Ermittelt die IPv4-Adresse, über die andere Geräte den PC erreichen."""
+    probe = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        probe.connect(("192.0.2.1", 80))
+        return probe.getsockname()[0]
+    except OSError:
+        return "Nicht ermittelbar"
+    finally:
+        probe.close()
+
+
+@app.route("/api/server-info")
+def server_info():
+    return jsonify({
+        "lan_ip": get_lan_ip(),
+        "port": 5000,
+        "url": f"http://{get_lan_ip()}:5000"
+    })
+
+
+@app.route("/api/server-qr-code")
+def server_qr_code():
+    """Erzeugt den QR-Code serverseitig; benötigt keine externe JavaScript-Bibliothek."""
+    server_url = f"http://{get_lan_ip()}:5000"
+    qr = qrcode.QRCode(
+        version=None,
+        error_correction=qrcode.constants.ERROR_CORRECT_M,
+        box_size=8,
+        border=3,
+    )
+    qr.add_data(server_url)
+    qr.make(fit=True)
+    image = qr.make_image(fill_color="#172b38", back_color="white")
+    buffer = BytesIO()
+    image.save(buffer, format="PNG")
+    buffer.seek(0)
+    return send_file(buffer, mimetype="image/png", max_age=0)
 
 
 # =========================================
@@ -1669,6 +1729,7 @@ if __name__ == "__main__":
         app,
         host="0.0.0.0",
         port=5000,
-        debug=True,
-        use_reloader=False
+        debug=False,
+        use_reloader=False,
+        allow_unsafe_werkzeug=True
     )
