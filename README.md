@@ -1,118 +1,406 @@
-# Try Out Development Containers: Python
+# TAVIQ -- Patientensimulation
 
-[![Open in Dev Containers](https://img.shields.io/static/v1?label=Dev%20Containers&message=Open&color=blue&logo=visualstudiocode)](https://vscode.dev/redirect?url=vscode://ms-vscode-remote.remote-containers/cloneInVolume?url=https://github.com/microsoft/vscode-remote-try-python)
+**TAVIQ** ist eine webbasierte Patientensimulationsumgebung für die Aus-
+und Weiterbildung. Sie verbindet eine Dozentensteuerung, eine
+interaktive LIFEPAK-15-Monitorsimulation und eine strukturierte
+Auswertung in einer gemeinsamen Anwendung.
 
-A **development container** is a running container with a well-defined tool/runtime stack and its prerequisites. You can try out development containers with **[GitHub Codespaces](https://github.com/features/codespaces)** or **[Visual Studio Code Dev Containers](https://aka.ms/vscode-remote/containers)**.
+> **Wichtiger Hinweis:** TAVIQ ist eine Trainings- und
+> Simulationssoftware. Sie ist kein Medizinprodukt und darf nicht zur
+> Überwachung, Diagnose oder Behandlung realer Patientinnen und
+> Patienten eingesetzt werden. Die dargestellten Werte, Kurven und
+> Gerätefunktionen sind simuliert.
 
-This is a sample project that lets you try out either option in a few easy steps. We have a variety of other [vscode-remote-try-*](https://github.com/search?q=org%3Amicrosoft+vscode-remote-try-&type=Repositories) sample projects, too.
+------------------------------------------------------------------------
 
-> **Note:** If you already have a codespace or dev container, you can jump to the [Things to try](#things-to-try) section. 
+## Inhaltsverzeichnis
 
-## Setting up the development container
+-   [Funktionsumfang](#funktionsumfang)
+-   [So läuft eine Simulation ab](#so-läuft-eine-simulation-ab)
+-   [Systemvoraussetzungen](#systemvoraussetzungen)
+-   [TAVIQ starten](#taviq-starten)
+    -   [Portable Windows-App](#portable-windows-app)
+    -   [Start aus dem Quellcode](#start-aus-dem-quellcode)
+-   [Windows-EXE erstellen](#windows-exe-erstellen)
+-   [Verwendung im lokalen Netzwerk](#verwendung-im-lokalen-netzwerk)
+-   [Projektstruktur](#projektstruktur)
+-   [Protokolle und Sitzungsdaten](#protokolle-und-sitzungsdaten)
+-   [Fehlerbehebung](#fehlerbehebung)
+-   [Entwicklung und Mitarbeit](#entwicklung-und-mitarbeit)
+-   [Lizenz und Hinweise](#lizenz-und-hinweise)
 
-### GitHub Codespaces
-Follow these steps to open this sample in a Codespace:
-1. Click the **Code** drop-down menu.
-2. Click on the **Codespaces** tab.
-3. Click **Create codespace on main** .
+------------------------------------------------------------------------
 
-For more information on creating your codespace, visit the [GitHub documentation](https://docs.github.com/en/free-pro-team@latest/github/developing-online-with-codespaces/creating-a-codespace#creating-a-codespace).
+## Funktionsumfang
 
-### VS Code Dev Containers
+### Sitzungsverwaltung
 
-If you already have VS Code and Docker installed, you can click the badge above or [here](https://vscode.dev/redirect?url=vscode://ms-vscode-remote.remote-containers/cloneInVolume?url=https://github.com/microsoft/vscode-remote-try-python) to get started. Clicking these links will cause VS Code to automatically install the Dev Containers extension if needed, clone the source code into a container volume, and spin up a dev container for use.
+-   Zentrale Startseite als Einstieg in die Simulation.
+-   Simulationssitzungen erstellen, anzeigen und verwalten.
+-   Getrennte Rollen für Dozent und Monitor/Teilnehmende.
+-   Verbindung der Ansichten über Flask-Socket.IO in Echtzeit.
 
-Follow these steps to open this sample in a container using the VS Code Dev Containers extension:
+### Dozentensteuerung
 
-1. If this is your first time using a development container, please ensure your system meets the prerequisites (i.e. have Docker installed) in the [getting started steps](https://aka.ms/vscode-remote/containers/getting-started).
+-   Herzfrequenz, Blutdruck, Atemfrequenz, etCO₂ und SpO₂ einstellen.
+-   Vitalwerte und Kurven gezielt ein- und ausblenden.
+-   EKG-Konfiguration mit verschiedenen Ableitungs- und
+    Pathologieoptionen.
+-   etCO₂-Kurvenformen und zugehörige Pathologien konfigurieren.
+-   Reanimationsrhythmus und Maßnahmen steuern und dokumentieren.
+-   Ereignisse und freie Beobachtungen während der Simulation erfassen.
+-   Pager-Alarmierung mit Einsatzinformationen und Zeitsteuerung.
+-   SpO₂-Sensorstatus simulieren. Bei einem losen Sensor wird ein
+    entsprechender Alarmzustand dargestellt.
 
-2. To use this repository, you can either open the repository in an isolated Docker volume:
+### LIFEPAK-15-Monitorsimulation
 
-    - Press <kbd>F1</kbd> and select the **Dev Containers: Try a Sample...** command.
-    - Choose the "Python" sample, wait for the container to start, and try things out!
-        > **Note:** Under the hood, this will use the **Dev Containers: Clone Repository in Container Volume...** command to clone the source code in a Docker volume instead of the local filesystem. [Volumes](https://docs.docker.com/storage/volumes/) are the preferred mechanism for persisting container data.   
+-   Monitoroberfläche in Anlehnung an einen LIFEPAK 15.
+-   Darstellung physiologischer Vitalwerte und Kurven.
+-   Simulierte EKG-Darstellung einschließlich 6-Kanal- und
+    12-Kanal-Funktionen.
+-   Simulierte Defibrillation und Schrittmacher-/Pacer-Funktionen.
+-   Alarm- und Gerätezustände passend zum Simulationsablauf.
 
-   Or open a locally cloned copy of the code:
+### Auswertung und Dokumentation
 
-   - Clone this repository to your local filesystem.
-   - Press <kbd>F1</kbd> and select the **Dev Containers: Open Folder in Container...** command.
-   - Select the cloned copy of this folder, wait for the container to start, and try things out!
+-   Zeitlicher Verlauf der Simulation.
+-   Dokumentierte Ereignisse und Maßnahmen.
+-   Erfassung relevanter Reanimations- und AED-Aktionen, soweit diese im
+    Simulationsablauf ausgelöst werden.
+-   Grafische Darstellung aufgezeichneter Vitalparameter und Kurven.
+-   Nachbesprechung anhand des dokumentierten Simulationsverlaufs.
 
-## Things to try
+### Desktop-Version
 
-### Toolchain
+-   Start als portable Windows-Anwendung in einem eigenen Fenster.
+-   Der lokale Webserver wird beim Start automatisch gestartet.
+-   Die Startseite zeigt die Netzwerkadresse für weitere Geräte im
+    selben WLAN/LAN an.
+-   Protokolldateien werden automatisch geschrieben.
 
-This sample uses Python 3.14 on Debian 13 (Trixie) and Flask 3.1.3.
-The container installs [requirements.txt](requirements.txt) automatically.
-Run `python -m pip check` to check dependencies and `python -m flask run --port 9000` to start the sample.
+------------------------------------------------------------------------
 
-Once you have this sample opened, you'll be able to work with it like you would locally.
+## So läuft eine Simulation ab
 
-Some things to try:
+1.  **TAVIQ starten:** Die Startseite im Desktopfenster oder Browser
+    öffnen.
+2.  **Sitzung anlegen:** Eine neue Simulationssitzung erstellen.
+3.  **Dozent verbinden:** Die Dozentenansicht für die Sitzung öffnen.
+4.  **Monitor verbinden:** Auf dem Monitor-PC oder einem Tablet die
+    angezeigte Netzwerkadresse öffnen und der Sitzung als
+    Monitor/Teilnehmende beitreten.
+5.  **Szenario steuern:** Vitalparameter, Kurven, EKG-Pathologien,
+    Reanimationszustände und Ereignisse über die Dozentenansicht
+    verändern.
+6.  **Simulation beenden:** Die Simulation über den vorgesehenen
+    Abschlussablauf beenden.
+7.  **Auswertung nutzen:** Den dokumentierten Verlauf und die Ereignisse
+    gemeinsam nachbesprechen.
 
-1. **Edit:**
-   - Open `app.py`
-   - Try adding some code and check out the language features.
-   - Make a spelling mistake and notice it is detected. The [Code Spell Checker](https://marketplace.visualstudio.com/items?itemName=streetsidesoftware.code-spell-checker) extension was automatically installed because it is referenced in `.devcontainer/devcontainer.json`.
-   - Also notice that utilities like `pylint` and the [Python](https://marketplace.visualstudio.com/items?itemName=ms-python.python) extension are installed. Tools are installed in the `mcr.microsoft.com/devcontainers/python` image and Dev Container settings and metadata are automatically picked up from [image labels](https://containers.dev/implementors/reference/#labels).
+Die Dozenten- und Monitoransicht müssen während einer gemeinsamen
+Simulation mit demselben Sitzungsraum verbunden sein.
 
+------------------------------------------------------------------------
 
-2. **Terminal:** 
-    - Press <kbd>ctrl</kbd>+<kbd>shift</kbd>+<kbd>\`</kbd> to open a terminal window.
-    - Type `python -m flask run --port 9000 --no-debugger --no-reload` to run the app.
-         - The terminal will say your app is `Running on http://127.0.0.1:9000/`. Click on the link in the terminal to view your app running in the browser.
-    - Notice that the Python extension is already installed in the container since the `.devcontainer/devcontainer.json` lists `"ms-python.python"` as an extension to install automatically when the container is created.
-    
-      > **Tip:** If you use this container outside of VS Code via `docker run` with `-p 9000`, you may need to append `--host 0.0.0.0` to the command above. The `-p` option "publishes" the port rather than forwarding it. It therefore will not work if the application only listens to localhost. The `forwardPorts` property in `devcontainer.json` does not have this limitation, but you can use `appPort` property instead if you want to mirror the `docker run` behavior.
+## Systemvoraussetzungen
 
-3. **Build, Run, and Debug:**
-   - Open `app.py`
-   - Add a breakpoint (e.g. on line 9).
-   - Press <kbd>F5</kbd> to launch the app in the container.
-   - Once the breakpoint is hit, try hovering over variables (e.g. the app variable on line 7), examining locals, and more.
-   - Continue (<kbd>F5</kbd>). You can connect to the server in the container by either: 
-      - Clicking on `Open in Browser` in the notification telling you: `Your service running on port 9000 is available`.
-      - Clicking the globe icon in the 'Ports' view. The 'Ports' view gives you an organized table of your forwarded ports, and you can access it with the command **Ports: Focus on Ports View**.
-   - Notice port 9000 in the 'Ports' view is labeled "Hello Remote World." In `devcontainer.json`, you can set `"portsAttributes"`, such as a label for your forwarded ports and the action to be taken when the port is autoforwarded.
-   
-   > **Note:** In Dev Containers, you can access your app at `http://localhost:9000` in a local browser. But in a browser-based Codespace, you must click the link from the notification or the `Ports` view so that the service handles port forwarding in the browser and generates the correct URL.
+### Für die normale Nutzung mit der portablen Windows-App
 
-4. **Rebuild or update your container**
+-   Windows 10 oder Windows 11.
+-   Microsoft Edge WebView2 Runtime.
+-   Netzwerkverbindung, wenn weitere Geräte teilnehmen sollen.
+-   Freier TCP-Port **5000** auf dem Dozenten-PC.
 
-   You may want to make changes to your container, such as installing a different version of a software or forwarding a new port. You'll rebuild your container for your changes to take effect. 
+Auf dem Ziel-PC ist für die portable EXE keine separate
+Python-Installation erforderlich.
 
-   **Open browser automatically:** As an example change, let's update the `portsAttributes` in the `.devcontainer/devcontainer.json` file to open a browser when our port is automatically forwarded.
-   
-   - Open the `.devcontainer/devcontainer.json` file.
-   - Modify the `"onAutoForward"` attribute in your `portsAttributes` from `"notify"` to `"openBrowser"`.
-   - Press <kbd>F1</kbd> and select the **Dev Containers: Rebuild Container** or **Codespaces: Rebuild Container** command so the modifications are picked up.  
+### Für Entwicklung und Erstellung der Windows-EXE
 
-5. **Install Node.js using a Dev Container Feature:**
-   - Press <kbd>F1</kbd> and select the **Dev Containers: Configure Container Features...** or **Codespaces: Configure Container Features...** command.
-   - Type "node" in the text box at the top.
-   - Check the check box next to "Node.js (via nvm) and yarn" (published by devcontainers) 
-   - Click OK
-   - Press <kbd>F1</kbd> and select the **Dev Containers: Rebuild Container** or **Codespaces: Rebuild Container** command so the modifications are picked up.
+-   Windows 10 oder Windows 11.
+-   Python **3.12** inklusive Python Launcher (`py`).
+-   Internetverbindung beim ersten Einrichten des Build-Umfelds, damit
+    Python-Pakete geladen werden können.
 
-### More samples
+------------------------------------------------------------------------
 
-- [Tweeter App - Python and Django](https://github.com/Microsoft/python-sample-tweeterapp)
+## TAVIQ starten
 
-## Contributing
+### Portable Windows-App
 
-This project welcomes contributions and suggestions.  Most contributions require you to agree to a
-Contributor License Agreement (CLA) declaring that you have the right to, and actually do, grant us
-the rights to use your contribution. For details, visit https://cla.microsoft.com.
+1.  Den bereitgestellten TAVIQ-Ordner bzw. die portable Anwendung auf
+    den Dozenten-PC kopieren.
+2.  `TAVIQ.exe` per Doppelklick starten.
+3.  Das TAVIQ-Fenster öffnet sich. Der lokale Server läuft im
+    Hintergrund.
+4.  Die auf der Startseite angezeigte LAN-Adresse kann auf weiteren
+    Geräten im selben Netzwerk geöffnet werden.
 
-When you submit a pull request, a CLA-bot will automatically determine whether you need to provide
-a CLA and decorate the PR appropriately (e.g., label, comment). Simply follow the instructions
-provided by the bot. You will only need to do this once across all repos using our CLA.
+Beim Schließen des Desktopfensters wird TAVIQ beendet.
 
-This project has adopted the [Microsoft Open Source Code of Conduct](https://opensource.microsoft.com/codeofconduct/).
-For more information see the [Code of Conduct FAQ](https://opensource.microsoft.com/codeofconduct/faq/) or
-contact [opencode@microsoft.com](mailto:opencode@microsoft.com) with any additional questions or comments.
+### Start aus dem Quellcode
 
-## License
+Die folgenden Befehle werden in einer Eingabeaufforderung oder
+PowerShell im Projekt-Hauptverzeichnis ausgeführt.
 
-Copyright © Microsoft Corporation All rights reserved.<br />
-Licensed under the MIT License. See LICENSE in the project root for license information.
+**1. Virtuelle Python-Umgebung erstellen und aktivieren**
+
+``` bat
+py -3.12 -m venv .venv
+.venv\Scripts\activate
+```
+
+**2. Abhängigkeiten installieren**
+
+``` bat
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+**3. Desktopmodus starten**
+
+``` bat
+python desktop_launcher.py
+```
+
+Der Desktopmodus startet den Server und öffnet TAVIQ in einem eigenen
+Fenster.
+
+**Alternative: Server direkt starten**
+
+``` bat
+python falsk-server\main.py
+```
+
+Danach ist TAVIQ lokal unter `http://127.0.0.1:5000/` erreichbar. Im
+Netzwerk kann die Anwendung über die IP-Adresse des Rechners und Port
+5000 aufgerufen werden.
+
+------------------------------------------------------------------------
+
+## Windows-EXE erstellen
+
+Die EXE muss auf einem Windows-System gebaut werden. PyInstaller
+erstellt mit diesem Projekt keine native Windows-Anwendung aus einer
+Linux- oder Codespaces-Umgebung.
+
+1.  Python 3.12 installieren. Darauf achten, dass der Python Launcher
+    `py` verfügbar ist.
+2.  Das vollständige Projektverzeichnis öffnen.
+3.  `build_windows.bat` per Doppelklick starten.
+4.  Den Build abwarten. Das Skript erstellt bei Bedarf eine isolierte
+    Build-Umgebung (`.build-venv`) und installiert die benötigten
+    Pakete.
+5.  Nach erfolgreichem Build liegt die Anwendung hier:
+
+``` text
+dist\TAVIQ.exe
+```
+
+Die Build-Datei verwendet PyInstaller über `python -m PyInstaller`.
+Dadurch wird PyInstaller aus der aktivierten Build-Umgebung aufgerufen.
+
+Die fertige portable EXE kann auf einen Windows-PC kopiert werden. Auf
+dem Ziel-PC werden weder Python noch pip benötigt. WebView2 muss
+vorhanden sein.
+
+**Hinweis:** Der erste Build benötigt eine Internetverbindung. Spätere
+Builds können die bereits eingerichtete virtuelle Build-Umgebung
+wiederverwenden.
+
+------------------------------------------------------------------------
+
+## Verwendung im lokalen Netzwerk
+
+TAVIQ startet den Server auf Port **5000** und bindet ihn an die
+Netzwerkschnittstellen des Dozenten-PCs.
+
+Damit Tablets oder andere Rechner teilnehmen können:
+
+-   Alle Geräte müssen sich im selben WLAN oder LAN befinden.
+-   Auf dem Dozenten-PC muss eingehender Netzwerkverkehr für TAVIQ bzw.
+    TCP-Port 5000 im privaten Netzwerk erlaubt sein.
+-   Die auf der TAVIQ-Startseite angezeigte IP-Adresse auf dem weiteren
+    Gerät im Browser öffnen.
+-   Dozent und Monitor müssen derselben Simulationssitzung beitreten.
+
+Beispiel:
+
+``` text
+http://192.168.1.25:5000
+```
+
+Die Beispieladresse ist durch die tatsächlich angezeigte IP-Adresse des
+Dozenten-PCs zu ersetzen.
+
+**Netzwerkhinweise** - Port 5000 darf nicht bereits von einer anderen
+Anwendung verwendet werden. - Die IP-Adresse kann sich je nach Router
+und DHCP-Konfiguration ändern. Eine DHCP-Reservierung im Router kann
+eine gleichbleibende Adresse ermöglichen. - TAVIQ ist für den lokalen
+Trainingsbetrieb vorgesehen. Den Server nicht ungeschützt ins
+öffentliche Internet freigeben.
+
+------------------------------------------------------------------------
+
+## Projektstruktur
+
+``` text
+TAVIQ/
+├── assets/
+│   └── taviq.ico                 # Anwendungssymbol
+├── falsk-server/
+│   ├── main.py                  # Flask-/Socket.IO-Backend und Sitzungslogik
+│   ├── templates/               # HTML-/Jinja-Seiten
+│   └── static/
+│       ├── css/                 # Gestaltung
+│       ├── js/                  # Clientseitige Logik
+│       └── img/                 # Bilder und Symbole
+├── Logs/                        # Laufzeitprotokolle (werden erzeugt)
+├── desktop_launcher.py          # Desktopstart, Serverstart und Logging
+├── build_windows.bat            # Windows-Build
+├── TAVIQ.spec                   # PyInstaller-Konfiguration
+├── requirements.txt             # Python-Abhängigkeiten
+├── DESKTOP-WINDOWS-README.md    # Ergänzende Hinweise zum Desktop-Build
+└── README.md                    # Diese Dokumentation
+```
+
+### Wichtige Dateien
+
+  -----------------------------------------------------------------------
+  Datei/Ordner                        Aufgabe
+  ----------------------------------- -----------------------------------
+  `falsk-server/main.py`              Backend, HTTP-Routen,
+                                      Sitzungsverwaltung und
+                                      Socket.IO-Ereignisse
+
+  `falsk-server/templates/`           Seitenstruktur und HTML-Vorlagen
+
+  `falsk-server/static/js/`           Monitor-, Dozenten-, EKG-, Audio-
+                                      und Auswertungslogik
+
+  `falsk-server/static/css/`          Layout und visuelle Gestaltung
+
+  `desktop_launcher.py`               Startet den Server und das native
+                                      Desktopfenster
+
+  `requirements.txt`                  Python-Pakete und Versionen
+
+  `build_windows.bat`                 Erstellt die portable Windows-EXE
+  -----------------------------------------------------------------------
+
+------------------------------------------------------------------------
+
+## Protokolle und Sitzungsdaten
+
+### Logs
+
+Im Desktopmodus legt TAVIQ den Ordner `Logs` neben der EXE an und
+schreibt dort:
+
+``` text
+Logs\taviq.log
+```
+
+Die Protokolldatei wird automatisch rotiert, sobald sie eine definierte
+Größe erreicht. Mehrere ältere Logdateien bleiben erhalten. Falls das
+Programmverzeichnis nicht beschreibbar ist, verwendet TAVIQ unter
+Windows ersatzweise den lokalen AppData-Bereich des Benutzers.
+
+Bei Startproblemen oder unerwartetem Verhalten ist `taviq.log` die erste
+Anlaufstelle.
+
+### Sitzungsdaten
+
+Die aktuelle Sitzungsverwaltung hält aktive Sitzungen und zugehörige
+Laufzeitdaten im Arbeitsspeicher. Diese Daten sind nicht als dauerhafte
+Datenbank ausgelegt. Beim Beenden des Servers gehen noch vorhandene
+flüchtige Sitzungsdaten verloren.
+
+Für wichtige Trainingsdurchläufe sollte die vorgesehene Auswertungs- und
+Dokumentationsfunktion verwendet werden. Logs sind technische
+Diagnoseprotokolle und kein Ersatz für die Simulationsauswertung.
+
+------------------------------------------------------------------------
+
+## Fehlerbehebung
+
+  -----------------------------------------------------------------------
+  Problem                             Mögliche Ursache und Lösung
+  ----------------------------------- -----------------------------------
+  `py` wird nicht erkannt             Python 3.12 inklusive Python
+                                      Launcher installieren. Danach eine
+                                      neue Eingabeaufforderung öffnen.
+
+  Python 3.12 wird nicht gefunden     Prüfen, ob `py -3.12 --version`
+                                      eine Versionsnummer ausgibt.
+
+  `pyinstaller` wird nicht gefunden   Die Build-Datei muss PyInstaller
+                                      über `python -m PyInstaller`
+                                      starten. Build-Umgebung erneut
+                                      aufbauen lassen und die aktuelle
+                                      `build_windows.bat` verwenden.
+
+  Build bricht beim Installieren ab   Internetverbindung prüfen. Danach
+                                      `build_windows.bat` erneut starten.
+
+  TAVIQ startet nicht                 `Logs\taviq.log` prüfen. Bei
+                                      Quellcode-Start zusätzlich die
+                                      Meldungen im Terminal beachten.
+
+  Port 5000 ist belegt                Die andere Anwendung beenden oder
+                                      den Portkonflikt gezielt beheben.
+
+  Tablet erreicht TAVIQ nicht         WLAN-Verbindung, angezeigte
+                                      IP-Adresse und Windows-Firewall
+                                      prüfen. Beide Geräte müssen im
+                                      selben Netzwerk sein.
+
+  Windows-Firewall fragt nach Zugriff Zugriff für private Netzwerke
+                                      erlauben, wenn Geräte im lokalen
+                                      Trainingsnetzwerk verbinden sollen.
+
+  Desktopfenster öffnet sich nicht    Prüfen, ob die Microsoft Edge
+                                      WebView2 Runtime installiert ist.
+
+  Sitzung wird nicht angezeigt oder   Prüfen, ob Dozent und Monitor
+  Verbindung bricht ab                dieselbe Sitzungs-ID verwenden und
+                                      der Server auf dem Dozenten-PC noch
+                                      läuft.
+  -----------------------------------------------------------------------
+
+------------------------------------------------------------------------
+
+## Entwicklung und Mitarbeit
+
+Änderungen sollten möglichst direkt an den Quelldateien vorgenommen
+werden. Die Windows-EXE wird anschließend aus diesem Quellstand neu
+erstellt.
+
+Empfohlener Ablauf:
+
+1.  Vor Änderungen eine Sicherung oder einen Git-Commit erstellen.
+2.  Änderungen gezielt in Backend, HTML, JavaScript oder CSS vornehmen.
+3.  Die Anwendung zunächst aus dem Quellcode starten und testen.
+4.  Den vollständigen Simulationsablauf prüfen: Sitzung erstellen, beide
+    Rollen verbinden, Vitalwerte und Ereignisse steuern, Simulation
+    beenden und Auswertung kontrollieren.
+5.  Bei Änderungen am Desktopstart oder Build zusätzlich die portable
+    EXE testen.
+
+Bei Fehlerberichten möglichst die Schritte zur Reproduktion, die
+verwendete TAVIQ-Version und relevante Ausschnitte aus `Logs\taviq.log`
+angeben. Vor dem Teilen von Logs prüfen, ob sie Informationen enthalten,
+die nicht weitergegeben werden sollen.
+
+------------------------------------------------------------------------
+
+## Lizenz und Hinweise
+
+Die Lizenzbedingungen stehen in der Datei [`LICENSE`](LICENSE).
+Ergänzende Informationen finden sich in [`SECURITY.md`](SECURITY.md) und
+[`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
+
+TAVIQ dient ausschließlich der Aus- und Weiterbildung in einer
+kontrollierten Simulationsumgebung. Die Bedienoberfläche orientiert sich
+teilweise an realen Medizinprodukten; daraus folgt keine Verbindung,
+Freigabe oder Zertifizierung durch deren Hersteller.
