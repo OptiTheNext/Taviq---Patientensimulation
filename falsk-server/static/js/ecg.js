@@ -5,6 +5,11 @@
     // KONFIGURATION
     // ==========================================
 
+    let spo2SensorConnected = true;
+    window.addEventListener("lp15:spo2-sensor", event => {
+        spo2SensorConnected = event.detail?.connected !== false;
+    });
+
     const CONFIG = {
         sweepSpeed: 100,
         sweepWidth: 4,
@@ -665,6 +670,16 @@
         co2: true,
         af: true,
         rr: true
+    };
+
+    // Kapnografie-Pathologie: reine Kurvenmorphologie, keine Änderung
+    // des numerischen ETCO2-Wertes oder der Atemfrequenz.
+    let capnographyPathology = "normal";
+    window.setLP15CapnographyPathology = function (pathology) {
+        const allowed = ["normal", "obstruction", "cuff_leak", "patient_effort"];
+        if (allowed.includes(pathology)) {
+            capnographyPathology = pathology;
+        }
     };
 
     // ==========================================
@@ -2221,13 +2236,38 @@
             return Math.sin(phase * Math.PI * 2);
         }
 
+        // Phase I: inspiratorische Nulllinie
         if (phase < 0.08) return 0;
 
-        if (phase < 0.22) {
-            return smoothstep((phase - 0.08) / 0.14);
+        if (capnographyPathology === "obstruction") {
+            // Verzögerter Exspirationsanstieg und schräg ansteigendes Plateau.
+            if (phase < 0.43) return 0.92 * smoothstep((phase - 0.08) / 0.35);
+            if (phase < 0.76) return 0.92 - 0.18 * ((phase - 0.43) / 0.33);
+            if (phase < 0.91) return 0.74 * (1 - smoothstep((phase - 0.76) / 0.15));
+            return 0;
         }
 
-        if (phase < 0.72) return 1;
+        if (capnographyPathology === "cuff_leak") {
+            // Cuffleckage: charakteristischer dreieckig/abfallender Exspirationszug.
+            // Der Gipfel wird früh erreicht; anschließend fällt die Kurve während
+            // der Exspiration kontinuierlich ab, statt ein stabiles Plateau zu bilden.
+            if (phase < 0.20) return smoothstep((phase - 0.08) / 0.12);
+            if (phase < 0.30) return 1 - 0.08 * ((phase - 0.20) / 0.10);
+            if (phase < 0.88) return 0.92 * (1 - smoothstep((phase - 0.30) / 0.58));
+            return 0;
+        }
+
+        if (phase < 0.22) return smoothstep((phase - 0.08) / 0.14);
+
+        if (phase < 0.72) {
+            let plateau = 1;
+            if (capnographyPathology === "patient_effort") {
+                // Einkerbung durch zusätzliche spontane Atemanstrengung.
+                const notch = Math.exp(-Math.pow((phase - 0.52) / 0.035, 2)) * 0.24;
+                plateau -= notch;
+            }
+            return plateau;
+        }
 
         if (phase < 0.84) {
             return 1 - smoothstep((phase - 0.72) / 0.12);
@@ -2442,6 +2482,8 @@
 
         if (channelKey === "spo2") {
 
+            if (!spo2SensorConnected) return CONFIG.spo2.baseline;
+
             const pulse = getPulseShape(
                 targetTime,
                 CONFIG.spo2.pulseTransitTime,
@@ -2484,10 +2526,20 @@
         }
   
         if (channelKey === "co2") {
+            // Die Kurvenhöhe folgt dem aktuell angezeigten numerischen ETCO2-Wert.
+            // 40 mmHg entsprechen der bisherigen Referenz-Amplitude von 22 px.
+            const co2Element = document.querySelector(CONFIG.co2Selector);
+            const displayedEtco2 = co2Element
+                ? Number.parseFloat(String(co2Element.textContent).replace(",", "."))
+                : 40;
+            const etco2Value = Number.isFinite(displayedEtco2)
+                ? clamp(displayedEtco2, 0, 60)
+                : 40;
+            const co2Amplitude = (etco2Value / 40) * 22;
 
             return clamp(
                 CONFIG.co2.baseline -
-                    getRespiratorySignal(targetTime, "co2") * 22,
+                    getRespiratorySignal(targetTime, "co2") * co2Amplitude,
                 1,
                 49
             );

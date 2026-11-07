@@ -67,39 +67,32 @@
                         <i data-lucide="eye-off"></i>
                     </button>
 
-                    <button id="patchButton"
-                            class="patch-button disconnected"
-                            type="button"
-                            title="EKG-Patches nicht angeschlossen">
-                        <i data-lucide="activity"></i>
-                    </button>
-
                     <button id="defibPadsButton"
         class="patch-button defib-pads-button disconnected"
         type="button"
         title="Defibrillationselektroden nicht angeschlossen">
     <i data-lucide="zap"></i>
 </button>
-
-                    <button class="options-button"
-                            type="button"
-                            data-menu="hr">⋮</button>
-                </div>
-
+                <div class="vital-options">
+                <button class="options-button" type="button" data-menu="hr" aria-label="Optionen öffnen" title="Optionen">⋮</button>
                 <div class="options-menu" id="menu-hr">
                     <button data-action="min" data-vital="hr">Minimalwert</button>
                     <button data-action="max" data-vital="hr">Maximalwert</button>
                     <button data-action="reset" data-vital="hr">Zurücksetzen</button>
                 </div>
+            </div></div>
+
             </div>
+
+            <input type="range" id="hrSlider" min="0" max="250" value="80">
+            <div class="range-labels"><span>0</span><span>250</span></div>
 
             <div class="vital-value">
                 <span id="hrValue">80</span>
                 <small>bpm</small>
             </div>
 
-            <input type="range" id="hrSlider" min="0" max="250" value="80">
-            <div class="range-labels"><span>0</span><span>250</span></div>
+            
 
             <div class="card-footer">
                 <label for="hrSlider">Herzfrequenz</label>
@@ -112,7 +105,9 @@
                     Pathologien ⋮
     </button>
 </div>
-        </div>
+        
+            
+</div>
 
         <!-- BLUTDRUCK -->
         <div class="vital-card">
@@ -126,22 +121,15 @@
                             title="Blutdruckanzeige deaktiviert">
                         <i data-lucide="eye-off"></i>
                     </button>
-
-                    <button class="options-button"
-                            type="button"
-                            data-menu="bp">⋮</button>
-                </div>
-
+                <div class="vital-options">
+                <button class="options-button" type="button" data-menu="bp" aria-label="Optionen öffnen" title="Optionen">⋮</button>
                 <div class="options-menu" id="menu-bp">
                     <button data-action="min" data-vital="bp">Minimalwert</button>
                     <button data-action="max" data-vital="bp">Maximalwert</button>
                     <button data-action="reset" data-vital="bp">Zurücksetzen</button>
                 </div>
-            </div>
+            </div></div>
 
-            <div class="vital-value">
-                <span id="bpValue">120/80</span>
-                <small>mmHg</small>
             </div>
 
             <div class="bp-sliders">
@@ -155,7 +143,16 @@
                     <input type="range" id="bpDiaSlider" min="0" max="150" value="80">
                 </div>
             </div>
-        </div>
+
+            <div class="vital-value">
+                <span id="bpValue">120/80</span>
+                <small>mmHg</small>
+            </div>
+
+            
+        
+            
+</div>
 
         <!-- ATEMFREQUENZ -->
         <div class="vital-card">
@@ -169,31 +166,33 @@
                             title="Atemfrequenzanzeige deaktiviert">
                         <i data-lucide="eye-off"></i>
                     </button>
-
-                    <button class="options-button"
-                            type="button"
-                            data-menu="af">⋮</button>
-                </div>
-
+                <div class="vital-options">
+                <button class="options-button" type="button" data-menu="af" aria-label="Optionen öffnen" title="Optionen">⋮</button>
                 <div class="options-menu" id="menu-af">
                     <button data-action="min" data-vital="af">Minimalwert</button>
                     <button data-action="max" data-vital="af">Maximalwert</button>
                     <button data-action="reset" data-vital="af">Zurücksetzen</button>
                 </div>
+            </div></div>
+
             </div>
+
+            <input type="range" id="afSlider" min="0" max="60" value="16">
+            <div class="range-labels"><span>0</span><span>60</span></div>
 
             <div class="vital-value">
                 <span id="afValue">16</span>
                 <small>/min</small>
             </div>
 
-            <input type="range" id="afSlider" min="0" max="60" value="16">
-            <div class="range-labels"><span>0</span><span>60</span></div>
+            
 
             <div class="card-footer">
                 <label for="afSlider">Atemfrequenz</label>
             </div>
-        </div>
+        
+            
+</div>
 
         <!-- ETCO2 -->
         <div class="vital-card">
@@ -207,31 +206,40 @@
                             title="CO₂-Anzeige deaktiviert">
                         <i data-lucide="eye-off"></i>
                     </button>
-
-                    <button class="options-button"
-                            type="button"
-                            data-menu="co2">⋮</button>
-                </div>
-
+                <div class="vital-options">
+                <button class="options-button" type="button" data-menu="co2" aria-label="Optionen öffnen" title="Optionen">⋮</button>
                 <div class="options-menu" id="menu-co2">
                     <button data-action="min" data-vital="co2">Minimalwert</button>
                     <button data-action="max" data-vital="co2">Maximalwert</button>
                     <button data-action="reset" data-vital="co2">Zurücksetzen</button>
                 </div>
+            </div></div>
+
             </div>
+
+            <input type="range" id="co2Slider" min="0" max="100" value="35">
+            <div class="range-labels"><span>0</span><span>100</span></div>
 
             <div class="vital-value">
                 <span id="co2Value">35</span>
                 <small>mmHg</small>
             </div>
 
-            <input type="range" id="co2Slider" min="0" max="100" value="35">
-            <div class="range-labels"><span>0</span><span>100</span></div>
-
             <div class="card-footer">
                 <label for="co2Slider">etCO₂</label>
             </div>
-        </div>
+
+            <div class="etco2-pathology-control">
+                <button type="button" id="etco2PathologyButton" class="secondary-button standard-action-button">Kurvenform: Normal</button>
+                <div id="etco2PathologyMenu" class="etco2-pathology-menu" hidden>
+                    <button type="button" data-etco2-pathology="normal">Normal</button>
+                    <button type="button" data-etco2-pathology="obstruction">Obstruktion</button>
+                    <button type="button" data-etco2-pathology="cuff_leak">Cuff undicht</button>
+                    <button type="button" data-etco2-pathology="patient_effort">Mitatmen</button>
+                </div>
+            </div>
+
+</div>
 
         <!-- SPO2 -->
         <div class="vital-card">
@@ -245,54 +253,89 @@
                             title="SpO₂-Anzeige deaktiviert">
                         <i data-lucide="eye-off"></i>
                     </button>
-
-                    <button class="options-button"
-                            type="button"
-                            data-menu="spo2">⋮</button>
-                </div>
-
+                    <button id="spo2SensorButton" class="patch-button connected" type="button" title="SpO₂-Sensor angeschlossen" aria-label="SpO₂-Sensor angeschlossen">
+                        <i data-lucide="activity"></i>
+                    </button>
+                <div class="vital-options">
+                <button class="options-button" type="button" data-menu="spo2" aria-label="Optionen öffnen" title="Optionen">⋮</button>
                 <div class="options-menu" id="menu-spo2">
                     <button data-action="min" data-vital="spo2">Minimalwert</button>
                     <button data-action="max" data-vital="spo2">Maximalwert</button>
                     <button data-action="reset" data-vital="spo2">Zurücksetzen</button>
                 </div>
+            </div></div>
+
             </div>
+
+            <input type="range" id="spo2Slider" min="0" max="100" value="98">
+            <div class="range-labels"><span>0</span><span>100</span></div>
 
             <div class="vital-value">
                 <span id="spo2Value">98</span>
                 <small>%</small>
             </div>
 
-            <input type="range" id="spo2Slider" min="0" max="100" value="98">
-            <div class="range-labels"><span>0</span><span>100</span></div>
+            
 
             <div class="card-footer">
                 <label for="spo2Slider">Sauerstoffsättigung</label>
             </div>
 
-            <div class="sensor-control">
-                <span>SpO₂-Sensor</span>
-                <button id="spo2SensorButton" type="button">
-                    Sensor angeschlossen
-                </button>
-            </div>
-        </div>
+        
+            
+</div>
+
+        <!-- Schnelldokumentation wird bei Bedarf im Dokumentations-Popup geöffnet -->
+
 
         <!-- ALLGEMEINE DOKUMENTATION: sechstes Vital-Kästchen -->
         <div class="vital-card general-documentation-card">
             <div class="card-header"><span>ALLGEMEINE DOKUMENTATION</span><span class="documentation-hint">Freie Beobachtungen und Maßnahmen</span></div>
             <label for="quickEventText">Eintrag</label>
             <textarea id="quickEventText" rows="4" maxlength="1000" placeholder="Beobachtung, Helferhandlung oder Besonderheit …"></textarea>
-            <button id="quickEventButton" type="button" class="secondary-button">Mit Zeitstempel dokumentieren</button>
+            <button id="quickEventButton" type="button" class="secondary-button standard-action-button">Mit Zeitstempel dokumentieren</button>
+            <button id="openQuickDocumentation" type="button" class="secondary-button standard-action-button quick-documentation-trigger">Schnelldokumentation öffnen</button>
             <div class="documentation-footnote">Alle Einträge erscheinen im Ereignisprotokoll.</div>
         </div>
 
+    </div>
+
+    <!-- SCHNELLDOKUMENTATION-POPUP -->
+    <div id="quickDocumentationModal" class="quick-documentation-modal" aria-hidden="true">
+        <div class="quick-documentation-dialog" role="dialog" aria-modal="true" aria-labelledby="quickDocumentationTitle">
+            <div class="quick-documentation-dialog-header">
+                <div>
+                    <h2 id="quickDocumentationTitle">Schnelldokumentation</h2>
+                    <p>Messwerte direkt im Ereignisprotokoll erfassen</p>
+                </div>
+                <button id="closeQuickDocumentation" type="button" aria-label="Schließen">×</button>
+            </div>
+            <div id="quickDocumentationOptions" class="quick-documentation-options">
+                <div class="quick-documentation-item" data-doc-key="gcs">
+                    <label for="quickDocGcs">GCS</label>
+                    <input id="quickDocGcs" type="text" inputmode="numeric" maxlength="8" placeholder="z. B. 15">
+                    <button type="button" class="quick-doc-submit">Dokumentieren</button>
+                </div>
+                <div class="quick-documentation-item" data-doc-key="glucose">
+                    <label for="quickDocGlucose">Blutzucker</label>
+                    <input id="quickDocGlucose" type="text" inputmode="decimal" maxlength="12" placeholder="z. B. 102 mg/dl">
+                    <button type="button" class="quick-doc-submit">Dokumentieren</button>
+                </div>
+                <div class="quick-documentation-item" data-doc-key="temperature">
+                    <label for="quickDocTemperature">Temperatur</label>
+                    <input id="quickDocTemperature" type="text" inputmode="decimal" maxlength="12" placeholder="z. B. 37,2 °C">
+                    <button type="button" class="quick-doc-submit">Dokumentieren</button>
+                </div>
+            </div>
+            <p class="documentation-footnote">Weitere Messwerte können zentral ergänzt werden.</p>
+        </div>
     </div>
 
     <!-- REANIMATION -->
     <div class="vital-card resus-control-card"><div class="section-heading"><h2>REANIMATION</h2><span>Rhythmus und Maßnahmen protokollieren</span></div><div class="resus-controls"><button id="resusButton" type="button">Reanimation starten</button><span id="resusStatus">Reanimation inaktiv</span></div></div>
     <div id="resusModal" class="resus-modal" aria-hidden="true"><div class="resus-modal-content" role="dialog" aria-modal="true" aria-labelledby="resusModalTitle">
       <div class="resus-modal-header"><div><h2 id="resusModalTitle">Reanimationssteuerung</h2><p>Rhythmus einstellen und Maßnahmen live dokumentieren</p></div><button id="resusModalClose" type="button" aria-label="Schließen">×</button></div>
+      <div id="resusAnalysisCountdown" class="resus-analysis-countdown" hidden><span>Nächste Rhythmusanalyse</span><strong id="resusAnalysisCountdownValue">02:00</strong></div>
       <h3>Aktueller Reanimationsrhythmus</h3><div class="resus-rhythm-options">
       <label><input type="radio" name="resusRhythm" value="VF_LOW"> Niedervoltage-Kammerflimmern</label><label><input type="radio" name="resusRhythm" value="VF"> Kammerflimmern</label><label><input type="radio" name="resusRhythm" value="PVT"> Pulslose ventrikuläre Tachykardie (pVT)</label><label><input type="radio" name="resusRhythm" value="TORSADES"> Torsade de pointes</label><label><input type="radio" name="resusRhythm" value="P_ASYSTOLE"> P-Wellen-Asystolie</label><label><input type="radio" name="resusRhythm" value="ASYSTOLE"> Asystolie</label><label><input type="radio" name="resusRhythm" value="NONE" checked> Kein Reanimationsrhythmus</label></div>
       <h3>Maßnahme dokumentieren</h3><div class="resus-action-grid"><button type="button" data-resus-event="Defibrillation" data-event-title="Schock abgegeben">⚡ Schock abgegeben</button><button type="button" data-resus-event="Helferwechsel" data-event-title="Helferwechsel / Kompressionswechsel">Helferwechsel</button><button type="button" data-resus-event="Anlage Atemweg" data-event-title="Atemweg angelegt">Atemweg angelegt</button><button type="button" data-resus-event="Reanimation" data-event-title="Rhythmuskontrolle">Rhythmuskontrolle</button><button type="button" data-resus-event="Medikamentengabe" data-event-title="Medikament verabreicht">Medikamentengabe</button><button type="button" data-resus-event="Reanimation" data-event-title="ROSC erreicht">ROSC erreicht</button><button type="button" data-resus-event="Kritischer Moment" data-event-title="Kritischer Moment">Kritischer Moment</button></div>
@@ -312,7 +355,7 @@
 
     <div class="timeline-control">
         <div class="timeline-value">
-            <strong id="durationDisplay">60 Sekunden</strong>
+            <strong id="durationDisplay">0 Sekunden</strong>
         </div>
 
         <input type="range"
@@ -320,7 +363,7 @@
                min="0"
                max="300"
                step="15"
-               value="60">
+               value="0">
 
         <div class="range-labels">
             <span>0 Sekunden</span>

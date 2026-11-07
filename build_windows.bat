@@ -43,8 +43,13 @@ python -m pip install -r requirements.txt "pyinstaller>=6.10,<7"
 if errorlevel 1 goto :error
 
 echo.
+echo Pruefe PyInstaller in der Build-Umgebung ...
+python -m PyInstaller --version
+if errorlevel 1 goto :error
+
+echo.
 echo Erstelle portable Einzel-EXE ...
-pyinstaller --noconfirm --clean --onefile --windowed ^
+python -m PyInstaller --noconfirm --clean --onefile --windowed ^
   --paths "falsk-server" ^
   --name TAVIQ ^
   --icon "assets\taviq.ico" ^

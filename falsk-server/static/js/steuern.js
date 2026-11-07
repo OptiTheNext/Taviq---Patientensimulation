@@ -412,7 +412,7 @@ function getSimulationData() {
 
         duration: durationSlider
             ? Number(durationSlider.value)
-            : 60,
+            : 0,
 
         resuscitation: resuscitationActive,
 
@@ -1619,17 +1619,25 @@ if (spo2SensorButton) {
 
         if (spo2SensorConnected) {
 
-            spo2SensorButton.textContent = "Sensor angeschlossen";
+            spo2SensorButton.innerHTML = '<i data-lucide="activity"></i>';
             spo2SensorButton.classList.remove("disconnected");
+            spo2SensorButton.classList.add("connected");
+            spo2SensorButton.title = "SpO₂-Sensor angeschlossen";
+            if (window.lucide) window.lucide.createIcons();
 
             showToast("SpO₂-Sensor angeschlossen.");
+            sendSimulationData("SpO₂-Sensor angeschlossen.");
 
         } else {
 
-            spo2SensorButton.textContent = "Sensor getrennt";
+            spo2SensorButton.innerHTML = '<i data-lucide="activity"></i>';
             spo2SensorButton.classList.add("disconnected");
+            spo2SensorButton.classList.remove("connected");
+            spo2SensorButton.title = "SpO₂-Sensor nicht angeschlossen";
+            if (window.lucide) window.lucide.createIcons();
 
             showToast("SpO₂-Sensor getrennt.");
+            sendSimulationData("SpO₂-Sensor nicht angeschlossen.");
         }
     });
 }
@@ -2764,6 +2772,97 @@ document.getElementById("resusCustomEventButton")
         note.value = "";
     });
 
+
+// Modulare Schnelldokumentation im Dokumentations-Popup.
+const QUICK_DOCUMENTATION_FIELDS = {
+    gcs: { label: "GCS", category: "GCS" },
+    glucose: { label: "Blutzucker", category: "Blutzucker" },
+    temperature: { label: "Temperatur", category: "Temperatur" }
+};
+
+const quickDocumentationModal = document.getElementById("quickDocumentationModal");
+const openQuickDocumentation = document.getElementById("openQuickDocumentation");
+const closeQuickDocumentation = document.getElementById("closeQuickDocumentation");
+
+function setQuickDocumentationOpen(open) {
+    if (!quickDocumentationModal) return;
+    quickDocumentationModal.classList.toggle("open", open);
+    quickDocumentationModal.setAttribute("aria-hidden", String(!open));
+    if (open) {
+        const firstInput = quickDocumentationModal.querySelector("input");
+        firstInput?.focus();
+    } else {
+        openQuickDocumentation?.focus();
+    }
+}
+
+openQuickDocumentation?.addEventListener("click", () => setQuickDocumentationOpen(true));
+closeQuickDocumentation?.addEventListener("click", () => setQuickDocumentationOpen(false));
+quickDocumentationModal?.addEventListener("click", event => {
+    if (event.target === quickDocumentationModal) setQuickDocumentationOpen(false);
+});
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && quickDocumentationModal?.classList.contains("open")) {
+        setQuickDocumentationOpen(false);
+    }
+});
+
+document.querySelectorAll("#quickDocumentationOptions .quick-documentation-item").forEach(item => {
+    const key = item.dataset.docKey;
+    const field = QUICK_DOCUMENTATION_FIELDS[key];
+    const input = item.querySelector("input");
+    const submit = item.querySelector(".quick-doc-submit");
+    if (!field || !input || !submit) return;
+
+    submit.addEventListener("click", () => {
+        const value = input.value.trim();
+        if (!value) {
+            showToast(`Bitte einen Wert für ${field.label} eingeben.`);
+            input.focus();
+            return;
+        }
+        submitInstructorEvent(field.category, `${field.label}: ${value}`, "Schnelldokumentation");
+        input.value = "";
+        input.focus();
+    });
+});
+
+const etco2PathologyLabels = {
+    normal: "Normal",
+    obstruction: "Obstruktion",
+    cuff_leak: "Cuff undicht",
+    patient_effort: "Mitatmen"
+};
+const etco2PathologyButton = document.getElementById("etco2PathologyButton");
+const etco2PathologyMenu = document.getElementById("etco2PathologyMenu");
+etco2PathologyButton?.addEventListener("click", () => {
+    etco2PathologyMenu.hidden = !etco2PathologyMenu.hidden;
+});
+etco2PathologyMenu?.querySelectorAll("[data-etco2-pathology]").forEach(button => {
+    button.addEventListener("click", () => {
+        const pathology = button.dataset.etco2Pathology;
+        if (controlSocket?.connected) {
+            controlSocket.emit("etco2_pathology_update", { pathology });
+        }
+        etco2PathologyButton.textContent = `Kurvenform: ${etco2PathologyLabels[pathology]}`;
+        etco2PathologyMenu.hidden = true;
+    });
+});
+
+if (controlSocket) {
+    controlSocket.on("resus_analysis_countdown", data => {
+        const panel = document.getElementById("resusAnalysisCountdown");
+        const value = document.getElementById("resusAnalysisCountdownValue");
+        if (!panel || !value) return;
+        if (!data || data.active !== true || !Number.isFinite(Number(data.remaining))) {
+            panel.hidden = true;
+            return;
+        }
+        const seconds = Math.max(0, Math.ceil(Number(data.remaining)));
+        value.textContent = `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+        panel.hidden = false;
+    });
+}
 
 document.getElementById("quickEventButton")
     ?.addEventListener("click", () => {

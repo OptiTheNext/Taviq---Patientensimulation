@@ -17,6 +17,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const alarmBanner = document.getElementById("monitor-alarm-banner");
     const alarmMessage = document.getElementById("alarm-message");
+    let lp15Spo2SensorConnected = true;
 
     const functionOverlay = document.getElementById("function-overlay");
 
@@ -1528,6 +1529,14 @@ function updateNIBDDisplay() {
         if (aedShockCountText) {
             aedShockCountText.textContent = String(aedShockCount);
         }
+
+        // Kompakte Restzeit an die Dozentenansicht übertragen.
+        if (monitorSocket?.connected) {
+            monitorSocket.emit("resus_analysis_countdown_update", {
+                active: aedCPRCycleStartedAt !== null,
+                remaining: aedCPRCycleStartedAt !== null ? remaining / 1000 : null
+            });
+        }
     }
 
     function stopAEDCPRCycle(reason = "") {
@@ -1738,7 +1747,7 @@ function updateVitalDisplay() {
     }
 
     if (spo2Element) {
-        spo2Element.textContent = vitalVisibility.spo2
+        spo2Element.textContent = lp15Spo2SensorConnected && vitalVisibility.spo2
             ? Math.round(vitalValues.SpO2)
             : "--";
     }
@@ -5640,6 +5649,12 @@ const leadRows = hasChestLeads
             });
 
 
+            monitorSocket.on("etco2_pathology_update", data => {
+                if (data?.pathology && typeof window.setLP15CapnographyPathology === "function") {
+                    window.setLP15CapnographyPathology(data.pathology);
+                }
+            });
+
             monitorSocket.on("simulation_update", data => {
 
                 console.log(
@@ -5784,6 +5799,18 @@ if (data.ecgPathologies) {
                 /* =====================================
                    SICHTBARKEIT ÜBERNEHMEN
                 ===================================== */
+
+                if (typeof data.spo2SensorConnected === "boolean") {
+                    const wasConnected = lp15Spo2SensorConnected;
+                    lp15Spo2SensorConnected = data.spo2SensorConnected;
+                    window.dispatchEvent(new CustomEvent("lp15:spo2-sensor", {
+                        detail: { connected: lp15Spo2SensorConnected }
+                    }));
+                    if (wasConnected && !lp15Spo2SensorConnected) {
+                        showAlarmNotice("Sensor lose", 5000);
+                    }
+                    updateVitalDisplay();
+                }
 
                 if (data.visibility) {
 

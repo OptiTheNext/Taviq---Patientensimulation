@@ -219,7 +219,7 @@ def main() -> int:
 
     try:
         import webview
-        webview.create_window(
+        main_window = webview.create_window(
             APP_TITLE,
             f"http://127.0.0.1:{PORT}/",
             width=1440,
@@ -227,6 +227,32 @@ def main() -> int:
             min_size=(960, 680),
             background_color="#f5f8fa",
         )
+
+        def confirm_application_close():
+            """Verhindert versehentliches Schließen der portablen App."""
+            try:
+                import tkinter as tk
+                from tkinter import messagebox
+                root = tk.Tk()
+                root.withdraw()
+                root.attributes("-topmost", True)
+                confirmed = messagebox.askyesno(
+                    APP_TITLE,
+                    "Möchten Sie TAVIQ wirklich schließen?",
+                    icon="question",
+                    parent=root,
+                )
+                root.destroy()
+                return confirmed
+            except Exception:
+                logger.exception("Schließbestätigung konnte nicht angezeigt werden.")
+                # Im Fehlerfall sicherheitshalber nicht unbemerkt schließen.
+                return False
+
+        def on_window_closing():
+            return confirm_application_close()
+
+        main_window.events.closing += on_window_closing
         webview.start(debug=False)
     except Exception:
         logger.exception("Desktopfenster konnte nicht geöffnet werden.")

@@ -1817,3 +1817,288 @@ body:has(.simulation-container) {
 #releaseMonitorButton.monitor-status-action:not(:disabled):hover {
     background: #ffefd8 !important;
 }
+
+
+.etco2-pathology-control { position: relative; margin: 8px 0; }
+.etco2-pathology-control > button { width: 100%; }
+.etco2-pathology-menu {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-top: 6px;
+    padding: 8px;
+    border: 1px solid #d5dde5;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 8px 22px rgba(20,35,50,.12);
+    z-index: 5;
+}
+.etco2-pathology-menu[hidden] { display: none; }
+.etco2-pathology-menu button {
+    border: 1px solid #dce3ea;
+    border-radius: 7px;
+    padding: 8px;
+    background: #f5f8fb;
+    cursor: pointer;
+}
+
+.resus-analysis-countdown {
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    margin:8px 0 12px; padding:8px 12px; border:1px solid #cbdced;
+    border-radius:9px; background:#eef5fc; color:#294b6c; font-size:.88rem;
+}
+.resus-analysis-countdown strong { font-size:1.05rem; font-variant-numeric:tabular-nums; }
+.resus-analysis-countdown[hidden] { display:none; }
+
+/* Reanimationsrhythmen als flache Auswahlkacheln statt runder Radiobuttons */
+.resus-modal-content .resus-rhythm-options label {
+    display:flex; align-items:center; gap:8px; min-height:42px;
+    padding:9px 11px!important; border:1px solid #d5dde3!important;
+    border-radius:9px!important; background:#f7f9fb!important;
+    color:#263746!important; cursor:pointer;
+}
+.resus-modal-content .resus-rhythm-options input[type="radio"] {
+    appearance:none; -webkit-appearance:none; flex:0 0 15px;
+    width:15px; height:15px; margin:0; border:2px solid #8294a5;
+    border-radius:4px; background:#fff; cursor:pointer;
+}
+.resus-modal-content .resus-rhythm-options input[type="radio"]:checked {
+    border-color:#2867a5; background:#2867a5;
+    box-shadow:inset 0 0 0 3px #fff;
+}
+.resus-modal-content .resus-rhythm-options label:has(input:checked) {
+    border-color:#7ba8d2!important; background:#eaf3fc!important;
+}
+
+
+/* Schnelldokumentation als kompaktes, farblich integriertes Popup */
+.quick-documentation-trigger {
+    margin-top: 8px;
+    width: 100%;
+}
+.quick-documentation-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(18, 29, 42, .48);
+}
+.quick-documentation-modal.open {
+    display: flex;
+}
+.quick-documentation-dialog {
+    width: min(560px, 100%);
+    max-height: min(86vh, 720px);
+    overflow-y: auto;
+    padding: 20px;
+    border: 1px solid var(--border-color, #d6dee7);
+    border-radius: 14px;
+    background: var(--card-background, #fff);
+    color: var(--text-color, #263746);
+    box-shadow: 0 18px 55px rgba(12, 26, 42, .24);
+}
+.quick-documentation-dialog-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-color, #d6dee7);
+}
+.quick-documentation-dialog-header h2 {
+    margin: 0;
+    font-size: 1.12rem;
+}
+.quick-documentation-dialog-header p {
+    margin: 4px 0 0;
+    color: var(--muted-text, #68798a);
+    font-size: .88rem;
+}
+#closeQuickDocumentation {
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--border-color, #d6dee7);
+    border-radius: 8px;
+    background: var(--surface-background, #f3f6f9);
+    color: inherit;
+    font-size: 1.35rem;
+    cursor: pointer;
+}
+.quick-documentation-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 10px;
+}
+.quick-documentation-item {
+    display: grid;
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid var(--border-color, #d6dee7);
+    border-radius: 10px;
+    background: var(--surface-background, #f5f7fa);
+}
+.quick-documentation-item label {
+    font-weight: 700;
+    color: var(--text-color, #263746);
+}
+.quick-documentation-item input {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 10px 11px;
+    border: 1px solid var(--input-border, #cbd5df);
+    border-radius: 8px;
+    background: var(--input-background, #fff);
+    color: var(--text-color, #263746);
+}
+.quick-documentation-item .quick-doc-submit {
+    border: 1px solid var(--primary-color, #536d85);
+    border-radius: 8px;
+    padding: 9px 12px;
+    color: var(--button-text, #fff);
+    background: var(--primary-color, #536d85);
+    cursor: pointer;
+    font-weight: 650;
+}
+.quick-documentation-item .quick-doc-submit:hover {
+    filter: brightness(.94);
+}
+.quick-documentation-dialog .documentation-footnote {
+    margin: 13px 0 0;
+    color: var(--muted-text, #68798a);
+    font-size: .84rem;
+}
+
+
+/* Einheitliche Optionsleiste am unteren Rand jeder Vitalwertkarte */
+.vital-options {
+    position: relative;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    margin-top: auto;
+    padding-top: 9px;
+    border-top: 1px solid #eeeeee;
+}
+
+.vital-options > .options-button {
+    min-height: 34px;
+    padding: 7px 12px;
+    border: 1px solid #cccccc;
+    border-radius: 4px;
+    background: #ffffff;
+    color: #333333;
+    font-size: 12px;
+    line-height: 1.2;
+    cursor: pointer;
+    transition: .15s ease;
+}
+
+.vital-options > .options-button:hover {
+    border-color: #2674ad;
+    color: #2674ad;
+    background: #f2f6f9;
+}
+
+.vital-options .options-menu {
+    top: auto;
+    right: 0;
+    bottom: calc(100% - 3px);
+}
+
+#spo2SensorButton.connected {
+    color: #27834b;
+    border-color: #b9d9c4;
+    background: #f5fbf6;
+}
+
+#spo2SensorButton.disconnected {
+    color: #b33c3c;
+    border-color: #c75a5a;
+    background: #fffafa;
+}
+
+.ecg-controls { margin-top: 0; }
+
+
+/* Optionsbuttons sitzen einheitlich in der Kopfzeile der Vitalwertkarten. */
+.card-actions .vital-options {
+    position: static;
+    display: contents;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.card-actions .vital-options > .options-button {
+    width: 30px;
+    min-width: 30px;
+    height: 30px;
+    min-height: 30px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #dddddd;
+    border-radius: 4px;
+    background: #ffffff;
+    color: #555555;
+    font-size: 17px;
+    line-height: 1;
+    cursor: pointer;
+    transition: 0.15s ease;
+}
+
+.card-actions .vital-options > .options-button:hover {
+    background: #f2f6f9;
+    border-color: #2674ad;
+    color: #2674ad;
+}
+
+.card-actions .vital-options .options-menu {
+    top: 35px;
+    right: 0;
+    bottom: auto;
+}
+
+
+
+/* Einheitliche Aktionsbuttons in den Vitalwert- und Dokumentationskarten */
+.standard-action-button {
+    width: 100%;
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    padding: 8px 12px;
+    border: 1px solid #cccccc;
+    border-radius: 4px;
+    background: #ffffff;
+    color: #333333;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.25;
+    text-align: center;
+    cursor: pointer;
+    transition: background .15s ease, border-color .15s ease, color .15s ease;
+}
+
+.standard-action-button:hover {
+    background: #f2f6f9;
+    border-color: #2674ad;
+    color: #2674ad;
+}
+
+.etco2-pathology-control > .standard-action-button {
+    margin-top: 2px;
+}
+
+.general-documentation-card > .standard-action-button {
+    margin-top: 2px;
+}

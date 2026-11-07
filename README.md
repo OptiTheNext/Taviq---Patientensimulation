@@ -1,188 +1,118 @@
-# TAVIQ – Patientensimulation
+# Try Out Development Containers: Python
 
-<p align="center">
-  <img src="falsk-server/static/img/taviq-logo.png" alt="TAVIQ Logo" width="420">
-</p>
+[![Open in Dev Containers](https://img.shields.io/static/v1?label=Dev%20Containers&message=Open&color=blue&logo=visualstudiocode)](https://vscode.dev/redirect?url=vscode://ms-vscode-remote.remote-containers/cloneInVolume?url=https://github.com/microsoft/vscode-remote-try-python)
 
-<p align="center">
-  **Realistische notfallmedizinische Simulation. Digital. Interaktiv. Flexibel.**
-</p>
+A **development container** is a running container with a well-defined tool/runtime stack and its prerequisites. You can try out development containers with **[GitHub Codespaces](https://github.com/features/codespaces)** or **[Visual Studio Code Dev Containers](https://aka.ms/vscode-remote/containers)**.
 
-<p align="center">
-  ![Version](https://img.shields.io/badge/Version-1.0-blue)
-  ![Status](https://img.shields.io/badge/Status-Active-success)
-  ![Platform](https://img.shields.io/badge/Platform-Windows-0078D6)
-  ![License](https://img.shields.io/badge/License-Proprietary-lightgrey)
-</p>
+This is a sample project that lets you try out either option in a few easy steps. We have a variety of other [vscode-remote-try-*](https://github.com/search?q=org%3Amicrosoft+vscode-remote-try-&type=Repositories) sample projects, too.
 
----
+> **Note:** If you already have a codespace or dev container, you can jump to the [Things to try](#things-to-try) section. 
 
-## Über TAVIQ
+## Setting up the development container
 
-**TAVIQ** ist eine interaktive Patientensimulationssoftware für die notfallmedizinische Aus- und Weiterbildung.
+### GitHub Codespaces
+Follow these steps to open this sample in a Codespace:
+1. Click the **Code** drop-down menu.
+2. Click on the **Codespaces** tab.
+3. Click **Create codespace on main** .
 
-Die Anwendung ermöglicht es, realistische Notfallsituationen digital abzubilden und physiologische Patientenparameter während einer Simulation dynamisch zu verändern.
+For more information on creating your codespace, visit the [GitHub documentation](https://docs.github.com/en/free-pro-team@latest/github/developing-online-with-codespaces/creating-a-codespace#creating-a-codespace).
 
-Über eine zentrale Dozentenansicht können verschiedene Szenarien gesteuert werden. Die Teilnehmenden sehen die Veränderungen auf einem simulierten Patientenmonitor, der sich optisch und funktionell an einem LIFEPAK 15 orientiert.
+### VS Code Dev Containers
 
-Das Ziel: Eine flexible, intuitive und realitätsnahe Simulationsumgebung für die praktische Ausbildung in der Notfallmedizin.
+If you already have VS Code and Docker installed, you can click the badge above or [here](https://vscode.dev/redirect?url=vscode://ms-vscode-remote.remote-containers/cloneInVolume?url=https://github.com/microsoft/vscode-remote-try-python) to get started. Clicking these links will cause VS Code to automatically install the Dev Containers extension if needed, clone the source code into a container volume, and spin up a dev container for use.
 
-## Funktionen
+Follow these steps to open this sample in a container using the VS Code Dev Containers extension:
 
-###  Simulationssteuerung
-- Zentrale Dozentenansicht zur Steuerung des Patientenzustands
-- Dynamische Veränderung der Vitalparameter
-- Einstellbare Übergangszeiten für physiologische Veränderungen
-- Individuelle Steuerung der angezeigten Vitalparameter und Kurven
-- Alarmierungs- und Pagerfunktion
-- Dokumentation des Simulationsverlaufs
+1. If this is your first time using a development container, please ensure your system meets the prerequisites (i.e. have Docker installed) in the [getting started steps](https://aka.ms/vscode-remote/containers/getting-started).
 
-###  Patientenmonitor
-- LIFEPAK-15-inspiriertes Monitorlayout
-- Darstellung von Herzfrequenz, Blutdruck, SpO₂, etCO₂ und Atemfrequenz
-- Simulierte EKG-, Plethysmographie- und Kapnographie-Kurven
-- 6- und 12-Kanal-EKG
-- Verschiedene EKG-Rhythmusstörungen und Pathologien
-- Akustische Signale und Alarmierungen
+2. To use this repository, you can either open the repository in an isolated Docker volume:
 
-### Defibrillation und Reanimation
-- Manuelle Defibrillation mit einstellbarer Energie
-- Synchronisierte Kardioversion
-- Externes Pacing
-- AED-Modus mit geführtem Ablauf
-- Simulation von Elektrodenanlage und Rhythmusanalyse
-- CPR-Zyklen und Zeitmessung
-- Dokumentation von Schockabgaben und Reanimationsmaßnahmen
+    - Press <kbd>F1</kbd> and select the **Dev Containers: Try a Sample...** command.
+    - Choose the "Python" sample, wait for the container to start, and try things out!
+        > **Note:** Under the hood, this will use the **Dev Containers: Clone Repository in Container Volume...** command to clone the source code in a Docker volume instead of the local filesystem. [Volumes](https://docs.docker.com/storage/volumes/) are the preferred mechanism for persisting container data.   
 
-### Simulation und Auswertung
-- Sitzungsbasierte Simulation mit Dozenten- und Teilnehmeransicht
-- Live-Kommunikation zwischen den Geräten
-- Simulationsprotokoll und Ereigniszeitleiste
-- Nachvollziehbare Dokumentation relevanter Maßnahmen
+   Or open a locally cloned copy of the code:
 
-## Technischer Aufbau
+   - Clone this repository to your local filesystem.
+   - Press <kbd>F1</kbd> and select the **Dev Containers: Open Folder in Container...** command.
+   - Select the cloned copy of this folder, wait for the container to start, and try things out!
 
-TAVIQ basiert auf einer modularen Webanwendung mit einer lokalen Desktop-Laufzeitumgebung.
+## Things to try
 
-| Komponente | Technologie |
-|---|---|
-| Backend | Python / Flask |
-| Echtzeitkommunikation | Flask-SocketIO |
-| Frontend | HTML, CSS, JavaScript |
-| UI-Framework | Bootstrap 5 |
-| Desktop-Anwendung | pywebview |
-| Portable Anwendung | PyInstaller |
+### Toolchain
 
-Die Kommunikation zwischen Dozenten- und Monitoransicht erfolgt über Flask-SocketIO. Dadurch können mehrere Geräte innerhalb desselben lokalen Netzwerks an einer Simulation teilnehmen.
+This sample uses Python 3.14 on Debian 13 (Trixie) and Flask 3.1.3.
+The container installs [requirements.txt](requirements.txt) automatically.
+Run `python -m pip check` to check dependencies and `python -m flask run --port 9000` to start the sample.
 
-## Installation und Verwendung
+Once you have this sample opened, you'll be able to work with it like you would locally.
 
-### Portable Desktop-Version
+Some things to try:
 
-TAVIQ ist für den Betrieb als portable Windows-Anwendung vorgesehen.
+1. **Edit:**
+   - Open `app.py`
+   - Try adding some code and check out the language features.
+   - Make a spelling mistake and notice it is detected. The [Code Spell Checker](https://marketplace.visualstudio.com/items?itemName=streetsidesoftware.code-spell-checker) extension was automatically installed because it is referenced in `.devcontainer/devcontainer.json`.
+   - Also notice that utilities like `pylint` and the [Python](https://marketplace.visualstudio.com/items?itemName=ms-python.python) extension are installed. Tools are installed in the `mcr.microsoft.com/devcontainers/python` image and Dev Container settings and metadata are automatically picked up from [image labels](https://containers.dev/implementors/reference/#labels).
 
-Die fertige Anwendung wird als ausführbare Datei (`TAVIQ.exe`) bereitgestellt.
 
-1. `TAVIQ.exe` herunterladen.
-2. Die Anwendung starten.
-3. Eine neue Simulationssitzung erstellen.
-4. Dozenten- und Monitoransicht den jeweiligen Geräten zuweisen.
-5. Simulation starten.
+2. **Terminal:** 
+    - Press <kbd>ctrl</kbd>+<kbd>shift</kbd>+<kbd>\`</kbd> to open a terminal window.
+    - Type `python -m flask run --port 9000 --no-debugger --no-reload` to run the app.
+         - The terminal will say your app is `Running on http://127.0.0.1:9000/`. Click on the link in the terminal to view your app running in the browser.
+    - Notice that the Python extension is already installed in the container since the `.devcontainer/devcontainer.json` lists `"ms-python.python"` as an extension to install automatically when the container is created.
+    
+      > **Tip:** If you use this container outside of VS Code via `docker run` with `-p 9000`, you may need to append `--host 0.0.0.0` to the command above. The `-p` option "publishes" the port rather than forwarding it. It therefore will not work if the application only listens to localhost. The `forwardPorts` property in `devcontainer.json` does not have this limitation, but you can use `appPort` property instead if you want to mirror the `docker run` behavior.
 
-Eine separate Python-Installation ist auf dem Zielrechner nicht erforderlich. Die WebView2-Laufzeitumgebung von Microsoft muss allerdings verfügbar sein.
+3. **Build, Run, and Debug:**
+   - Open `app.py`
+   - Add a breakpoint (e.g. on line 9).
+   - Press <kbd>F5</kbd> to launch the app in the container.
+   - Once the breakpoint is hit, try hovering over variables (e.g. the app variable on line 7), examining locals, and more.
+   - Continue (<kbd>F5</kbd>). You can connect to the server in the container by either: 
+      - Clicking on `Open in Browser` in the notification telling you: `Your service running on port 9000 is available`.
+      - Clicking the globe icon in the 'Ports' view. The 'Ports' view gives you an organized table of your forwarded ports, and you can access it with the command **Ports: Focus on Ports View**.
+   - Notice port 9000 in the 'Ports' view is labeled "Hello Remote World." In `devcontainer.json`, you can set `"portsAttributes"`, such as a label for your forwarded ports and the action to be taken when the port is autoforwarded.
+   
+   > **Note:** In Dev Containers, you can access your app at `http://localhost:9000` in a local browser. But in a browser-based Codespace, you must click the link from the notification or the `Ports` view so that the service handles port forwarding in the browser and generates the correct URL.
 
-### Entwicklung und eigener Build
+4. **Rebuild or update your container**
 
-Für die Entwicklung wird eine Python-Umgebung benötigt.
+   You may want to make changes to your container, such as installing a different version of a software or forwarding a new port. You'll rebuild your container for your changes to take effect. 
 
-Das Projekt kann aus den vorhandenen Quelldateien bearbeitet und anschließend neu gebaut werden.
+   **Open browser automatically:** As an example change, let's update the `portsAttributes` in the `.devcontainer/devcontainer.json` file to open a browser when our port is automatically forwarded.
+   
+   - Open the `.devcontainer/devcontainer.json` file.
+   - Modify the `"onAutoForward"` attribute in your `portsAttributes` from `"notify"` to `"openBrowser"`.
+   - Press <kbd>F1</kbd> and select the **Dev Containers: Rebuild Container** or **Codespaces: Rebuild Container** command so the modifications are picked up.  
 
-Der Windows-Build erfolgt über:
+5. **Install Node.js using a Dev Container Feature:**
+   - Press <kbd>F1</kbd> and select the **Dev Containers: Configure Container Features...** or **Codespaces: Configure Container Features...** command.
+   - Type "node" in the text box at the top.
+   - Check the check box next to "Node.js (via nvm) and yarn" (published by devcontainers) 
+   - Click OK
+   - Press <kbd>F1</kbd> and select the **Dev Containers: Rebuild Container** or **Codespaces: Rebuild Container** command so the modifications are picked up.
 
-```bat
-build_windows.bat
-```
+### More samples
 
-Die erzeugte Anwendung befindet sich anschließend im Ordner `dist`.
+- [Tweeter App - Python and Django](https://github.com/Microsoft/python-sample-tweeterapp)
 
-Weitere Informationen zur Einrichtung und zum Build-Prozess sind in `PORTABLE_APP_README.md` zu finden.
+## Contributing
 
-## Projektstruktur
+This project welcomes contributions and suggestions.  Most contributions require you to agree to a
+Contributor License Agreement (CLA) declaring that you have the right to, and actually do, grant us
+the rights to use your contribution. For details, visit https://cla.microsoft.com.
 
-```text
-TAVIQ/
-│
-├── assets/
-│   └── taviq.ico
-│
-├── falsk-server/
-│   ├── main.py
-│   ├── templates/
-│   └── static/
-│       ├── css/
-│       ├── js/
-│       └── img/
-│
-├── desktop_launcher.py
-├── build_windows.bat
-├── requirements.txt
-├── PORTABLE_APP_README.md
-└── README.md
-```
+When you submit a pull request, a CLA-bot will automatically determine whether you need to provide
+a CLA and decorate the PR appropriately (e.g., label, comment). Simply follow the instructions
+provided by the bot. You will only need to do this once across all repos using our CLA.
 
-Die Quellcode-Struktur ist modular aufgebaut. Dadurch können einzelne Funktionen unabhängig voneinander weiterentwickelt und angepasst werden.
+This project has adopted the [Microsoft Open Source Code of Conduct](https://opensource.microsoft.com/codeofconduct/).
+For more information see the [Code of Conduct FAQ](https://opensource.microsoft.com/codeofconduct/faq/) or
+contact [opencode@microsoft.com](mailto:opencode@microsoft.com) with any additional questions or comments.
 
-## Screenshots
+## License
 
-Hier können Screenshots der Anwendung ergänzt werden.
-
-| Startseite | Dozentenansicht |
-|---|---|
-| `![Startseite](docs/screenshots/startseite.png)` | `![Dozentenansicht](docs/screenshots/dozentenansicht.png)` |
-
-| Patientenmonitor | AED-Modus |
-|---|---|
-| `![Monitor](docs/screenshots/monitor.png)` | `![AED](docs/screenshots/aed.png)` |
-
-## Versionsverlauf
-
-### Version 1.0 – 06.11.2026
-
-Erste veröffentlichte Projektversion mit:
-
-- Simulationshub und Sitzungsverwaltung
-- Dozentenansicht mit Vitalparametersteuerung
-- LIFEPAK-15-inspiriertem Patientenmonitor
-- 6- und 12-Kanal-EKG
-- Defibrillation und externem Pacing
-- AED- und CPR-Simulation
-- Simulationsprotokoll und Auswertung
-- Vorbereitung der portablen Desktop-Anwendung
-
-Weitere Änderungen und Verbesserungen werden fortlaufend ergänzt.
-
-## Hinweise
-
-TAVIQ ist eine Simulationssoftware für Ausbildungs- und Trainingszwecke.
-
-Die dargestellten Vitalparameter, EKG-Rhythmen, Therapieabläufe und Gerätereaktionen sind simuliert und nicht für die Anwendung an realen Patienten vorgesehen.
-
-TAVIQ ersetzt weder medizinische Geräte noch etablierte Ausbildungsstandards, Leitlinien oder klinische Entscheidungsprozesse.
-
-## Lizenz und Nutzung
-
-TAVIQ ist ein eigenständiges Softwareprojekt.
-
-Die Nutzung, Weitergabe und Veränderung des Quellcodes unterliegen den vom Projektbetreiber festgelegten Nutzungsbedingungen.
-
-Eine kommerzielle Nutzung oder Weiterverbreitung ist ohne vorherige Zustimmung nicht gestattet.
-
----
-
-<p align="center">
-  **TAVIQ – Training. Analyse. Vitalparameter. Interaktive Qualität.**
-</p>
-
-<p align="center">
-  Entwickelt für die notfallmedizinische Aus- und Weiterbildung.
-</p>
+Copyright © Microsoft Corporation All rights reserved.<br />
+Licensed under the MIT License. See LICENSE in the project root for license information.

@@ -693,6 +693,40 @@ def finish_report_session(session_id):
 # SIMULATIONSVERLAUF UND DOZENTENPROTOKOLL
 # =========================================
 
+@socketio.on("etco2_pathology_update")
+def handle_etco2_pathology_update(data):
+    client = socket_clients.get(request.sid)
+    allowed = {"normal", "obstruction", "cuff_leak", "patient_effort"}
+    pathology = data.get("pathology") if isinstance(data, dict) else None
+    if not client or client.get("role") != "instructor" or pathology not in allowed:
+        return {"success": False, "error": "Ungültige ETCO2-Pathologie."}
+    socketio.emit(
+        "etco2_pathology_update",
+        {"pathology": pathology},
+        to=get_socket_room(client["session_id"])
+    )
+    return {"success": True}
+
+
+@socketio.on("resus_analysis_countdown_update")
+def handle_resus_analysis_countdown_update(data):
+    client = socket_clients.get(request.sid)
+    if not client or client.get("role") != "monitor" or not isinstance(data, dict):
+        return {"success": False, "error": "Nicht autorisiert."}
+    active = data.get("active") is True
+    remaining = data.get("remaining")
+    try:
+        remaining = max(0.0, min(120.0, float(remaining))) if active else None
+    except (TypeError, ValueError):
+        return {"success": False, "error": "Ungültige Restzeit."}
+    socketio.emit(
+        "resus_analysis_countdown",
+        {"active": active, "remaining": remaining},
+        to=get_socket_room(client["session_id"])
+    )
+    return {"success": True}
+
+
 @socketio.on("monitor_snapshot")
 def handle_monitor_snapshot(data):
     client = socket_clients.get(request.sid)
@@ -1038,7 +1072,11 @@ def send_initial_monitor_state(
     sid,
     simulation_state,
     pager_state,
-    ecg_records
+    ecg_records,
+    end_requested,
+    ended,
+    session_id,
+    role
 ):
     """
     Überträgt den gespeicherten Zustand erst nach Abschluss
@@ -1069,6 +1107,21 @@ def send_initial_monitor_state(
         {"records": ecg_records},
         to=sid
     )
+
+    # Ein später beitretender Monitor muss den bereits ausgelösten
+    # Simulationsabschluss ebenfalls erhalten.
+    if role == "monitor" and ended:
+        socketio.emit(
+            "simulation_report_ready",
+            {"url": f"/auswertung/{session_id}?role=monitor"},
+            to=sid
+        )
+    elif role == "monitor" and end_requested:
+        socketio.emit(
+            "simulation_end_requested",
+            {"session_id": session_id, "late_join": True},
+            to=sid
+        )
 
     print(f"Initialer Monitorzustand übertragen: {sid}")
 
@@ -1118,6 +1171,8 @@ def handle_socket_connect(auth=None):
         ecg_records = deepcopy(
             session.get("ecg_records", [])
         )
+        end_requested = bool(session.get("end_requested"))
+        ended = bool(session.get("ended"))
 
     # Socket.IO-Raum betreten.
     join_room(get_socket_room(session_id))
@@ -1130,7 +1185,11 @@ def handle_socket_connect(auth=None):
         sid,
         simulation_state,
         pager_state,
-        ecg_records
+        ecg_records,
+        end_requested,
+        ended,
+        session_id,
+        role
     )
 
     print(f"Socket verbunden: {session_id} / {role}")
