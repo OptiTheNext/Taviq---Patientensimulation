@@ -173,7 +173,7 @@ def main() -> int:
     configure_logging()
     logger = logging.getLogger("taviq")
 
-    server_dir = resource_root() / "falsk-server"
+    server_dir = resource_root() / "flask-server"
     if not server_dir.exists():
         logger.error("Serververzeichnis nicht gefunden: %s", server_dir)
         show_error("Die TAVIQ-Programmdateien konnten nicht gefunden werden.")

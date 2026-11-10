@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>{% block title %}Taviq – Patientensimulation{% endblock %}</title>
+
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/taviq-icon.png') }}">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/taviq-icon.png') }}">
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <!-- Allgemeines CSS -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <!-- Seitenspezifisches CSS -->
+    {% block styles %}{% endblock %}
+
+    {# Gemeinsame Designverfeinerungen für TAVIQ-Seiten.
+       Monitoransicht und LP15-Auswertung bleiben bewusst ausgenommen. #}
+    {% if request.endpoint not in ['lp15', 'lp15_session', 'simulation_report'] %}
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/taviq-design.css') }}">
+    {% endif %}
+
+</head>
+
+<body>
+
+    <main class="container py-5">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Bootstrap JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Seitenspezifisches JavaScript -->
+    {% block scripts %}{% endblock %}
+
+</body>
+</html>

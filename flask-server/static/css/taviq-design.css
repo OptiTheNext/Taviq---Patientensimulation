@@ -1,0 +1,1517 @@
+/*
+ * TAVIQ Design System
+ * Behutsame Verfeinerung des bestehenden klinischen Blau-/Petrol-Auftritts.
+ * Wird ausschließlich auf Nicht-LP15-Seiten geladen.
+ */
+
+:root {
+    color-scheme: light;
+
+    --taviq-page: #f4f6f9; /* ursprüngliche globale TAVIQ-Hintergrundfarbe */
+    --taviq-surface: #ffffff;
+    --taviq-surface-soft: #f5f8fa;
+    --taviq-surface-tint: #edf4f7;
+    --taviq-text: #243b49;       /* 11.7:1 auf Weiß */
+    --taviq-muted: #526a78;      /* 5.7:1 auf Weiß */
+    --taviq-muted-soft: #617783; /* 4.7:1 auf Weiß */
+    --taviq-border: #dce6eb;
+    --taviq-border-strong: #c6d5dd;
+    --taviq-accent: #286f8b;        /* 5.6:1 auf Weiß */
+    --taviq-accent-strong: #205b73; /* 7.5:1 auf Weiß */
+    --taviq-accent-wash: #e8f2f6;
+    --taviq-success: #256a4d;
+    --taviq-success-wash: #e8f6ef;
+    --taviq-warning: #7a4b00;
+    --taviq-warning-wash: #fff3d8;
+    --taviq-danger: #9f2d2d;
+    --taviq-danger-wash: #fff0f0;
+    --taviq-focus: #176b91;
+
+    --taviq-radius-sm: 9px;
+    --taviq-radius-md: 13px;
+    --taviq-radius-lg: 17px;
+
+    --taviq-shadow-card: 0 8px 26px rgba(27, 57, 74, .055);
+    --taviq-shadow-modal: 0 22px 64px rgba(15, 35, 49, .20);
+
+    --border-color: var(--taviq-border);
+    --card-background: var(--taviq-surface);
+    --surface-background: var(--taviq-surface-soft);
+    --text-color: var(--taviq-text);
+    --muted-text: var(--taviq-muted);
+    --input-border: var(--taviq-border-strong);
+    --input-background: var(--taviq-surface);
+    --primary-color: var(--taviq-accent);
+    --button-text: #ffffff;
+}
+
+body {
+    background: var(--taviq-page) !important;
+    color: var(--taviq-text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+}
+
+body > main.container {
+    width: 100%;
+    max-width: 1560px;
+    padding: clamp(16px, 2.4vw, 36px) clamp(14px, 2.2vw, 34px) !important;
+}
+
+body:has(.simulation-container) {
+    background: var(--taviq-page) !important;
+}
+
+body:has(.simulation-container) > main.container {
+    max-width: 1680px;
+    padding: 14px clamp(12px, 1.7vw, 26px) !important;
+}
+
+/* Gemeinsame Interaktions- und Tastaturregeln */
+
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 3px solid rgba(23, 107, 145, .48);
+    outline-offset: 3px;
+}
+
+:where(button, a) {
+    -webkit-tap-highlight-color: transparent;
+}
+
+button:disabled,
+input:disabled,
+select:disabled,
+textarea:disabled {
+    cursor: not-allowed;
+}
+
+::selection {
+    background: #cfe5ee;
+    color: #183c4c;
+}
+
+/* Startseite / Simulation Hub */
+
+.home-page {
+    color: var(--taviq-text);
+}
+
+.server-status-bar {
+    border-color: var(--taviq-border);
+}
+
+.server-status {
+    font-size: 13.5px;
+    color: var(--taviq-success);
+}
+
+.server-address-btn {
+    min-height: 36px;
+    padding: 6px 12px;
+    border: 1px solid #d2e2e9;
+    border-radius: var(--taviq-radius-sm);
+    background: var(--taviq-accent-wash);
+    color: var(--taviq-accent-strong);
+    font-size: 13px;
+}
+
+.server-address-btn:hover {
+    border-color: #a9c9d7;
+    background: #dcecf2;
+    color: #174d64;
+}
+
+.welcome-label {
+    color: var(--taviq-accent);
+    font-size: 12px;
+}
+
+.welcome-section h2 {
+    color: var(--taviq-text);
+    letter-spacing: -.035em;
+}
+
+.welcome-section p,
+.section-heading p,
+.session-meta,
+.session-description,
+.empty-state p {
+    color: var(--taviq-muted);
+}
+
+.statistics-grid {
+    gap: 16px;
+}
+
+.stat-card {
+    min-height: 100px;
+    padding: 22px 24px;
+    border: 1px solid var(--taviq-border);
+    border-radius: var(--taviq-radius-md);
+    background: var(--taviq-surface);
+    box-shadow: 0 3px 12px rgba(27, 57, 74, .025);
+}
+
+.stat-icon {
+    border-radius: 13px;
+    background: var(--taviq-accent-wash);
+    color: var(--taviq-accent);
+}
+
+.stat-value {
+    color: var(--taviq-text);
+    font-variant-numeric: tabular-nums;
+}
+
+.stat-label {
+    color: var(--taviq-muted);
+    font-size: 14px;
+}
+
+.sessions-section .section-heading h3 {
+    color: var(--taviq-text);
+    letter-spacing: -.02em;
+}
+
+.session-count {
+    padding: 7px 12px;
+    border: 1px solid var(--taviq-border);
+    background: var(--taviq-surface);
+    color: var(--taviq-muted);
+    font-size: 13px;
+}
+
+.sessions-grid {
+    gap: 16px;
+}
+
+.session-card {
+    padding: 24px;
+    border: 1px solid var(--taviq-border);
+    border-radius: var(--taviq-radius-lg);
+    background: var(--taviq-surface);
+    box-shadow: var(--taviq-shadow-card);
+    transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+
+.session-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--taviq-border-strong);
+    box-shadow: 0 13px 30px rgba(27, 57, 74, .085);
+}
+
+.session-title {
+    color: var(--taviq-text);
+    font-size: 18px;
+}
+
+.session-meta {
+    font-size: 13px;
+}
+
+.session-description {
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.session-badge {
+    min-height: 28px;
+    padding: 5px 10px;
+    font-size: 12px;
+}
+
+.badge-active {
+    background: var(--taviq-success-wash);
+    color: var(--taviq-success);
+}
+
+.badge-waiting {
+    background: #eef2f4;
+    color: #526a78;
+}
+
+.session-divider {
+    background: var(--taviq-border);
+}
+
+.session-role-name {
+    color: var(--taviq-text);
+    font-size: 14px;
+}
+
+.session-role-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--taviq-accent-wash);
+    color: var(--taviq-accent);
+}
+
+.btn-join,
+.btn-create {
+    min-height: 46px;
+    border: 1px solid var(--taviq-accent);
+    border-radius: 10px;
+    background: var(--taviq-accent);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    transition: background .16s ease, border-color .16s ease, transform .16s ease;
+}
+
+.btn-join:hover,
+.btn-create:hover {
+    border-color: var(--taviq-accent-strong);
+    background: var(--taviq-accent-strong);
+    color: #ffffff;
+}
+
+.btn-join:active,
+.btn-create:active {
+    transform: translateY(1px);
+}
+
+.create-section {
+    padding: 25px 27px;
+    border: 1px solid #d9e7ed;
+    border-radius: var(--taviq-radius-lg);
+    background: #edf5f8;
+}
+
+.create-content h3 {
+    color: var(--taviq-text);
+}
+
+.create-content p {
+    color: var(--taviq-muted);
+    font-size: 14px;
+}
+
+.home-footer {
+    gap: 12px;
+    border-color: var(--taviq-border);
+    color: var(--taviq-muted);
+    font-size: 12px;
+    letter-spacing: .04em;
+}
+
+.home-footer a {
+    color: var(--taviq-muted);
+    font-size: 13px;
+}
+
+.home-footer a:hover {
+    color: var(--taviq-accent-strong);
+}
+
+/* Dialoge und Formulare */
+
+.modal-overlay {
+    background: rgba(20, 39, 51, .48);
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(5px);
+}
+
+.custom-modal {
+    max-width: 540px;
+    padding: clamp(22px, 3vw, 30px);
+    border: 1px solid rgba(220, 230, 235, .95);
+    border-radius: 19px;
+    box-shadow: var(--taviq-shadow-modal);
+}
+
+.modal-header {
+    margin-bottom: 22px;
+}
+
+.modal-header h3 {
+    color: var(--taviq-text);
+    font-size: 22px;
+    letter-spacing: -.02em;
+}
+
+.modal-header p {
+    color: var(--taviq-muted);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.modal-close {
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--taviq-border);
+    border-radius: 10px;
+    background: var(--taviq-surface-soft);
+    color: var(--taviq-muted);
+}
+
+.modal-close:hover {
+    border-color: var(--taviq-border-strong);
+    background: var(--taviq-accent-wash);
+    color: var(--taviq-accent-strong);
+}
+
+.form-group {
+    margin-bottom: 19px;
+}
+
+.form-group label {
+    color: var(--taviq-text);
+    font-size: 14px;
+}
+
+.form-group input,
+.form-group textarea {
+    min-height: 46px;
+    padding: 11px 13px;
+    border: 1px solid var(--taviq-border-strong);
+    border-radius: 10px;
+    color: var(--taviq-text);
+    font: inherit;
+    font-size: 14px;
+}
+
+.form-group textarea {
+    min-height: 92px;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+    border-color: var(--taviq-accent);
+    box-shadow: 0 0 0 3px rgba(40, 111, 139, .13);
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+    color: #617783;
+    opacity: 1;
+}
+
+.btn-cancel {
+    min-height: 44px;
+    border: 1px solid var(--taviq-border-strong);
+    border-radius: 10px;
+    background: var(--taviq-surface);
+    color: var(--taviq-muted);
+    font-size: 14px;
+}
+
+.btn-cancel:hover {
+    border-color: #aebfc8;
+    background: var(--taviq-surface-soft);
+    color: var(--taviq-text);
+}
+
+.role-intro {
+    color: var(--taviq-muted);
+    font-size: 15px;
+}
+
+.role-grid {
+    gap: 14px;
+}
+
+.role-card {
+    min-height: 205px;
+    padding: 22px 16px;
+    border: 1px solid var(--taviq-border);
+    border-radius: 14px;
+    background: var(--taviq-surface);
+    transition: transform .16s ease, border-color .16s ease, background .16s ease;
+}
+
+.role-card:hover:not(:disabled) {
+    transform: translateY(-2px);
+    border-color: #a9c9d7;
+    background: #f7fbfc;
+}
+
+.role-card h4 {
+    color: var(--taviq-text);
+    font-size: 17px;
+}
+
+.role-card p {
+    min-height: 58px;
+    color: var(--taviq-muted);
+    font-size: 13.5px;
+}
+
+.role-status {
+    padding: 6px 11px;
+    font-size: 12.5px;
+}
+
+.role-notice {
+    border: 1px solid var(--taviq-border);
+    border-radius: 10px;
+    background: var(--taviq-surface-soft);
+    color: var(--taviq-muted);
+    font-size: 13px;
+}
+
+.join-info {
+    border: 1px solid #cfe6d9;
+    border-radius: 11px;
+    background: var(--taviq-success-wash);
+    color: var(--taviq-success);
+}
+
+.qr-code-wrap {
+    border: 1px solid var(--taviq-border);
+    border-radius: 13px;
+    background: var(--taviq-surface-soft);
+}
+
+.qr-address-block {
+    border: 1px solid var(--taviq-border);
+    border-radius: 10px;
+    background: var(--taviq-surface-soft);
+}
+
+.qr-address-block span {
+    color: var(--taviq-muted);
+    font-size: 12px;
+}
+
+.qr-address-block strong {
+    color: var(--taviq-text);
+    font-size: 14px;
+}
+
+/* Systemauswahl */
+
+.startseite {
+    width: min(100%, 1040px);
+    margin: 0 auto;
+    padding: clamp(34px, 6vw, 76px) 0 82px;
+}
+
+.startseite h1 {
+    margin-bottom: clamp(28px, 4vw, 48px) !important;
+    color: var(--taviq-text);
+    font-size: clamp(27px, 4vw, 38px);
+    font-weight: 750;
+    letter-spacing: -.035em;
+}
+
+.menu-button {
+    width: 190px;
+    height: 170px;
+    border: 1px solid var(--taviq-border);
+    border-radius: 17px;
+    background: var(--taviq-surface);
+    color: var(--taviq-text);
+    box-shadow: var(--taviq-shadow-card);
+    transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease, color .18s ease;
+}
+
+.menu-button:hover {
+    transform: translateY(-3px);
+    border-color: #a9c9d7;
+    background: var(--taviq-surface);
+    color: var(--taviq-accent-strong);
+    box-shadow: 0 14px 30px rgba(27, 57, 74, .10);
+}
+
+.menu-text {
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.back-button {
+    min-height: 44px;
+    border: 1px solid var(--taviq-border);
+    border-radius: 11px;
+    background: var(--taviq-surface);
+    color: var(--taviq-text);
+    font-size: 14px;
+}
+
+.back-button:hover {
+    border-color: #a9c9d7;
+    background: var(--taviq-accent-wash);
+    color: var(--taviq-accent-strong);
+}
+
+/* Versionsverlauf und Impressum */
+
+.version-page,
+.impressum-page {
+    color: var(--taviq-text);
+}
+
+.version-back,
+.impressum-page .back-link {
+    min-height: 36px;
+    color: var(--taviq-accent);
+    font-size: 14px;
+}
+
+.version-heading h1,
+.impressum-page h1 {
+    color: var(--taviq-text);
+    letter-spacing: -.035em;
+}
+
+.version-heading p {
+    color: var(--taviq-muted);
+    font-size: 15px;
+}
+
+.version-card,
+.impressum-card {
+    border: 1px solid var(--taviq-border);
+    border-radius: var(--taviq-radius-lg);
+    background: var(--taviq-surface);
+    box-shadow: var(--taviq-shadow-card);
+}
+
+.version-eyebrow {
+    color: var(--taviq-accent);
+    font-size: 12px;
+}
+
+.version-card h2,
+.version-card h3,
+.impressum-card h2 {
+    color: var(--taviq-text);
+}
+
+.version-intro,
+.version-card ul,
+.impressum-card {
+    color: var(--taviq-muted);
+}
+
+.version-entry-top time,
+.version-footnote {
+    color: var(--taviq-muted);
+    font-size: 13px;
+}
+
+.version-tag,
+.version-release-mark,
+.version-feature-icon {
+    border: 1px solid #dce9ef;
+    background: var(--taviq-accent-wash);
+    color: var(--taviq-accent-strong);
+}
+
+.version-timeline::before {
+    background: var(--taviq-border);
+}
+
+.version-marker {
+    border-color: var(--taviq-accent-wash);
+    background: var(--taviq-accent);
+    box-shadow: 0 0 0 1px #a9c9d7;
+}
+
+.version-footnote {
+    border-left-color: #83aebe;
+    border-radius: 7px;
+    background: var(--taviq-surface-soft);
+}
+
+.version-footer {
+    border-color: var(--taviq-border);
+    color: var(--taviq-muted);
+    font-size: 13px;
+}
+
+.version-footer a,
+.impressum-page a {
+    color: var(--taviq-accent);
+}
+
+/* Dozentenoberfläche */
+
+.simulation-container {
+    max-width: 1560px;
+    padding: clamp(15px, 1.8vw, 25px);
+    border: 1px solid var(--taviq-border);
+    border-radius: 18px;
+    background: var(--taviq-surface);
+    box-shadow: var(--taviq-shadow-card);
+    color: var(--taviq-text);
+    gap: 15px 17px;
+}
+
+.simulation-header {
+    padding-bottom: 14px;
+    border-color: var(--taviq-border);
+}
+
+.simulation-header h1 {
+    color: var(--taviq-text);
+    font-size: 22px;
+    letter-spacing: .035em;
+}
+
+.simulation-header p {
+    color: var(--taviq-muted);
+    font-size: 14px;
+}
+
+.header-actions {
+    gap: 10px;
+}
+
+.simulation-status {
+    min-height: 40px;
+    border-radius: 10px;
+    font-size: 13px;
+}
+
+.alarm-open-button,
+.pager-skip-button {
+    min-height: 42px;
+    border-radius: 10px;
+    font-size: 13.5px;
+}
+
+.alarm-open-button {
+    border-color: var(--taviq-accent);
+    color: var(--taviq-accent);
+}
+
+.alarm-open-button:hover {
+    border-color: var(--taviq-accent-strong);
+    background: var(--taviq-accent);
+    color: #ffffff;
+}
+
+.pager-skip-button {
+    border-color: var(--taviq-border-strong);
+    background: var(--taviq-surface-soft);
+    color: var(--taviq-muted);
+}
+
+.pager-skip-button:hover:not(:disabled) {
+    border-color: #a9c9d7;
+    background: var(--taviq-accent-wash);
+    color: var(--taviq-accent-strong);
+}
+
+.runtime-panel {
+    border: 1px solid var(--taviq-border);
+    border-radius: 12px;
+    background: var(--taviq-surface-soft);
+}
+
+.panel-label {
+    color: var(--taviq-muted);
+    font-size: 12px;
+}
+
+.runtime-panel strong {
+    color: var(--taviq-accent);
+    font-size: 25px;
+}
+
+.vitals-grid {
+    gap: 13px;
+}
+
+.vital-card,
+.control-panel,
+.resus-control-card,
+.monitor-connection-panel {
+    border-color: var(--taviq-border);
+    border-radius: 13px;
+    box-shadow: 0 3px 12px rgba(27, 57, 74, .025);
+}
+
+.vital-card {
+    padding: 16px 17px;
+}
+
+.card-header {
+    min-height: 34px;
+    border-color: var(--taviq-border);
+    color: var(--taviq-text);
+    font-size: 12.5px;
+    letter-spacing: .045em;
+}
+
+.card-actions {
+    gap: 7px;
+}
+
+.card-actions button,
+.patch-button,
+.card-actions .vital-options > .options-button {
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    min-height: 36px;
+    border: 1px solid var(--taviq-border-strong);
+    border-radius: 9px;
+    background: var(--taviq-surface);
+    color: var(--taviq-muted);
+}
+
+.card-actions button:hover,
+.patch-button:hover,
+.card-actions .vital-options > .options-button:hover {
+    border-color: #a9c9d7;
+    background: var(--taviq-accent-wash);
+    color: var(--taviq-accent-strong);
+}
+
+.vital-value span {
+    color: var(--taviq-accent);
+    font-size: 34px;
+    font-variant-numeric: tabular-nums;
+}
+
+.vital-value small,
+.range-labels,
+.card-footer,
+.bp-sliders label {
+    color: var(--taviq-muted);
+}
+
+.vital-card input[type="range"],
+.timeline-control input[type="range"] {
+    accent-color: var(--taviq-accent);
+}
+
+.vital-card input[type="range"]::-webkit-slider-thumb,
+.timeline-control input[type="range"]::-webkit-slider-thumb {
+    width: 20px;
+    height: 20px;
+    background: var(--taviq-accent);
+    box-shadow: 0 0 0 1px var(--taviq-accent);
+}
+
+.vital-card input[type="range"]::-moz-range-thumb,
+.timeline-control input[type="range"]::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    background: var(--taviq-accent);
+    box-shadow: 0 0 0 1px var(--taviq-accent);
+}
+
+.options-menu {
+    min-width: 180px;
+    padding: 6px;
+    border: 1px solid var(--taviq-border);
+    border-radius: 11px;
+    background: var(--taviq-surface);
+    box-shadow: 0 12px 28px rgba(20, 45, 60, .14);
+}
+
+.options-menu button {
+    min-height: 38px;
+    border-radius: 7px;
+    color: var(--taviq-text);
+    font-size: 13px;
+}
+
+.options-menu button:hover {
+    background: var(--taviq-surface-soft);
+    color: var(--taviq-accent-strong);
+}
+
+.ecg-controls,
+.sensor-control {
+    border-color: var(--taviq-border);
+    color: var(--taviq-muted);
+}
+
+.ecg-controls button,
+.sensor-control button,
+.standard-action-button,
+.secondary-button,
+.primary-button,
+.end-simulation-button,
+.send-button,
+#releaseMonitorButton {
+    min-height: 40px;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.standard-action-button {
+    min-height: 40px;
+    padding: 9px 12px;
+}
+
+.control-panel {
+    padding: 15px 17px;
+    background: var(--taviq-surface);
+}
+
+.section-heading {
+    border-color: var(--taviq-border);
+}
+
+.section-heading h2 {
+    color: var(--taviq-text);
+}
+
+.section-heading span {
+    color: var(--taviq-muted);
+    font-size: 13px;
+}
+
+#resusButton {
+    min-height: 42px;
+    padding: 10px 17px;
+    border-radius: 9px;
+}
+
+#resusStatus,
+#resusStatus.active {
+    font-size: 13px;
+}
+
+.resus-controls button,
+.resus-modal-actions button,
+.resus-action-grid button,
+.resus-custom-event button {
+    min-height: 42px;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.general-documentation-card textarea,
+.instructor-log-form input,
+.instructor-log-form select,
+.instructor-log-form textarea,
+.alarm-form-group input,
+.alarm-form-group textarea,
+.resus-custom-event input {
+    min-height: 42px;
+    border: 1px solid var(--taviq-border-strong);
+    border-radius: 9px;
+    font: inherit;
+    font-size: 14px;
+}
+
+.general-documentation-card textarea,
+.instructor-log-form input,
+.instructor-log-form select,
+.instructor-log-form textarea,
+.alarm-form-group input,
+.alarm-form-group textarea {
+    background: var(--taviq-surface);
+    color: var(--taviq-text);
+}
+
+.general-documentation-card .documentation-footnote,
+.general-documentation-card .documentation-hint,
+.instructor-log-form label {
+    color: var(--taviq-muted);
+    font-size: 13px;
+}
+
+.instructor-event-item {
+    padding: 9px 12px;
+    border-radius: 8px;
+    background: var(--taviq-surface-soft);
+    font-size: 13px;
+}
+
+.instructor-event-item time {
+    color: var(--taviq-muted);
+}
+
+.monitor-connection-panel {
+    padding: 14px 16px;
+    background: var(--taviq-surface);
+}
+
+.monitor-connection-copy strong {
+    color: var(--taviq-text);
+}
+
+.monitor-connection-copy small {
+    color: var(--taviq-muted);
+    font-size: 13px;
+}
+
+.alarm-modal {
+    background: rgba(20, 39, 51, .52);
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(5px);
+}
+
+.alarm-modal-content,
+.ecg-pathology-window,
+.quick-documentation-dialog,
+.resus-modal-content {
+    border-radius: 17px;
+    box-shadow: var(--taviq-shadow-modal);
+}
+
+.alarm-modal-content {
+    border-color: var(--taviq-border);
+}
+
+.alarm-modal-header {
+    border-color: var(--taviq-border);
+}
+
+.alarm-modal-header h2 {
+    color: var(--taviq-text);
+}
+
+.alarm-modal-header p,
+.alarm-form-group label {
+    color: var(--taviq-muted);
+}
+
+.alarm-modal-footer {
+    border-color: var(--taviq-border);
+}
+
+.alarm-modal-footer button {
+    min-height: 44px;
+    border-radius: 9px;
+}
+
+.ecg-pathology-modal {
+    background: rgba(20, 39, 51, .55);
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(5px);
+}
+
+.ecg-pathology-header {
+    background: var(--taviq-surface-soft);
+    border-color: var(--taviq-border);
+}
+
+.ecg-pathology-header h2 {
+    color: var(--taviq-text);
+}
+
+.ecg-pathology-header p {
+    color: var(--taviq-muted);
+}
+
+.ecg-tab-content > label,
+.resus-modal-content .resus-rhythm-options label {
+    min-height: 44px;
+    border-radius: 9px;
+}
+
+.ecg-pathology-footer button {
+    min-height: 42px;
+    border-radius: 9px;
+}
+
+.resus-modal {
+    background: rgba(20, 39, 51, .58);
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(5px);
+}
+
+.resus-modal-content {
+    padding: clamp(18px, 2.4vw, 25px);
+}
+
+.resus-modal-actions {
+    gap: 10px;
+}
+
+.resus-modal-actions button {
+    min-height: 44px;
+    padding: 11px 17px;
+}
+
+.resus-action-grid {
+    gap: 9px;
+}
+
+.resus-action-grid button,
+.resus-custom-event button {
+    padding: 11px 13px;
+}
+
+.resus-custom-event {
+    gap: 9px;
+}
+
+.quick-documentation-dialog {
+    padding: 22px;
+}
+
+.quick-documentation-item {
+    border-radius: 11px;
+}
+
+.quick-documentation-item input {
+    min-height: 42px;
+    border-radius: 9px;
+}
+
+.quick-documentation-item .quick-doc-submit {
+    min-height: 40px;
+    border-radius: 9px;
+}
+
+/* Responsives Verhalten */
+
+@media (max-width: 850px) {
+    body > main.container {
+        padding: 16px !important;
+    }
+
+    .simulation-container {
+        border-radius: 14px;
+    }
+
+    .session-card {
+        padding: 20px;
+    }
+}
+
+@media (max-width: 600px) {
+    .home-page {
+        padding-top: 4px;
+    }
+
+    .statistics-grid {
+        gap: 10px;
+    }
+
+    .stat-card {
+        min-height: 86px;
+        padding: 14px 12px;
+    }
+
+    .create-section {
+        padding: 19px;
+    }
+
+    .custom-modal {
+        border-radius: 16px;
+    }
+
+    .role-card {
+        min-height: 0;
+    }
+
+    .startseite {
+        padding-top: 30px;
+    }
+
+    .menu-button {
+        width: min(42vw, 190px);
+        min-width: 136px;
+        height: 150px;
+    }
+
+    .back-button {
+        left: 14px;
+        bottom: 14px;
+    }
+
+    .simulation-container {
+        padding: 12px;
+    }
+
+    .simulation-header {
+        gap: 12px;
+    }
+
+    .header-actions {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .alarm-open-button,
+    .pager-skip-button {
+        flex: 1 1 auto;
+    }
+
+    .resus-modal {
+        padding: 10px;
+    }
+
+    .resus-modal-content {
+        max-height: 94vh;
+        padding: 16px;
+    }
+
+    .resus-modal-actions {
+        flex-direction: column;
+    }
+
+    .resus-modal-actions button {
+        width: 100%;
+    }
+}
+
+@media (max-width: 420px) {
+    .statistics-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .stat-card {
+        min-height: 76px;
+    }
+
+    .role-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .menu-button {
+        width: 100%;
+        max-width: 260px;
+    }
+
+    .resus-action-grid,
+    .resus-modal-content .resus-rhythm-options {
+        grid-template-columns: 1fr;
+    }
+
+    .resus-custom-event {
+        flex-direction: column;
+    }
+}
+
+/* Systemweite reduzierte Bewegung respektieren. */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+
+    .session-card:hover,
+    .role-card:hover,
+    .menu-button:hover {
+        transform: none;
+    }
+}
+
+/* Die Oberfläche bleibt bewusst in der ursprünglichen hellen Darstellung. */
+
+@media (forced-colors: active) {
+    :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+        outline: 2px solid Highlight;
+    }
+
+    .session-card,
+    .stat-card,
+    .vital-card,
+    .control-panel,
+    .custom-modal {
+        border: 1px solid CanvasText;
+    }
+}
+
+/* =========================================
+   FEINE BEWEGUNG & INTERAKTIONSFEEDBACK
+   Zurückhaltende Animationen ohne Eingriff in die LP15-Monitoransicht.
+========================================= */
+
+@keyframes taviq-soft-enter {
+    from {
+        opacity: 0;
+        translate: 0 9px;
+    }
+    to {
+        opacity: 1;
+        translate: 0 0;
+    }
+}
+
+@keyframes taviq-modal-enter {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 12px, 0) scale(.985);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+/* Kurzer, gestaffelter Seitenaufbau */
+.home-page.startup-ready .welcome-section,
+.home-page.startup-ready .statistics-grid,
+.home-page.startup-ready .sessions-section,
+.version-page .version-heading,
+.version-page .version-timeline,
+.impressum-page .impressum-card,
+.simulation-container > .simulation-header,
+.simulation-container > .runtime-panel,
+.simulation-container > .resus-control-card,
+.simulation-container > .control-panel,
+.simulation-container > .simulation-footer {
+    animation: taviq-soft-enter .30s cubic-bezier(.2, .72, .25, 1) both;
+}
+
+.home-page.startup-ready .welcome-section,
+.simulation-container > .simulation-header,
+.version-page .version-heading {
+    animation-delay: .015s;
+}
+
+.home-page.startup-ready .statistics-grid,
+.simulation-container > .runtime-panel,
+.version-page .version-timeline {
+    animation-delay: .045s;
+}
+
+.home-page.startup-ready .sessions-section,
+.simulation-container > .resus-control-card {
+    animation-delay: .07s;
+}
+
+.simulation-container > .control-panel,
+.simulation-container > .simulation-footer,
+.impressum-page .impressum-card {
+    animation-delay: .095s;
+}
+
+.home-page.startup-ready .statistics-grid > .stat-card,
+.home-page.startup-ready .sessions-grid > .session-card,
+.simulation-container .vitals-grid > .vital-card {
+    animation: taviq-soft-enter .28s cubic-bezier(.2, .72, .25, 1) both;
+}
+
+.home-page.startup-ready .statistics-grid > .stat-card:nth-child(1),
+.home-page.startup-ready .sessions-grid > .session-card:nth-child(1),
+.simulation-container .vitals-grid > .vital-card:nth-child(1) { animation-delay: .035s; }
+
+.home-page.startup-ready .statistics-grid > .stat-card:nth-child(2),
+.home-page.startup-ready .sessions-grid > .session-card:nth-child(2),
+.simulation-container .vitals-grid > .vital-card:nth-child(2) { animation-delay: .06s; }
+
+.home-page.startup-ready .statistics-grid > .stat-card:nth-child(3),
+.home-page.startup-ready .sessions-grid > .session-card:nth-child(3),
+.simulation-container .vitals-grid > .vital-card:nth-child(3) { animation-delay: .085s; }
+
+.home-page.startup-ready .statistics-grid > .stat-card:nth-child(4),
+.home-page.startup-ready .sessions-grid > .session-card:nth-child(4),
+.simulation-container .vitals-grid > .vital-card:nth-child(4) { animation-delay: .11s; }
+
+.home-page.startup-ready .sessions-grid > .session-card:nth-child(5),
+.simulation-container .vitals-grid > .vital-card:nth-child(5) { animation-delay: .135s; }
+
+.home-page.startup-ready .sessions-grid > .session-card:nth-child(6),
+.simulation-container .vitals-grid > .vital-card:nth-child(6) { animation-delay: .16s; }
+
+/* Leichtes Feedback statt auffälliger Bewegung */
+.stat-card,
+.vital-card,
+.version-card,
+.impressum-card {
+    transition: border-color .2s ease, box-shadow .22s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .stat-card:hover {
+        transform: translateY(-2px);
+        border-color: var(--taviq-border-strong);
+        box-shadow: 0 10px 26px rgba(27, 57, 74, .075);
+    }
+
+    .vital-card:hover {
+        border-color: #c7d9e1;
+        box-shadow: 0 8px 22px rgba(27, 57, 74, .065);
+    }
+}
+
+.home-page button:not(:disabled),
+.simulation-container button:not(:disabled),
+.version-page button:not(:disabled),
+.impressum-page button:not(:disabled) {
+    transition: transform .15s ease, box-shadow .18s ease, background-color .18s ease,
+                border-color .18s ease, color .18s ease;
+}
+
+.home-page button:active:not(:disabled),
+.simulation-container button:active:not(:disabled),
+.version-page button:active:not(:disabled),
+.impressum-page button:active:not(:disabled) {
+    transform: scale(.985);
+}
+
+/* Bereits vorhandene Dialoge erhalten einen ruhigen Öffnungseffekt. */
+.resus-modal.show .resus-modal-content,
+.quick-documentation-modal.open .quick-documentation-dialog {
+    animation: taviq-modal-enter .24s cubic-bezier(.2, .72, .25, 1) both;
+}
+
+/* =========================================
+   DOZENTENSEITE – MODERNE, GUT GREIFBARE SLIDER
+========================================= */
+
+.simulation-container input[type="range"],
+.ecg-pathology-modal input[type="range"],
+.resus-modal input[type="range"] {
+    width: 100%;
+    height: 28px;
+    margin: 3px 0;
+    padding: 0;
+    appearance: none;
+    -webkit-appearance: none;
+    background: transparent;
+    accent-color: var(--taviq-accent);
+    cursor: pointer;
+    touch-action: pan-y;
+}
+
+.simulation-container input[type="range"]::-webkit-slider-runnable-track,
+.ecg-pathology-modal input[type="range"]::-webkit-slider-runnable-track,
+.resus-modal input[type="range"]::-webkit-slider-runnable-track {
+    height: 7px;
+    border: 1px solid #d5e1e7;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #dceaf0 0%, #e9f0f3 100%);
+}
+
+.simulation-container input[type="range"]::-moz-range-track,
+.ecg-pathology-modal input[type="range"]::-moz-range-track,
+.resus-modal input[type="range"]::-moz-range-track {
+    height: 7px;
+    border: 1px solid #d5e1e7;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #dceaf0 0%, #e9f0f3 100%);
+}
+
+.simulation-container input[type="range"]::-moz-range-progress,
+.ecg-pathology-modal input[type="range"]::-moz-range-progress,
+.resus-modal input[type="range"]::-moz-range-progress {
+    height: 7px;
+    border-radius: 999px;
+    background: #8eb9ca;
+}
+
+.simulation-container input[type="range"]::-webkit-slider-thumb,
+.ecg-pathology-modal input[type="range"]::-webkit-slider-thumb,
+.resus-modal input[type="range"]::-webkit-slider-thumb {
+    width: 21px;
+    height: 21px;
+    margin-top: -8px;
+    appearance: none;
+    -webkit-appearance: none;
+    border: 3px solid #ffffff;
+    border-radius: 50%;
+    background: var(--taviq-accent);
+    box-shadow: 0 1px 3px rgba(24, 54, 69, .2), 0 0 0 1px rgba(40, 111, 139, .28);
+    transition: transform .16s ease, box-shadow .16s ease, background-color .16s ease;
+}
+
+.simulation-container input[type="range"]::-moz-range-thumb,
+.ecg-pathology-modal input[type="range"]::-moz-range-thumb,
+.resus-modal input[type="range"]::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border: 3px solid #ffffff;
+    border-radius: 50%;
+    background: var(--taviq-accent);
+    box-shadow: 0 1px 3px rgba(24, 54, 69, .2), 0 0 0 1px rgba(40, 111, 139, .28);
+    transition: transform .16s ease, box-shadow .16s ease, background-color .16s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .simulation-container input[type="range"]:hover::-webkit-slider-thumb,
+    .ecg-pathology-modal input[type="range"]:hover::-webkit-slider-thumb,
+    .resus-modal input[type="range"]:hover::-webkit-slider-thumb,
+    .simulation-container input[type="range"]:hover::-moz-range-thumb,
+    .ecg-pathology-modal input[type="range"]:hover::-moz-range-thumb,
+    .resus-modal input[type="range"]:hover::-moz-range-thumb {
+        box-shadow: 0 2px 5px rgba(24, 54, 69, .22), 0 0 0 4px rgba(40, 111, 139, .12);
+    }
+}
+
+.simulation-container input[type="range"]:active::-webkit-slider-thumb,
+.ecg-pathology-modal input[type="range"]:active::-webkit-slider-thumb,
+.resus-modal input[type="range"]:active::-webkit-slider-thumb {
+    transform: scale(1.12);
+    background: var(--taviq-accent-strong);
+}
+
+.simulation-container input[type="range"]:active::-moz-range-thumb,
+.ecg-pathology-modal input[type="range"]:active::-moz-range-thumb,
+.resus-modal input[type="range"]:active::-moz-range-thumb {
+    transform: scale(1.12);
+    background: var(--taviq-accent-strong);
+}
+
+.simulation-container input[type="range"]:focus-visible,
+.ecg-pathology-modal input[type="range"]:focus-visible,
+.resus-modal input[type="range"]:focus-visible {
+    outline: 3px solid rgba(23, 107, 145, .35);
+    outline-offset: 4px;
+    border-radius: 999px;
+}
+
+.simulation-container input[type="range"]:disabled,
+.ecg-pathology-modal input[type="range"]:disabled,
+.resus-modal input[type="range"]:disabled {
+    opacity: .48;
+    cursor: not-allowed;
+}
+
+/* Blutdruckregler direkt und ohne zusätzliche Kachel im Vitalparameterfeld. */
+.simulation-container .bp-sliders > div {
+    min-width: 0;
+    gap: 3px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
+
+.simulation-container .bp-sliders label {
+    color: var(--taviq-muted);
+    margin: 0;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.simulation-container .range-labels {
+    color: var(--taviq-muted-soft);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .home-page.startup-ready .welcome-section,
+    .home-page.startup-ready .statistics-grid,
+    .home-page.startup-ready .sessions-section,
+    .home-page.startup-ready .statistics-grid > .stat-card,
+    .home-page.startup-ready .sessions-grid > .session-card,
+    .version-page .version-heading,
+    .version-page .version-timeline,
+    .impressum-page .impressum-card,
+    .simulation-container > .simulation-header,
+    .simulation-container > .runtime-panel,
+    .simulation-container > .resus-control-card,
+    .simulation-container > .control-panel,
+    .simulation-container > .simulation-footer,
+    .simulation-container .vitals-grid > .vital-card,
+    .resus-modal.show .resus-modal-content,
+    .quick-documentation-modal.open .quick-documentation-dialog {
+        animation: none !important;
+    }
+
+    .stat-card:hover,
+    .vital-card:hover,
+    .version-card:hover,
+    .impressum-card:hover,
+    .home-page.startup-ready button:active:not(:disabled),
+    .simulation-container button:active:not(:disabled),
+    .version-page button:active:not(:disabled),
+    .impressum-page button:active:not(:disabled) {
+        transform: none !important;
+    }
+}

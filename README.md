@@ -169,7 +169,7 @@ Fenster.
 **Alternative: Server direkt starten**
 
 ``` bat
-python falsk-server\main.py
+python flask-server\main.py
 ```
 
 Danach ist TAVIQ lokal unter `http://127.0.0.1:5000/` erreichbar. Im
@@ -248,7 +248,7 @@ Trainingsbetrieb vorgesehen. Den Server nicht ungeschützt ins
 TAVIQ/
 ├── assets/
 │   └── taviq.ico                 # Anwendungssymbol
-├── falsk-server/
+├── flask-server/
 │   ├── main.py                  # Flask-/Socket.IO-Backend und Sitzungslogik
 │   ├── templates/               # HTML-/Jinja-Seiten
 │   └── static/
@@ -269,16 +269,16 @@ TAVIQ/
   -----------------------------------------------------------------------
   Datei/Ordner                        Aufgabe
   ----------------------------------- -----------------------------------
-  `falsk-server/main.py`              Backend, HTTP-Routen,
+  `flask-server/main.py`              Backend, HTTP-Routen,
                                       Sitzungsverwaltung und
                                       Socket.IO-Ereignisse
 
-  `falsk-server/templates/`           Seitenstruktur und HTML-Vorlagen
+  `flask-server/templates/`           Seitenstruktur und HTML-Vorlagen
 
-  `falsk-server/static/js/`           Monitor-, Dozenten-, EKG-, Audio-
+  `flask-server/static/js/`           Monitor-, Dozenten-, EKG-, Audio-
                                       und Auswertungslogik
 
-  `falsk-server/static/css/`          Layout und visuelle Gestaltung
+  `flask-server/static/css/`          Layout und visuelle Gestaltung
 
   `desktop_launcher.py`               Startet den Server und das native
                                       Desktopfenster

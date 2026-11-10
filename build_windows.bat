@@ -50,11 +50,11 @@ if errorlevel 1 goto :error
 echo.
 echo Erstelle portable Einzel-EXE ...
 python -m PyInstaller --noconfirm --clean --onefile --windowed ^
-  --paths "falsk-server" ^
+  --paths "flask-server" ^
   --name TAVIQ ^
   --icon "assets\taviq.ico" ^
-  --add-data "falsk-server\templates;falsk-server\templates" ^
-  --add-data "falsk-server\static;falsk-server\static" ^
+  --add-data "flask-server\templates;flask-server\templates" ^
+  --add-data "flask-server\static;flask-server\static" ^
   --collect-all flask_socketio ^
   --collect-all engineio ^
   --collect-all socketio ^

@@ -1,7 +1,7 @@
 # -*- mode: python ; coding: utf-8 -*-
 from PyInstaller.utils.hooks import collect_all
 
-datas = [('falsk-server/templates', 'falsk-server/templates'), ('falsk-server/static', 'falsk-server/static')]
+datas = [('flask-server/templates', 'flask-server/templates'), ('flask-server/static', 'flask-server/static')]
 binaries = []
 hiddenimports = ['engineio.async_drivers.threading']
 tmp_ret = collect_all('flask_socketio')
@@ -20,7 +20,7 @@ datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]
 
 a = Analysis(
     ['desktop_launcher.py'],
-    pathex=['falsk-server'],
+    pathex=['flask-server'],
     binaries=binaries,
     datas=datas,
     hiddenimports=hiddenimports,

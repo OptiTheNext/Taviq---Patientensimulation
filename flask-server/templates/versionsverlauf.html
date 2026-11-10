@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block title %}Versionsverlauf | Taviq{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/versionsverlauf.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="version-page">
+    <a class="version-back" href="{{ url_for('index') }}">&larr; Zurück zur Startseite</a>
+
+    <header class="version-heading">
+        <span class="version-eyebrow">TAVIQ &middot; PATIENTENSIMULATION</span>
+        <h1>Versionsverlauf</h1>
+        <p>Alle wichtigen Neuerungen, Erweiterungen und Entwicklungsschritte von Taviq auf einen Blick.</p>
+    </header>
+
+    <div class="version-timeline">
+        <article class="version-entry">
+            <div class="version-marker" aria-hidden="true"></div>
+            <div class="version-card">
+                <div class="version-entry-top">
+                    <span class="version-tag">Design- und Funktionserweiterung</span>
+                    <time datetime="2026-11-07">07. November 2026</time>
+                </div>
+
+                <div class="version-release-heading">
+                    <div>
+                        <span class="version-number-label">BETA-UPDATE</span>
+                        <h2>Version Beta 1.1</h2>
+                    </div>
+                    <span class="version-release-mark" aria-label="Version Beta 1.1">Beta 1.1</span>
+                </div>
+
+                <p class="version-intro">
+                    Beta 1.1 erweitert Taviq um Verbesserungen an der Dozentenoberfläche
+                    und zusätzliche Funktionen für die physiologische Simulation.
+                </p>
+
+                <div class="version-feature-list">
+                    <section class="version-feature">
+                        <div class="version-feature-icon" aria-hidden="true">
+                            <i class="bi bi-palette"></i>
+                        </div>
+                        <div class="version-feature-content">
+                            <h3>Dozentenseite</h3>
+                            <ul>
+                                <li>Anpassen des Designs der Dozentenseite</li>
+                            </ul>
+                        </div>
+                    </section>
+
+                    <section class="version-feature">
+                        <div class="version-feature-icon" aria-hidden="true">
+                            <i class="bi bi-activity"></i>
+                        </div>
+                        <div class="version-feature-content">
+                            <h3>SpO₂-Sensor</h3>
+                            <ul>
+                                <li>Hinzufügen der Funktionalität des losen SpO₂-Sensors</li>
+                            </ul>
+                        </div>
+                    </section>
+
+                    <section class="version-feature">
+                        <div class="version-feature-icon" aria-hidden="true">
+                            <i class="bi bi-soundwave"></i>
+                        </div>
+                        <div class="version-feature-content">
+                            <h3>etCO₂</h3>
+                            <ul>
+                                <li>Anpassung und Ergänzung der Kurvenformen und Pathologien des etCO₂</li>
+                            </ul>
+                        </div>
+                    </section>
+                </div>
+
+                <div class="version-footnote">
+                    <strong>Schwerpunkt:</strong> Verbesserte Bedienbarkeit und realistischere
+                    Darstellung zusätzlicher physiologischer Zustände.
+                </div>
+            </div>
+        </article>
+
+        <article class="version-entry">
+            <div class="version-marker" aria-hidden="true"></div>
+            <div class="version-card">
+                <div class="version-entry-top">
+                    <span class="version-tag">Erstveröffentlichung</span>
+                    <time datetime="2026-11-06">06. November 2026</time>
+                </div>
+
+                <div class="version-release-heading">
+                    <div>
+                        <span class="version-number-label">RELEASE</span>
+                        <h2>Version Beta 1.0</h2>
+                    </div>
+                    <span class="version-release-mark" aria-label="Version Beta 1.0">Beta 1.0</span>
+                </div>
+
+                <p class="version-intro">
+                    Mit Version Beta 1.0 erscheint die erste vollständige Grundversion von Taviq.
+                    Sie verbindet die Sitzungsverwaltung, eine umfangreiche Dozentensteuerung,
+                    einen nachgebildeten LIFEPAK-15-Monitor und die strukturierte Auswertung
+                    einer Simulation in einer gemeinsamen Anwendung.
+                </p>
+
+                <div class="version-feature-list">
+                    <section class="version-feature">
+                        <div class="version-feature-icon" aria-hidden="true">
+                            <i class="bi bi-grid-1x2-fill"></i>
+                        </div>
+                        <div class="version-feature-content">
+                            <h3>Startseite &amp; Sitzungsverwaltung</h3>
+                            <ul>
+                                <li>Zentrale Startseite als Simulation Hub</li>
+                                <li>Erstellen und Verwalten von Simulationssitzungen</li>
+                                <li>Getrennte Zugänge für Dozenten- und Monitoransicht</li>
+                            </ul>
+                        </div>
+                    </section>
+
+                    <section class="version-feature">
+                        <div class="version-feature-icon" aria-hidden="true">
+                            <i class="bi bi-sliders"></i>
+                        </div>
+                        <div class="version-feature-content">
+                            <h3>Dozentenansicht</h3>
+                            <ul>
+                                <li>Steuerung und Anpassung der Vitalparameter</li>
+                                <li>Simulation verschiedener EKG-Pathologien</li>
+                                <li>Steuerung von Reanimationsmaßnahmen</li>
+                                <li>Dokumentationsmöglichkeiten während der Simulation</li>
+                                <li>Pager-Alarmierung mit individuellen Einsatzinformationen</li>
+                            </ul>
+                        </div>
+                    </section>
+
+                    <section class="version-feature">
+                        <div class="version-feature-icon" aria-hidden="true">
+                            <i class="bi bi-activity"></i>
+                        </div>
+                        <div class="version-feature-content">
+                            <h3>LIFEPAK-15-Monitorsimulation</h3>
+                            <ul>
+                                <li>Bedienoberfläche angelehnt an den LIFEPAK 15</li>
+                                <li>Darstellung von fünf physiologischen Kurven</li>
+                                <li>6-Kanal- und 12-Kanal-EKG</li>
+                                <li>Simulierte Defibrillation und Schrittmacherfunktion (Pacer)</li>
+                            </ul>
+                        </div>
+                    </section>
+
+                    <section class="version-feature">
+                        <div class="version-feature-icon" aria-hidden="true">
+                            <i class="bi bi-clipboard2-data"></i>
+                        </div>
+                        <div class="version-feature-content">
+                            <h3>Simulationsauswertung</h3>
+                            <ul>
+                                <li>Auswertungsseite zur Nachbereitung der Simulation</li>
+                                <li>Simulationsprotokoll mit dokumentiertem Verlauf und relevanten Ereignissen</li>
+                            </ul>
+                        </div>
+                    </section>
+                </div>
+
+                <div class="version-footnote">
+                    <strong>Meilenstein:</strong> Version Beta 1.0 schafft die technische und funktionale Grundlage
+                    für die weitere Entwicklung von Taviq.
+                </div>
+            </div>
+        </article>
+    </div>
+
+    <footer class="version-footer">
+        <a href="{{ url_for('impressum') }}">Impressum</a>
+        <span aria-hidden="true">&middot;</span>
+        <a href="{{ url_for('index') }}">Taviq &ndash; Startseite</a>
+    </footer>
+</section>
+{% endblock %}

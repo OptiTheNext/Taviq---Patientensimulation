@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Simulationauswertung | LP15{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/auswertung.css') }}">
+{% endblock %}
+
+{% block content %}
+<main class="report-page">
+    <header class="report-header">
+        <div>
+            <p class="eyebrow">PATIENTENSIMULATION · ABSCHLUSS</p>
+            <h1>Simulationsauswertung</h1>
+            <p id="report-subtitle"></p>
+        </div>
+        <button type="button" class="print-button" onclick="window.print()">Auswertung drucken</button>
+    </header>
+
+    <section class="report-meta" id="report-meta"></section>
+
+    <section class="report-section">
+        <div class="section-title">
+            <div><p class="eyebrow">ZEITLICHER VERLAUF</p><h2>Vitalparameter</h2></div>
+            <p>Aufgezeichnete Monitorwerte · Zeitachse ab Simulationsbeginn</p>
+        </div>
+        <div id="chart-empty" class="empty-state" hidden>
+            Für diese Simulation liegen keine aufgezeichneten Verlaufswerte vor.
+        </div>
+        <div class="combined-chart-card">
+            <div class="chart-controls">
+                <label for="chart-parameter">Angezeigter Vitalparameter</label>
+                <select id="chart-parameter" aria-label="Vitalparameter für den zeitlichen Verlauf auswählen">
+                    <option value="hr">Herzfrequenz</option>
+                    <option value="spo2">SpO₂</option>
+                    <option value="co2">etCO₂</option>
+                    <option value="af">Atemfrequenz</option>
+                    <option value="systolic">Blutdruck – systolisch</option>
+                    <option value="diastolic">Blutdruck – diastolisch</option>
+                </select>
+                <div class="chart-current-label" aria-live="polite">
+                    <i id="chart-current-legend"></i>
+                    <strong id="chart-parameter-title">Herzfrequenz</strong>
+                    <span id="chart-parameter-unit">bpm</span>
+                </div>
+            </div>
+            <p id="chart-scale-note" class="chart-scale-note">Einzelner Vitalparameter mit automatisch angepasster Skala.</p>
+            <canvas id="chart-combined" aria-label="Zeitlicher Verlauf des ausgewählten Vitalparameters"></canvas>
+        </div>
+    </section>
+
+    <section class="report-section events-section">
+        <div class="section-title">
+            <div><p class="eyebrow">SIMULATIONSPROTOKOLL</p><h2>Dokumentierte Ereignisse</h2></div>
+            <p>Dozentendokumentation mit Simulationszeit</p>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Simulationszeit</th><th>Uhrzeit</th><th>Kategorie</th><th>Ereignis</th><th>Notiz</th></tr></thead>
+                <tbody id="events-body"></tbody>
+            </table>
+            <div id="events-empty" class="empty-state" hidden>Es wurden keine zusätzlichen Ereignisse dokumentiert.</div>
+        </div>
+    </section>
+
+    <section class="report-finish">
+        <h2>Nachbesprechung abschließen</h2>
+        <p>Wenn alle Beteiligten die Auswertung angesehen haben, kann das Szenario gemeinsam beendet werden.</p>
+        <button id="finishSessionButton" type="button">Szenario beenden und zur Startseite</button>
+        <p id="finishSessionStatus" role="status"></p>
+    </section>
+    <footer class="report-footer">
+        <span>LP15 Patientensimulation · Nachbesprechung</span>
+        <span id="report-count"></span>
+    </footer>
+</main>
+
+<script>
+    window.SIMULATION_REPORT = {{ report_data | tojson }};
+    window.REPORT_SESSION_ID = {{ report_session_id | tojson }};
+    window.REPORT_ROLE = {{ report_role | tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/auswertung.js') }}"></script>
+{% endblock %}

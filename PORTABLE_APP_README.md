@@ -30,11 +30,11 @@ Die fertige EXE benötigt auf dem Ziel-PC weder Python noch pip noch ein Projekt
 
 Die Quelldateien bleiben die maßgebliche Version:
 
-- Backend und Sitzungslogik: `falsk-server/main.py`
-- HTML: `falsk-server/templates/`
-- JavaScript: `falsk-server/static/js/`
-- CSS: `falsk-server/static/css/`
-- Bilder und Symbole: `falsk-server/static/img/`
+- Backend und Sitzungslogik: `flask-server/main.py`
+- HTML: `flask-server/templates/`
+- JavaScript: `flask-server/static/js/`
+- CSS: `flask-server/static/css/`
+- Bilder und Symbole: `flask-server/static/img/`
 
 Nach Änderungen an diesen Originaldateien einfach `build_windows.bat` erneut ausführen. Die EXE wird aus dem aktuellen Quellstand neu erstellt. Es gibt keine separate, manuell zu pflegende Kopie der Website.
 
@@ -54,7 +54,7 @@ Wenn die EXE in einem schreibgeschützten Verzeichnis liegt, wird ersatzweise `%
 
 ## App-Symbol
 
-`assets\taviq.ico` wird aus `falsk-server\static\img\taviq-icon.png` erzeugt. Das ist das kleine TAVIQ-Symbol, das bisher im Browser-Tab angezeigt wird. Es wird als EXE-/Windows-Anwendungssymbol eingebunden.
+`assets\taviq.ico` wird aus `flask-server\static\img\taviq-icon.png` erzeugt. Das ist das kleine TAVIQ-Symbol, das bisher im Browser-Tab angezeigt wird. Es wird als EXE-/Windows-Anwendungssymbol eingebunden.
 
 ## Wichtiger Hinweis zu WebView2
 
