@@ -176,6 +176,12 @@ def versionsverlauf():
     return render_template("versionsverlauf.html")
 
 
+@app.route("/lizenzen")
+def lizenzen():
+    """Zeigt die beim Build erfassten Lizenzen der Python-Abhängigkeiten."""
+    return render_template("lizenzen.html")
+
+
 def get_lan_ip():
     """Ermittelt die IPv4-Adresse, über die andere Geräte den PC erreichen."""
     probe = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)

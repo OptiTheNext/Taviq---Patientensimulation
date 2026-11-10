@@ -174,7 +174,14 @@ TAVIQ ist ausschließlich für Training und Simulation vorgesehen.
 
 TAVIQ ist nicht mit dem Hersteller des LIFEPAK 15 verbunden und wird von diesem weder freigegeben noch zertifiziert.
 
-Die Nutzungsbedingungen findest du in der Datei [`LICENSE`](LICENSE). Weitere Hinweise: [`SECURITY.md`](SECURITY.md) · [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
+Die Nutzungsbedingungen von TAVIQ findest du in der Datei [`LICENSE`](LICENSE).
+Die Lizenzen der verwendeten Python-Bibliotheken einschließlich transitiver Abhängigkeiten
+werden beim Windows-Build automatisch erfasst und sind in TAVIQ unter
+**Open-Source-Lizenzen** sowie in `flask-server/static/data/third_party_licenses.json`
+einsehbar. Details zur Aktualisierung stehen in [`LICENSES.md`](LICENSES.md).
+Das Erzeugungswerkzeug ist separat in `requirements-license.txt` aufgeführt und gehört
+nicht zu den Laufzeit-Abhängigkeiten.
+Weitere Hinweise: [`SECURITY.md`](SECURITY.md) · [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
 
 ---
 

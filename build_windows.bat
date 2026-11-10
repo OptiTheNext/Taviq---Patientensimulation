@@ -3,11 +3,11 @@ setlocal EnableExtensions
 cd /d "%~dp0"
 
 title TAVIQ - Portable Windows Build
-echo.
+ echo.
 echo ==========================================
 echo   TAVIQ - Portable Windows Build
 echo ==========================================
-echo.
+ echo.
 
 where py >nul 2>nul
 if errorlevel 1 (
@@ -32,24 +32,61 @@ if not exist ".build-venv\Scripts\python.exe" (
     if errorlevel 1 goto :error
 )
 
-echo Aktiviere Build-Umgebung ...
-call ".build-venv\Scripts\activate.bat"
+rem Immer den Interpreter der virtuellen Umgebung direkt aufrufen.
+rem Die Aktivierung per activate.bat kann bei Windows-Store-Python bzw.
+rem bestimmten PATH-/pip-Konfigurationen auf das globale Python zeigen.
+set "VENV_PY=%CD%\.build-venv\Scripts\python.exe"
+set "VENV_PIP_LICENSES=%CD%\.build-venv\Scripts\pip-licenses.exe"
+
+if not exist "%VENV_PY%" (
+    echo FEHLER: Python in .build-venv wurde nicht gefunden.
+    goto :error
+)
+
+echo Pruefe isolierte Build-Umgebung ...
+"%VENV_PY%" -c "import sys; print('Python:', sys.executable); print('Umgebung:', sys.prefix)"
+if errorlevel 1 goto :error
+
+"%VENV_PY%" -m ensurepip --upgrade
 if errorlevel 1 goto :error
 
 echo Aktualisiere Build-Werkzeuge ...
-python -m pip install --upgrade pip
+"%VENV_PY%" -m pip --isolated install --upgrade pip
 if errorlevel 1 goto :error
-python -m pip install -r requirements.txt "pyinstaller>=6.10,<7"
+"%VENV_PY%" -m pip --isolated install -r requirements.txt
+if errorlevel 1 goto :error
+
+echo Installiere Werkzeug zur Lizenzdokumentation ...
+"%VENV_PY%" -m pip --isolated install -r requirements-license.txt
+if errorlevel 1 goto :error
+
+if not exist "flask-server\static\data" mkdir "flask-server\static\data"
+
+echo Erstelle Lizenzuebersicht fuer alle Laufzeit-Abhaengigkeiten ...
+if not exist "%VENV_PIP_LICENSES%" (
+    echo FEHLER: pip-licenses.exe fehlt in .build-venv\Scripts.
+    echo Diagnose der tatsaechlich verwendeten Build-Umgebung:
+    "%VENV_PY%" -m pip show pip-licenses
+    echo.
+    echo Falls pip-licenses hier nicht angezeigt wird, bitte die Datei
+    echo .build-venv loeschen und den Build erneut starten.
+    goto :error
+)
+"%VENV_PIP_LICENSES%" --from=mixed --format=json --with-urls --with-license-file --with-notice-file --output-file="flask-server\static\data\third_party_licenses.json"
+if errorlevel 1 goto :error
+
+echo Installiere PyInstaller fuer den Windows-Build ...
+"%VENV_PY%" -m pip --isolated install "pyinstaller>=6.10,<7"
 if errorlevel 1 goto :error
 
 echo.
 echo Pruefe PyInstaller in der Build-Umgebung ...
-python -m PyInstaller --version
+"%VENV_PY%" -m PyInstaller --version
 if errorlevel 1 goto :error
 
 echo.
 echo Erstelle portable Einzel-EXE ...
-python -m PyInstaller --noconfirm --clean --onefile --windowed ^
+"%VENV_PY%" -m PyInstaller --noconfirm --clean --onefile --windowed ^
   --paths "flask-server" ^
   --name TAVIQ ^
   --icon "assets\taviq.ico" ^
