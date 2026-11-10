@@ -11,6 +11,7 @@
     const session = report.session || {};
 
     const el = id => document.getElementById(id);
+    const t = value => window.TaviqI18n?.t(value) ?? value;
 
     // =====================================
     // HILFSFUNKTIONEN
@@ -325,8 +326,8 @@
         if (!valid.length) {
             ctx.fillStyle = "#aeb9bf";
             ctx.textAlign = "center";
-            ctx.fillText("Für diesen Parameter liegen keine Messwerte vor.", w / 2, h / 2);
-            if (chartNote) chartNote.textContent = `Einheit: ${def.unit} · Keine gültigen Messwerte aufgezeichnet.`;
+            ctx.fillText(t("Für diesen Parameter liegen keine Messwerte vor."), w / 2, h / 2);
+            if (chartNote) chartNote.textContent = `${t("Einheit:")} ${def.unit} · ${t("Keine gültigen Messwerte aufgezeichnet.")}`;
             return;
         }
 
@@ -399,12 +400,13 @@
         });
 
         if (chartNote) {
-            chartNote.textContent = `Dargestellt: ${def.label} in ${def.unit} · Y-Achse automatisch skaliert (${range.min}–${range.max} ${def.unit}) · Zeitachse ab Simulationsbeginn`;
-            if (def.key === "hr" && capture) chartNote.textContent += " · Gelb kennzeichnet eine HF-Erhöhung nach Capture.";
+            chartNote.textContent = `${t("Dargestellt:")} ${t(def.label)} in ${def.unit} · ${t("Y-Achse automatisch skaliert")} (${range.min}–${range.max} ${def.unit}) · ${t("Zeitachse ab Simulationsbeginn")}`;
+            if (def.key === "hr" && capture) chartNote.textContent += ` ${t("Gelb kennzeichnet eine HF-Erhöhung nach Capture.")}`;
         }
     }
 
     if (parameterSelect) parameterSelect.addEventListener("change", draw);
+    window.addEventListener("taviq-language-change", draw);
     window.addEventListener("resize", draw);
     if (el("chart-empty")) el("chart-empty").hidden = timeline.length > 0;
     draw();
@@ -508,7 +510,7 @@
 
     if (el("report-count")) {
         el("report-count").textContent =
-            `${timeline.length} Messpunkte · ${events.length} dokumentierte Ereignisse`;
+            `${timeline.length} ${t("Messpunkte")} · ${events.length} ${t("dokumentierte Ereignisse")}`;
     }
 
     // =====================================
