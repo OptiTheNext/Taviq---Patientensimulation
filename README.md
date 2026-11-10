@@ -107,29 +107,29 @@ TAVIQ verbindet drei Bereiche in einer Anwendung:
 
 | Für die Nutzung | Für Entwicklung und Build |
 |---|---|
-| Windows 10 oder 11 | Windows 10 oder 11 |
-| Microsoft Edge WebView2 Runtime | Python 3.12 und Python Launcher (`py`) |
-| TCP-Port 5000 verfügbar | Internetverbindung für die Ersteinrichtung |
+| Windows 10/11 oder macOS | Python 3.12 auf dem jeweiligen Build-System |
+| Windows: Microsoft Edge WebView2 Runtime; macOS: integrierte WebKit-WebView | Internetverbindung für die Ersteinrichtung |
+| TCP-Port 5000 verfügbar | Windows: Python Launcher (`py`); macOS: `python3.12` |
 
 Für die Verbindung weiterer Geräte müssen sich alle Geräte im selben WLAN oder LAN befinden. Auf dem Dozenten-PC muss eingehender Netzwerkverkehr für TCP-Port **5000** im privaten Netzwerk erlaubt sein.
 
 > **Tipp:** Die benötigte Netzwerkadresse wird direkt auf der TAVIQ-Startseite angezeigt.
 
-## Windows-App selbst erstellen
+## Desktop-App selbst erstellen
 
-Die portable EXE wird unter Windows gebaut:
+TAVIQ kann als native Desktop-App für Windows und macOS gebaut werden. Der jeweilige Build muss auf dem Zielbetriebssystem selbst ausgeführt werden:
 
+**Windows:**
 1. Das vollständige Projektverzeichnis auf einem Windows-PC öffnen.
 2. `build_windows.bat` per Doppelklick starten.
-3. Den Build abwarten.
+3. Die portable Anwendung wird unter `dist\TAVIQ.exe` erstellt.
 
-Die fertige Anwendung liegt anschließend hier:
+**macOS:**
+1. Das vollständige Projektverzeichnis auf einen Mac mit Python 3.12 kopieren.
+2. `build_macos.command` per Doppelklick starten. Falls macOS die Ausführung blockiert, im Terminal zunächst `chmod +x build_macos.command` ausführen.
+3. Die native App wird unter `dist/TAVIQ.app` erstellt.
 
-```text
-dist\TAVIQ.exe
-```
-
-Der erste Build benötigt eine Internetverbindung. Auf dem späteren Ziel-PC werden weder Python noch pip benötigt. Die WebView2 Runtime muss vorhanden sein.
+Beide Build-Skripte verwenden getrennte virtuelle Umgebungen und erstellen die Lizenzübersicht automatisch. Der erste Build benötigt eine Internetverbindung. Der macOS-Build muss auf macOS erfolgen; für Intel und Apple Silicon werden zunächst getrennte Builds empfohlen. Weitere Hinweise stehen in `MACOS-README.md`.
 
 ## Hilfe bei Problemen
 
@@ -142,7 +142,7 @@ Der erste Build benötigt eine Internetverbindung. Auf dem späteren Ziel-PC wer
 | Desktopfenster öffnet sich nicht | Microsoft Edge WebView2 Runtime installieren. |
 | Build schlägt fehl | Internetverbindung und Python-3.12-Installation prüfen; danach `build_windows.bat` erneut starten. |
 
-Weitere technische Hinweise findest du in `DESKTOP-WINDOWS-README.md`. Bei Fehlerberichten hilft zusätzlich die Protokolldatei `Logs\taviq.log`.
+Weitere technische Hinweise findest du in `DESKTOP-WINDOWS-README.md` und `MACOS-README.md`. Bei Fehlerberichten hilft zusätzlich die Protokolldatei `Logs/taviq.log`.
 
 ## Für Entwickler
 
@@ -160,6 +160,10 @@ TAVIQ/
 ├── Logs/                   # Laufzeitprotokolle
 ├── desktop_launcher.py     # Desktopstart und Serverstart
 ├── build_windows.bat       # Windows-Build
+├── build_macos.command     # macOS-Build
+├── MACOS-README.md         # Hinweise zum macOS-Build
+├── LICENSES.md             # Hinweise zur Drittanbieter-Lizenzübersicht
+├── requirements-license.txt# Build-Werkzeug für Lizenzübersicht
 ├── TAVIQ.spec              # PyInstaller-Konfiguration
 └── requirements.txt        # Python-Abhängigkeiten
 ```
@@ -176,7 +180,7 @@ TAVIQ ist nicht mit dem Hersteller des LIFEPAK 15 verbunden und wird von diesem 
 
 Die Nutzungsbedingungen von TAVIQ findest du in der Datei [`LICENSE`](LICENSE).
 Die Lizenzen der verwendeten Python-Bibliotheken einschließlich transitiver Abhängigkeiten
-werden beim Windows-Build automatisch erfasst und sind in TAVIQ unter
+werden beim Windows- und macOS-Build automatisch erfasst und sind in TAVIQ unter
 **Open-Source-Lizenzen** sowie in `flask-server/static/data/third_party_licenses.json`
 einsehbar. Details zur Aktualisierung stehen in [`LICENSES.md`](LICENSES.md).
 Das Erzeugungswerkzeug ist separat in `requirements-license.txt` aufgeführt und gehört

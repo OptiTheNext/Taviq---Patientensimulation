@@ -9,6 +9,7 @@ import math
 import secrets
 import socket
 import sys
+import os
 from pathlib import Path
 from io import BytesIO
 import qrcode
@@ -182,6 +183,15 @@ def lizenzen():
     return render_template("lizenzen.html")
 
 
+def get_server_port():
+    """Liefert den vom Desktop-Launcher gewählten Port (Fallback: 5000)."""
+    try:
+        port = int(os.environ.get("TAVIQ_PORT", "5000"))
+        return port if 1 <= port <= 65535 else 5000
+    except (TypeError, ValueError):
+        return 5000
+
+
 def get_lan_ip():
     """Ermittelt die IPv4-Adresse, über die andere Geräte den PC erreichen."""
     probe = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -196,17 +206,19 @@ def get_lan_ip():
 
 @app.route("/api/server-info")
 def server_info():
+    lan_ip = get_lan_ip()
+    port = get_server_port()
     return jsonify({
-        "lan_ip": get_lan_ip(),
-        "port": 5000,
-        "url": f"http://{get_lan_ip()}:5000"
+        "lan_ip": lan_ip,
+        "port": port,
+        "url": f"http://{lan_ip}:{port}"
     })
 
 
 @app.route("/api/server-qr-code")
 def server_qr_code():
     """Erzeugt den QR-Code serverseitig; benötigt keine externe JavaScript-Bibliothek."""
-    server_url = f"http://{get_lan_ip()}:5000"
+    server_url = f"http://{get_lan_ip()}:{get_server_port()}"
     qr = qrcode.QRCode(
         version=None,
         error_correction=qrcode.constants.ERROR_CORRECT_M,
@@ -1883,14 +1895,15 @@ def handle_pager_skip(data=None):
 
 if __name__ == "__main__":
 
+    port = get_server_port()
     print("Patientensimulation gestartet.")
     print("Im lokalen Netzwerk erreichbar über:")
-    print("http://<IP-DES-RECHNERS>:5000")
+    print(f"http://<IP-DES-RECHNERS>:{port}")
 
     socketio.run(
         app,
         host="0.0.0.0",
-        port=5000,
+        port=port,
         debug=False,
         use_reloader=False,
         allow_unsafe_werkzeug=True
