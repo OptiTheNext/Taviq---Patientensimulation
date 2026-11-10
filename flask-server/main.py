@@ -15,7 +15,7 @@ import qrcode
 
 # Ressourcenpfade funktionieren sowohl im Quellprojekt als auch im PyInstaller-Onefile-Build.
 if getattr(sys, "frozen", False):
-    TAVIQ_SERVER_DIR = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent)) / "falsk-server"
+    TAVIQ_SERVER_DIR = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent)) / "flask-server"
 else:
     TAVIQ_SERVER_DIR = Path(__file__).resolve().parent
 
