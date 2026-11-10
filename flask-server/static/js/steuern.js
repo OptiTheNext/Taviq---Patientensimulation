@@ -168,6 +168,16 @@ const backButton = document.getElementById("backButton");
 const toast = document.getElementById("toast");
 
 const simulationStatus = document.querySelector(".simulation-status");
+const pauseSimulationButton = document.getElementById("pauseSimulationButton");
+
+let simulationPaused = false;
+let simulationPausedAt = null;
+let simulationPausedTotalMs = 0;
+let pauseToggleInFlight = false;
+let initialSimulationStateReceived = false;
+// Sensor-/Patchänderungen, die während einer Unterbrechung entstehen,
+// werden nach der Serverhydratisierung gezielt erneut übertragen.
+const pendingHardwareState = {};
 
 
 // Alarmierung
@@ -261,6 +271,7 @@ function handlePagerState(state) {
     }
 
     updatePagerSkipButton();
+    updatePauseButton();
 }
 
 
@@ -356,6 +367,7 @@ function initializeSocket() {
             token: token
         }
     });
+    window.TAVIQ_CONTROL_SOCKET = controlSocket;
 
     controlSocket.on("connect", () => {
 
@@ -364,9 +376,63 @@ function initializeSocket() {
             controlSocket.id
         );
 
+        // Auf jeder Verbindung zuerst den autoritativen Serverzustand abwarten.
+        // Bis dahin darf kein lokaler Defaultzustand gesendet werden.
+        initialSimulationStateReceived = false;
         updateConnectionStatus(true, "Verbunden");
 
-        sendSimulationData("Monitor verbunden.");
+        // Der Server sendet den aktuellen Stand erst auf diese Anfrage.
+        // Dadurch ist der Socket.IO-Handshake sicher abgeschlossen und der
+        // Zustand wird frisch statt aus einem vorab kopierten Snapshot gelesen.
+        controlSocket.emit("request_initial_state", response => {
+            if (!response?.success) {
+                console.error(
+                    "Initialer Simulationszustand konnte nicht geladen werden:",
+                    response?.error || "Unbekannter Serverfehler"
+                );
+            }
+        });
+    });
+
+    controlSocket.on("simulation_state", payload => {
+        if (!payload || typeof payload !== "object") return;
+
+        const hasState = payload.has_state === true;
+        const serverState = payload.state && typeof payload.state === "object"
+            ? payload.state
+            : {};
+
+        if (hasState) {
+            applyPersistedSimulationState(serverState);
+        }
+
+        initialSimulationStateReceived = true;
+
+        if (Object.keys(pendingHardwareState).length > 0) {
+            flushPendingHardwareState();
+        } else if (!hasState) {
+            // Nur eine tatsächlich leere Sitzung wird mit den Startwerten initialisiert.
+            sendSimulationData("Monitor verbunden.");
+        }
+    });
+
+    controlSocket.on("simulation_update", data => {
+        if (!data || typeof data !== "object") return;
+
+        if (typeof data.paused === "boolean") {
+            simulationPaused = data.paused;
+            simulationPausedAt = data.pausedAt !== null &&
+                data.pausedAt !== undefined &&
+                Number.isFinite(Number(data.pausedAt))
+                ? Number(data.pausedAt)
+                : null;
+            simulationPausedTotalMs = Math.max(
+                0,
+                Number(data.pausedTotalMs) || 0
+            );
+            updatePauseButton();
+            updateRuntime();
+        }
     });
 
 
@@ -389,6 +455,8 @@ function initializeSocket() {
         );
 
         updateConnectionStatus(false, "Getrennt");
+        pauseToggleInFlight = false;
+        updatePauseButton();
     });
 
 
@@ -415,6 +483,10 @@ function getSimulationData() {
             : 0,
 
         resuscitation: resuscitationActive,
+
+        paused: simulationPaused,
+        pausedAt: simulationPausedAt,
+        pausedTotalMs: simulationPausedTotalMs,
 
         ecgMode: ecgMode,
         ecgPathologies: JSON.parse(
@@ -472,12 +544,247 @@ function getSimulationData() {
 
 
 // =========================================
+// PERSISTIERTEN SERVERZUSTAND ÜBERNEHMEN
+// =========================================
+
+function applyPersistedSimulationState(state) {
+    if (!state || typeof state !== "object") return;
+
+    // Eine eventuell lokal noch laufende Wertübertragung darf nach einem
+    // Reconnect keine älteren Werte über den gerade geladenen Serverstand legen.
+    if (vitalTransitionInterval !== null) {
+        clearInterval(vitalTransitionInterval);
+        vitalTransitionInterval = null;
+    }
+    if (vitalTransition !== null) {
+        vitalTransition = null;
+        setVitalControlsDisabled(false);
+        if (sendButton) {
+            sendButton.classList.remove("canceling");
+            sendButton.innerHTML = '<i data-lucide="send"></i> Senden';
+        }
+        if (transferStatus) {
+            transferStatus.textContent = "Serverzustand wiederhergestellt";
+        }
+        refreshIcons();
+    }
+
+    const stateVitals = state.vitals && typeof state.vitals === "object"
+        ? state.vitals
+        : {};
+
+    const applyVital = (key, source) => {
+        if (!source || typeof source !== "object" || !vitals[key]) return;
+        const vital = vitals[key];
+
+        ["current", "target"].forEach(property => {
+            const value = Number(source[property]);
+            if (source[property] !== undefined && Number.isFinite(value)) {
+                vital[property] = Math.max(vital.min, Math.min(vital.max, value));
+            }
+        });
+
+        if (typeof source.enabled === "boolean") {
+            vital.enabled = source.enabled;
+        }
+
+        const slider = document.getElementById(`${key}Slider`);
+        if (slider) slider.value = String(vital.target);
+        updateVitalDisplay(key);
+    };
+
+    applyVital("hr", stateVitals.hr);
+    applyVital("af", stateVitals.af);
+    applyVital("co2", stateVitals.co2);
+    applyVital("spo2", stateVitals.spo2);
+
+    const bloodPressure = stateVitals.bp;
+    if (bloodPressure && typeof bloodPressure === "object") {
+        const readBP = (primary, legacy, fallback) => {
+            const raw = bloodPressure[primary] !== undefined
+                ? bloodPressure[primary]
+                : bloodPressure[legacy];
+            const value = Number(raw);
+            return raw !== undefined && Number.isFinite(value) ? value : fallback;
+        };
+
+        const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+        const sysMax = Number(document.getElementById("bpSysSlider")?.max) || vitals.bp.max;
+        const diaMax = Number(document.getElementById("bpDiaSlider")?.max) || vitals.bp.maxSecondary;
+
+        const currentSys = clamp(
+            readBP("currentSystolic", "current", vitals.bp.current),
+            vitals.bp.min,
+            sysMax
+        );
+        const currentDia = clamp(
+            readBP("currentDiastolic", "currentSecondary", vitals.bp.currentSecondary),
+            vitals.bp.minSecondary,
+            Math.min(diaMax, Math.max(vitals.bp.minSecondary, currentSys - MIN_BP_GAP))
+        );
+
+        const targetSys = clamp(
+            readBP("targetSystolic", "target", vitals.bp.target),
+            vitals.bp.min,
+            sysMax
+        );
+        const targetDia = clamp(
+            readBP("targetDiastolic", "targetSecondary", vitals.bp.targetSecondary),
+            vitals.bp.minSecondary,
+            Math.min(diaMax, Math.max(vitals.bp.minSecondary, targetSys - MIN_BP_GAP))
+        );
+
+        vitals.bp.current = currentSys;
+        vitals.bp.currentSecondary = currentDia;
+        if (typeof bloodPressure.enabled === "boolean") {
+            vitals.bp.enabled = bloodPressure.enabled;
+        }
+        setBloodPressureTarget(targetSys, targetDia, "sys");
+        updateVitalDisplay("bp");
+    }
+
+    if (durationSlider && state.duration !== undefined) {
+        const duration = Number(state.duration);
+        if (Number.isFinite(duration)) {
+            const min = Number(durationSlider.min) || 0;
+            const max = Number(durationSlider.max) || 100000;
+            durationSlider.value = String(Math.max(min, Math.min(max, duration)));
+            updateDuration();
+        }
+    }
+
+    if (state.ecgMode === 6 || state.ecgMode === 12) {
+        ecgMode = state.ecgMode;
+        if (ecgModeButton) ecgModeButton.textContent = `${ecgMode}-Kanal`;
+    }
+
+    if (state.ecgPathologies && typeof state.ecgPathologies === "object") {
+        const savedPathologies = state.ecgPathologies;
+        ecgPathologyConfig = {
+            ...ecgPathologyConfig,
+            ...JSON.parse(JSON.stringify(savedPathologies)),
+            selected: Array.isArray(savedPathologies.selected)
+                ? [...savedPathologies.selected]
+                : [...(ecgPathologyConfig.selected || [])],
+            extrasystoles: {
+                ...(ecgPathologyConfig.extrasystoles || {}),
+                ...(savedPathologies.extrasystoles || {})
+            }
+        };
+        loadECGPathologyForm();
+    }
+
+    if (typeof state.ecgPatchesConnected === "boolean") {
+        ecgPatchesConnected = state.ecgPatchesConnected;
+    }
+    if (typeof state.defibPadsConnected === "boolean") {
+        defibPadsConnected = state.defibPadsConnected;
+    }
+    if (typeof state.spo2SensorConnected === "boolean") {
+        spo2SensorConnected = state.spo2SensorConnected;
+    }
+
+    const setConnectionButton = (button, connected, connectedTitle, disconnectedTitle) => {
+        if (!button) return;
+        button.classList.toggle("connected", connected);
+        button.classList.toggle("disconnected", !connected);
+        button.title = connected ? connectedTitle : disconnectedTitle;
+    };
+
+    setConnectionButton(
+        patchButton,
+        ecgPatchesConnected,
+        "EKG-Patches angeschlossen",
+        "EKG-Patches nicht angeschlossen"
+    );
+    setConnectionButton(
+        defibPadsButton,
+        defibPadsConnected,
+        "Defibrillationselektroden angeschlossen",
+        "Defibrillationselektroden nicht angeschlossen"
+    );
+    if (spo2SensorButton) {
+        spo2SensorButton.innerHTML = '<i data-lucide="activity"></i>';
+        setConnectionButton(
+            spo2SensorButton,
+            spo2SensorConnected,
+            "SpO₂-Sensor angeschlossen",
+            "SpO₂-Sensor nicht angeschlossen"
+        );
+    }
+
+    if (typeof state.resuscitation === "boolean") {
+        resuscitationActive = state.resuscitation;
+        updateResuscitationUI();
+    }
+
+    if (Object.prototype.hasOwnProperty.call(state, "alarm")) {
+        lastAlarm = state.alarm && typeof state.alarm === "object"
+            ? { ...state.alarm }
+            : null;
+        if (alarmKeyword) alarmKeyword.value = lastAlarm?.keyword || "";
+        if (alarmInfo) alarmInfo.value = lastAlarm?.info || "";
+        if (alarmAddress) alarmAddress.value = lastAlarm?.address || "";
+    }
+
+    if (state.visibility && typeof state.visibility === "object") {
+        const savedVitals = state.visibility.vitals;
+        const savedCurves = state.visibility.curves;
+
+        if (savedVitals && typeof savedVitals === "object") {
+            Object.keys(vitalVisibility).forEach(key => {
+                if (typeof savedVitals[key] === "boolean") {
+                    vitalVisibility[key] = savedVitals[key];
+                }
+            });
+        }
+        if (savedCurves && typeof savedCurves === "object") {
+            Object.keys(curveVisibility).forEach(key => {
+                if (typeof savedCurves[key] === "boolean") {
+                    curveVisibility[key] = savedCurves[key];
+                }
+            });
+        }
+
+        document.querySelectorAll(".eye-button[data-visibility]").forEach(button => {
+            const group = visibilityGroups[button.dataset.visibility];
+            if (!group) return;
+            const visible =
+                group.vitals.every(key => vitalVisibility[key]) &&
+                group.curves.every(key => curveVisibility[key]);
+            updateEyeButton(button, visible, group.label);
+        });
+
+        document.querySelectorAll(".eye-button[data-curve]").forEach(button => {
+            const key = button.dataset.curve;
+            if (!(key in curveVisibility)) return;
+            updateEyeButton(button, curveVisibility[key], curveLabels[key] || key);
+        });
+    }
+
+    if (typeof state.paused === "boolean") {
+        simulationPaused = state.paused;
+        simulationPausedAt = state.pausedAt !== null &&
+            state.pausedAt !== undefined && Number.isFinite(Number(state.pausedAt))
+            ? Number(state.pausedAt)
+            : null;
+        simulationPausedTotalMs = Math.max(0, Number(state.pausedTotalMs) || 0);
+    }
+
+    updatePauseButton();
+    updateRuntime();
+    refreshIcons();
+}
+
+
+// =========================================
 // SIMULATIONSDATEN ÜBER SOCKET.IO SENDEN
 // =========================================
 
 function sendSimulationData(
     successMessage = "Simulation erfolgreich übertragen.",
-    silent = false
+    silent = false,
+    onComplete = null
 ) {
 
     if (!controlSocket) {
@@ -487,8 +794,10 @@ function sendSimulationData(
         }
 
         console.error("Keine Socket.IO-Verbindung initialisiert.");
-
-        return;
+        if (typeof onComplete === "function") {
+            onComplete({ success: false, error: "Keine Socket-Verbindung." });
+        }
+        return false;
     }
 
     if (!controlSocket.connected) {
@@ -498,8 +807,20 @@ function sendSimulationData(
         }
 
         console.error("Socket.IO ist momentan nicht verbunden.");
+        if (typeof onComplete === "function") {
+            onComplete({ success: false, error: "Socket.IO ist nicht verbunden." });
+        }
+        return false;
+    }
 
-        return;
+    if (!initialSimulationStateReceived) {
+        if (!silent) {
+            showToast("Simulationszustand wird synchronisiert. Bitte kurz warten.");
+        }
+        if (typeof onComplete === "function") {
+            onComplete({ success: false, error: "Initialer Serverzustand steht noch aus." });
+        }
+        return false;
     }
 
     const simulationData = getSimulationData();
@@ -534,9 +855,197 @@ function sendSimulationData(
 
                 showToast("Übertragung fehlgeschlagen.");
             }
+
+            if (typeof onComplete === "function") {
+                onComplete(response || { success: false });
+            }
         }
     );
+
+    return true;
 }
+
+
+// =========================================
+// SENSORÄNDERUNGEN OFFLINE VORMERKEN
+// =========================================
+
+function sendHardwareStateUpdate(field, successMessage) {
+    const value = field === "ecgPatchesConnected"
+        ? ecgPatchesConnected
+        : spo2SensorConnected;
+
+    // Bis zur bestätigten Serverantwort bleibt die Änderung vorgemerkt.
+    // So geht sie auch dann nicht verloren, wenn die Verbindung während
+    // eines laufenden Socket-Acknowledgements abbricht.
+    pendingHardwareState[field] = value;
+
+    if (!controlSocket || !controlSocket.connected || !initialSimulationStateReceived) {
+        showToast("Änderung vorgemerkt und wird nach Wiederverbindung übertragen.");
+        return false;
+    }
+
+    return sendSimulationData(successMessage, true, response => {
+        if (response && response.success) {
+            if (pendingHardwareState[field] === value) {
+                delete pendingHardwareState[field];
+            }
+        } else {
+            pendingHardwareState[field] = field === "ecgPatchesConnected"
+                ? ecgPatchesConnected
+                : spo2SensorConnected;
+        }
+    });
+}
+
+
+function flushPendingHardwareState() {
+    const pending = { ...pendingHardwareState };
+    const fields = Object.keys(pending);
+    if (fields.length === 0) return false;
+
+    fields.forEach(field => {
+        if (field === "ecgPatchesConnected") {
+            ecgPatchesConnected = pending[field];
+        } else if (field === "spo2SensorConnected") {
+            spo2SensorConnected = pending[field];
+        }
+    });
+
+    // Die Serverwerte wurden zuvor hydratisiert; nur die während der
+    // Unterbrechung bewusst geänderten Sensorfelder werden darübergelegt.
+    if (Object.prototype.hasOwnProperty.call(pending, "ecgPatchesConnected")) {
+        patchButton?.classList.toggle("connected", ecgPatchesConnected);
+        patchButton?.classList.toggle("disconnected", !ecgPatchesConnected);
+        if (patchButton) patchButton.title = ecgPatchesConnected
+            ? "EKG-Patches angeschlossen"
+            : "EKG-Patches nicht angeschlossen";
+    }
+    if (Object.prototype.hasOwnProperty.call(pending, "spo2SensorConnected")) {
+        if (spo2SensorButton) {
+            spo2SensorButton.innerHTML = '<i data-lucide="activity"></i>';
+            spo2SensorButton.classList.toggle("connected", spo2SensorConnected);
+            spo2SensorButton.classList.toggle("disconnected", !spo2SensorConnected);
+            spo2SensorButton.title = spo2SensorConnected
+                ? "SpO₂-Sensor angeschlossen"
+                : "SpO₂-Sensor nicht angeschlossen";
+        }
+    }
+    refreshIcons();
+
+    const sent = sendSimulationData("Vorgemerkte Sensoränderungen übertragen.", true, response => {
+        if (response && response.success) {
+            fields.forEach(field => {
+                if (pendingHardwareState[field] === pending[field]) {
+                    delete pendingHardwareState[field];
+                }
+            });
+        } else {
+            fields.forEach(field => {
+                pendingHardwareState[field] = field === "ecgPatchesConnected"
+                    ? ecgPatchesConnected
+                    : spo2SensorConnected;
+            });
+        }
+    });
+
+    if (!sent) {
+        fields.forEach(field => {
+            pendingHardwareState[field] = field === "ecgPatchesConnected"
+                ? ecgPatchesConnected
+                : spo2SensorConnected;
+        });
+    }
+    return sent;
+}
+
+
+// =========================================
+// SIMULATION PAUSIEREN / FORTSETZEN
+// =========================================
+
+function updatePauseButton() {
+    if (!pauseSimulationButton) return;
+
+    const simulationHasStarted = timerStartedAt !== null &&
+        timerStartedAt !== undefined;
+    pauseSimulationButton.disabled = !simulationHasStarted || pauseToggleInFlight;
+    pauseSimulationButton.title = simulationHasStarted
+        ? "Simulation pausieren oder an derselben Stelle fortsetzen"
+        : "Die Pause ist nach Beginn der Simulation verfügbar.";
+    pauseSimulationButton.classList.toggle("is-paused", simulationPaused);
+    pauseSimulationButton.setAttribute(
+        "aria-pressed",
+        simulationPaused ? "true" : "false"
+    );
+    pauseSimulationButton.innerHTML = simulationPaused
+        ? '<i data-lucide="play"></i><span>Simulation fortsetzen</span>'
+        : '<i data-lucide="pause"></i><span>Simulation pausieren</span>';
+
+    refreshIcons();
+}
+
+function toggleSimulationPause() {
+    if (!pauseSimulationButton || pauseSimulationButton.disabled || pauseToggleInFlight) return;
+
+    if (!controlSocket || !controlSocket.connected) {
+        showToast("Keine Verbindung zum Monitor. Pause konnte nicht übertragen werden.");
+        return;
+    }
+
+    const previousState = {
+        paused: simulationPaused,
+        pausedAt: simulationPausedAt,
+        pausedTotalMs: simulationPausedTotalMs
+    };
+    const now = Date.now();
+
+    if (simulationPaused) {
+        if (simulationPausedAt !== null) {
+            simulationPausedTotalMs += Math.max(0, now - simulationPausedAt);
+        }
+        simulationPaused = false;
+        simulationPausedAt = null;
+    } else {
+        simulationPaused = true;
+        simulationPausedAt = now;
+    }
+
+    pauseToggleInFlight = true;
+    updatePauseButton();
+    updateRuntime();
+
+    const successMessage = simulationPaused
+        ? "Simulation pausiert."
+        : "Simulation wird fortgesetzt.";
+
+    const accepted = sendSimulationData(successMessage, false, response => {
+        pauseToggleInFlight = false;
+
+        if (response && response.success) {
+            updatePauseButton();
+            return;
+        }
+
+        // Bei einem Serverfehler den lokalen Zustand zurückrollen.
+        simulationPaused = previousState.paused;
+        simulationPausedAt = previousState.pausedAt;
+        simulationPausedTotalMs = previousState.pausedTotalMs;
+        updatePauseButton();
+        updateRuntime();
+    });
+
+    if (!accepted) {
+        pauseToggleInFlight = false;
+        simulationPaused = previousState.paused;
+        simulationPausedAt = previousState.pausedAt;
+        simulationPausedTotalMs = previousState.pausedTotalMs;
+        updatePauseButton();
+        updateRuntime();
+    }
+}
+
+pauseSimulationButton?.addEventListener("click", toggleSimulationPause);
 
 
 // =========================================
@@ -732,9 +1241,15 @@ function updateRuntime() {
         return;
     }
 
+    const now = Date.now();
+    const activePauseMs = simulationPaused && simulationPausedAt !== null
+        ? Math.max(0, now - simulationPausedAt)
+        : 0;
     const elapsed = Math.max(
         0,
-        Math.floor(Date.now() / 1000 - timerStartedAt)
+        Math.floor(
+            (now - timerStartedAt * 1000 - simulationPausedTotalMs - activePauseMs) / 1000
+        )
     );
 
     const hours = Math.floor(elapsed / 3600);
@@ -1435,6 +1950,13 @@ if (patchButton) {
 
             showToast("EKG-Patches getrennt.");
         }
+
+        sendHardwareStateUpdate(
+            "ecgPatchesConnected",
+            ecgPatchesConnected
+                ? "EKG-Patches angeschlossen."
+                : "EKG-Patches getrennt."
+        );
     });
 }
 
@@ -1626,7 +2148,7 @@ if (spo2SensorButton) {
             if (window.lucide) window.lucide.createIcons();
 
             showToast("SpO₂-Sensor angeschlossen.");
-            sendSimulationData("SpO₂-Sensor angeschlossen.");
+            sendHardwareStateUpdate("spo2SensorConnected", "SpO₂-Sensor angeschlossen.");
 
         } else {
 
@@ -1637,7 +2159,7 @@ if (spo2SensorButton) {
             if (window.lucide) window.lucide.createIcons();
 
             showToast("SpO₂-Sensor getrennt.");
-            sendSimulationData("SpO₂-Sensor nicht angeschlossen.");
+            sendHardwareStateUpdate("spo2SensorConnected", "SpO₂-Sensor nicht angeschlossen.");
         }
     });
 }
@@ -2502,6 +3024,7 @@ refreshIcons();
 updateRuntime();
 
 updatePagerSkipButton();
+updatePauseButton();
 
 initializeSocket();
 

@@ -8,6 +8,17 @@
 let sessions = [];
 let selectedSession = null;
 
+// Sitzungsabfragen werden serialisiert. Bei einer Aktualisierung während
+// eines laufenden Requests wird genau ein weiterer Abruf vorgemerkt.
+let sessionsLoadPromise = null;
+let sessionsRefreshQueued = false;
+let sessionsRequestSequence = 0;
+
+// Formular- und Beitrittsaktionen dürfen pro Tab nur einmal gleichzeitig laufen.
+let createInFlight = false;
+let createRequestKey = null;
+let joinInFlight = false;
+
 // =========================================
 // HTML-ELEMENTE
 // =========================================
@@ -21,6 +32,10 @@ const sessionCount = document.getElementById("session-count");
 
 const createButton = document.getElementById("create-session-btn");
 const createForm = document.getElementById("create-session-form");
+const createSubmitButton = createForm.querySelector('button[type="submit"]');
+const createFormFields = Array.from(
+    createForm.querySelectorAll("input, textarea, select")
+);
 
 const createModal = document.getElementById("create-modal");
 const roleModal = document.getElementById("role-modal");
@@ -37,6 +52,14 @@ const monitorStatus = document.getElementById("monitor-status");
 // =========================================
 // HILFSFUNKTIONEN
 // =========================================
+
+function generateIdempotencyKey() {
+    if (window.crypto && typeof window.crypto.randomUUID === "function") {
+        return window.crypto.randomUUID();
+    }
+
+    return `taviq-${Date.now()}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+}
 
 function escapeHTML(value) {
     return String(value).replace(/[&<>"']/g, character => ({
@@ -97,13 +120,70 @@ async function apiRequest(url, options = {}) {
 // SITZUNGEN VOM SERVER LADEN
 // =========================================
 
-async function loadSessions() {
-    try {
-        sessions = await apiRequest("/api/sessions");
-        renderSessions();
-    } catch (error) {
-        console.error("Sitzungen konnten nicht geladen werden:", error);
+function loadSessions(options = {}) {
+    const supersedeCurrent = options.supersede === true;
+
+    // Keine parallelen GET-Requests: Ein neuer Aufruf während eines laufenden
+    // Requests merkt nur eine weitere Aktualisierung vor. Bei Änderungen
+    // (Erstellen/Löschen/Beitrittsfehler) wird die alte Antwort verworfen.
+    if (sessionsLoadPromise) {
+        sessionsRefreshQueued = true;
+
+        if (supersedeCurrent) {
+            sessionsRequestSequence++;
+        }
+
+        return sessionsLoadPromise;
     }
+
+    const runQueuedLoads = async () => {
+        try {
+            do {
+                sessionsRefreshQueued = false;
+                const requestSequence = ++sessionsRequestSequence;
+
+                try {
+                    const freshSessions = await apiRequest("/api/sessions");
+
+                    // Selbst bei später ergänzten parallelen Abrufwegen kann eine
+                    // ältere Antwort keinen neueren UI-Zustand überschreiben.
+                    if (
+                        requestSequence === sessionsRequestSequence &&
+                        Array.isArray(freshSessions)
+                    ) {
+                        sessions = freshSessions;
+                        renderSessions();
+
+                        if (selectedSession) {
+                            selectedSession = sessions.find(session => {
+                                return String(session.id) === String(selectedSession.id);
+                            }) || null;
+
+                            if (
+                                selectedSession &&
+                                roleModal.classList.contains("show") &&
+                                !joinInFlight
+                            ) {
+                                updateRoleButtons();
+                            }
+                        }
+                    }
+                } catch (error) {
+                    console.error("Sitzungen konnten nicht geladen werden:", error);
+                }
+            } while (sessionsRefreshQueued);
+        } finally {
+            // Direkt im selben Ablauf freigeben. Falls während des Abschlusses
+            // noch ein Refresh vorgemerkt wurde, wird er ebenfalls abgewartet.
+            sessionsLoadPromise = null;
+            if (sessionsRefreshQueued) {
+                await loadSessions();
+            }
+        }
+    };
+
+    sessionsLoadPromise = runQueuedLoads();
+    return sessionsLoadPromise;
 }
 
 // =========================================
@@ -251,11 +331,11 @@ async function deleteSession(sessionId) {
             { method: "DELETE" }
         );
 
-        await loadSessions();
+        await loadSessions({ supersede: true });
 
     } catch (error) {
         alert(error.message);
-        await loadSessions();
+        await loadSessions({ supersede: true });
     }
 }
 
@@ -264,30 +344,66 @@ async function deleteSession(sessionId) {
 // =========================================
 
 createButton.addEventListener("click", () => {
+    if (createInFlight) return;
+
     createForm.reset();
+    createRequestKey = generateIdempotencyKey();
     showModal(createModal);
     document.getElementById("session-name").focus();
 });
 
+// Ändert der Nutzer die Eingaben nach einem fehlgeschlagenen Versuch,
+// bekommt der neue Inhalt einen eigenen Idempotenzschlüssel. Bei einem
+// unveränderten Wiederholungsversuch bleibt derselbe Schlüssel erhalten.
+createForm.addEventListener("input", () => {
+    if (!createInFlight) {
+        createRequestKey = generateIdempotencyKey();
+    }
+});
+
 createForm.addEventListener("submit", async event => {
     event.preventDefault();
+
+    // Schützt auch vor mehrfach ausgelösten Submit-Events durch Enter.
+    if (createInFlight) return;
 
     const name = document.getElementById("session-name").value.trim();
     const description = document.getElementById("session-description").value.trim();
 
     if (!name) return;
 
+    createInFlight = true;
+    const idempotencyKey = createRequestKey || generateIdempotencyKey();
+    createRequestKey = idempotencyKey;
+
+    createButton.disabled = true;
+    createForm.setAttribute("aria-busy", "true");
+    createFormFields.forEach(field => { field.disabled = true; });
+    if (createSubmitButton) createSubmitButton.disabled = true;
+
     try {
         await apiRequest("/api/sessions", {
             method: "POST",
+            headers: {
+                "Idempotency-Key": idempotencyKey
+            },
             body: JSON.stringify({ name, description })
         });
 
+        // Der erfolgreiche POST ist maßgeblich. Der optionale Listen-Refresh
+        // läuft getrennt und kann die erfolgreiche Erstellung nicht entwerten.
         closeModal(createModal);
-        await loadSessions();
+        createRequestKey = generateIdempotencyKey();
+        void loadSessions({ supersede: true });
 
     } catch (error) {
         alert(error.message);
+    } finally {
+        createInFlight = false;
+        createButton.disabled = false;
+        createForm.removeAttribute("aria-busy");
+        createFormFields.forEach(field => { field.disabled = false; });
+        if (createSubmitButton) createSubmitButton.disabled = false;
     }
 });
 
@@ -336,8 +452,8 @@ function updateRoleButtons() {
     const instructorAvailable = !selectedSession.instructor;
     const monitorAvailable = !selectedSession.monitor;
 
-    instructorButton.disabled = !instructorAvailable;
-    monitorButton.disabled = !monitorAvailable;
+    instructorButton.disabled = joinInFlight || !instructorAvailable;
+    monitorButton.disabled = joinInFlight || !monitorAvailable;
 
     instructorStatus.textContent =
         instructorAvailable ? "Verfügbar" : "Bereits belegt";
@@ -351,43 +467,78 @@ function updateRoleButtons() {
 // =========================================
 
 async function joinSession(role) {
-    if (!selectedSession) return;
+    if (!selectedSession || joinInFlight) return;
+
+    const sessionId = selectedSession.id;
+    joinInFlight = true;
+    updateRoleButtons();
 
     try {
         const result = await apiRequest(
-            `/api/sessions/${encodeURIComponent(selectedSession.id)}/join`,
+            `/api/sessions/${encodeURIComponent(sessionId)}/join`,
             {
                 method: "POST",
                 body: JSON.stringify({ role })
             }
         );
 
-        // Token nur in diesem Browser-Tab speichern.
-        sessionStorage.setItem(
-            `simulation:${selectedSession.id}:token`,
-            result.token
-        );
+        // Der Server hat die Rolle jetzt reserviert. Token sofort speichern;
+        // danach direkt weiterleiten. Ein Listen-Refresh gehört ausdrücklich
+        // nicht mehr zum kritischen Erfolgsweg.
+        try {
+            sessionStorage.setItem(
+                `simulation:${sessionId}:token`,
+                result.token
+            );
+        } catch (storageError) {
+            // Ohne gespeichertes Token wäre die Zielseite nicht nutzbar.
+            // Deshalb die soeben reservierte Rolle bestmöglich zurückgeben.
+            try {
+                await apiRequest(
+                    `/api/sessions/${encodeURIComponent(sessionId)}/leave`,
+                    {
+                        method: "POST",
+                        body: JSON.stringify({ role, token: result.token })
+                    }
+                );
+            } catch (releaseError) {
+                console.error("Reservierte Rolle konnte nach Speicherfehler nicht freigegeben werden:", releaseError);
+            }
+
+            throw new Error(
+                "Das Sitzungstoken konnte in diesem Browser nicht gespeichert werden. " +
+                "Bitte erlaube den Sitzungsspeicher und versuche es erneut."
+            );
+        }
 
         const destination = role === "instructor"
-            ? `/steuern/${encodeURIComponent(selectedSession.id)}`
-            : `/simulieren/lp15/${encodeURIComponent(selectedSession.id)}`;
+            ? `/steuern/${encodeURIComponent(sessionId)}`
+            : `/simulieren/lp15/${encodeURIComponent(sessionId)}`;
 
-        // Ohne zusätzliches Erfolgs-Popup direkt zur gewählten Ansicht wechseln.
         closeModal(roleModal);
         window.location.href = destination;
+        return;
 
     } catch (error) {
-        await loadSessions();
+        // Nur ein tatsächlich fehlgeschlagener Beitritt aktualisiert die Liste.
+        // Der Refresh selbst behandelt Netzwerkfehler intern und löst keinen
+        // nachträglichen Fehler für einen erfolgreichen Beitritt aus.
+        await loadSessions({ supersede: true });
 
         if (selectedSession) {
             selectedSession = sessions.find(
-                session => session.id === selectedSession.id
+                session => String(session.id) === String(sessionId)
             ) || null;
         }
 
         if (selectedSession) updateRoleButtons();
 
         alert(error.message);
+    } finally {
+        joinInFlight = false;
+        if (roleModal.classList.contains("show") && selectedSession) {
+            updateRoleButtons();
+        }
     }
 }
 
@@ -528,7 +679,7 @@ document.getElementById("server-address")?.addEventListener("click", () => {
 
 // Regelmäßige Aktualisierung als Fallback.
 loadServerInfo();
-loadSessions();
-setInterval(loadSessions, 3000);
+void loadSessions();
+setInterval(() => { void loadSessions(); }, 3000);
 
 console.log("Simulation Hub erfolgreich initialisiert.");

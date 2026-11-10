@@ -2913,3 +2913,66 @@ body:has(.lp15-page) main.container {
         padding: 5px 7px !important;
     }
 }
+
+
+/* =====================================
+   DOZENTENPAUSE
+===================================== */
+.simulation-pause-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 22px;
+    background: rgba(9, 17, 24, .84);
+    backdrop-filter: blur(3px);
+    font-family: Arial, Helvetica, sans-serif;
+}
+.simulation-pause-overlay[hidden] {
+    display: none !important;
+}
+.simulation-pause-dialog {
+    width: min(520px, 100%);
+    padding: 34px 30px;
+    border: 1px solid rgba(255,255,255,.18);
+    border-radius: 14px;
+    background: #f7f9fb;
+    color: #1f2a33;
+    text-align: center;
+    box-shadow: 0 20px 70px rgba(0,0,0,.42);
+}
+.simulation-pause-icon {
+    width: 58px;
+    height: 58px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    background: #fff1d6;
+    color: #98620d;
+    font-size: 31px;
+    font-weight: 900;
+}
+.simulation-pause-dialog h2 {
+    margin: 0 0 12px;
+    color: #263746;
+    font-size: clamp(21px, 4vw, 28px);
+    letter-spacing: .04em;
+}
+.simulation-pause-dialog p {
+    margin: 0 0 10px;
+    color: #354657;
+    font-size: 16px;
+    line-height: 1.5;
+}
+.simulation-pause-dialog span {
+    display: block;
+    color: #697987;
+    font-size: 13px;
+    line-height: 1.5;
+}
+@media (max-width: 520px) {
+    .simulation-pause-dialog { padding: 26px 20px; }
+}

@@ -14,7 +14,7 @@
         sweepSpeed: 100,
         sweepWidth: 4,
         updateInterval: 250,
-        twelveLeadUpdateInterval: 50,
+        twelveLeadUpdateInterval: 1000 / 30,
         monitorWindowSeconds: 5,
         arterialPulseTransitTime: 0.04,
 
@@ -193,7 +193,9 @@
     const leadPaths = {};
 
     let selectedECGLead = "II";
-    let twelveLeadLastUpdate = 0;
+    let twelveLeadLastUpdate = -Infinity;
+    let twelveLeadRenderScheduled = false;
+    let twelveLeadForceRenderPending = false;
 
     // ==========================================
     // PATHOLOGIE-KONFIGURATION
@@ -479,7 +481,6 @@
         }
 
         updateAllPaths();
-        renderTwelveLead(true);
 
         console.log(
             "LP15: EKG-Pathologien gesetzt:",
@@ -532,7 +533,6 @@
         updateAtrialRateForRhythm();
 
         updateAllPaths();
-        renderTwelveLead(true);
     };
 
     window.clearLP15ECGPathologies = function () {
@@ -545,7 +545,6 @@
         updateAtrialRateForRhythm();
 
         updateAllPaths();
-        renderTwelveLead(true);
 
         console.log("LP15: Alle EKG-Pathologien entfernt.");
     };
@@ -632,7 +631,16 @@
     let currentArterialAmplitude = 22;
 
     let simulationTime = 0;
+    let simulationPaused = false;
     let lastQrsEventTime = null;
+
+    // Wird von der Dozenten-Pausensteuerung über lp15.js aufgerufen.
+    // Der Animationsloop bleibt registriert, die EKG-Zeit schreitet aber
+    // während einer Pause nicht weiter.
+    window.setLP15ECGPaused = function (paused) {
+        simulationPaused = !!paused;
+        lastTimestamp = null;
+    };
 
     const cardiacHistory = [];
     const pendingPlethEvents = [];
@@ -880,6 +888,43 @@
         ) {
             cardiacHistory.shift();
         }
+    }
+
+    /*
+     * Das 12-Kanal-Overlay benötigt beim Öffnen bereits bis zu neun
+     * Sekunden Verlauf. Die Simulation selbst startet weiterhin bei
+     * Zeit 0; nur die Historie wird rückwärts mit dem initialen Zustand
+     * gefüllt. So entsteht vom ersten Frame an ein plausibler Rhythmus,
+     * ohne Audio- oder Simulationsereignisse künstlich auszulösen.
+     */
+    function prefillCardiacHistory(duration = CONFIG.twelveLead.rhythmDuration) {
+
+        cardiacHistory.length = 0;
+
+        const safeDuration = Math.max(0, Number(duration) || 0);
+        const initialRate = Math.max(1, currentHeartRate || heartRate || 1);
+        const initialAtrialRate = Math.max(0, atrialRate || 0);
+        const initialRespiratoryRate = Math.max(0, respiratoryRate || 0);
+        const startTime = simulationTime - safeDuration;
+        const offset = startTime - simulationTime;
+
+        cardiacHistory.push({
+            time: startTime,
+            cardiacPhase: cardiacPhase + offset * initialRate / 60,
+            atrialPhase: atrialPhase + offset * initialAtrialRate / 60,
+            respiratoryPhase: respiratoryPhase + offset * initialRespiratoryRate / 60,
+            heartRate: currentHeartRate,
+            atrialRate: initialAtrialRate
+        });
+
+        cardiacHistory.push({
+            time: simulationTime,
+            cardiacPhase,
+            atrialPhase,
+            respiratoryPhase,
+            heartRate: currentHeartRate,
+            atrialRate: initialAtrialRate
+        });
     }
 
     function getCardiacStateAt(targetTime) {
@@ -1980,6 +2025,11 @@
 
         if (!cardiacHistory.length) return null;
 
+        // Rückwärts gefüllte Startwerte sind ausschließlich für das
+        // 12-Kanal-Overlay gedacht. Andere Monitor-Kurven behalten ihr
+        // bisheriges Verhalten vor dem Simulationsstart bei.
+        if (targetTime < 0) return null;
+
         if (targetTime < cardiacHistory[0].time) {
             return null;
         }
@@ -2993,7 +3043,7 @@
 
     function updateAllPaths() {
 
-        renderTwelveLead(true);
+        scheduleTwelveLeadRender(true);
     }
 
     // ==========================================
@@ -3001,6 +3051,12 @@
     // ==========================================
 
     function updateSweep(timestamp) {
+
+        if (simulationPaused) {
+            lastTimestamp = null;
+            requestAnimationFrame(updateSweep);
+            return;
+        }
 
         if (lastTimestamp === null) {
 
@@ -3042,21 +3098,19 @@
 
             renderMonitorSweep(deltaTime);
 
+            const overlay = document.getElementById(
+                "twelve-lead-overlay"
+            );
+
             if (
+                overlay &&
+                overlay.classList.contains("active") &&
                 timestamp - twelveLeadLastUpdate >=
                 CONFIG.twelveLeadUpdateInterval
             ) {
-
-                const overlay = document.getElementById(
-                    "twelve-lead-overlay"
-                );
-
-                if (
-                    overlay &&
-                    overlay.classList.contains("active")
-                ) {
-                    renderTwelveLead();
-                }
+                // updateSweep läuft bereits in requestAnimationFrame.
+                // Der Zeitabstand begrenzt das Overlay zusätzlich auf max. 30 FPS.
+                renderTwelveLead(false, timestamp);
             }
         }
 
@@ -3067,9 +3121,133 @@
     // 12-KANAL-EKG RENDERER
     // ==========================================
 
-    function renderTwelveLead(force = false) {
+    /*
+     * Mehrere synchrone Änderungsereignisse werden in einem einzigen
+     * Browser-Frame zusammengefasst. Das hält Pathologie-/Pacing-Handler
+     * frei von aufwändiger SVG-Arbeit und verhindert doppelte Renderings.
+     */
+    function scheduleTwelveLeadRender(force = false) {
 
-        const now = performance.now();
+        twelveLeadForceRenderPending =
+            twelveLeadForceRenderPending || force;
+
+        if (twelveLeadRenderScheduled) return;
+
+        twelveLeadRenderScheduled = true;
+
+        requestAnimationFrame(timestamp => {
+            twelveLeadRenderScheduled = false;
+
+            const shouldForce = twelveLeadForceRenderPending;
+            twelveLeadForceRenderPending = false;
+
+            renderTwelveLead(shouldForce, timestamp);
+        });
+    }
+
+    /*
+     * Ermittelt die Phasen für einen vollständigen Zeitbereich mit
+     * einem vorwärts laufenden Historienindex. Die Zeitstempel sind
+     * sortiert; dadurch entfällt die binäre Suche für jedes einzelne
+     * Sample. Die beiden Phasenarrays werden anschließend von allen
+     * Ableitungen gemeinsam genutzt.
+     */
+    function buildTwelveLeadPhaseSamples(startTime, duration, sampleCount) {
+
+        const count = Math.max(1, Math.floor(sampleCount));
+        const cardiacPhases = new Float64Array(count + 1);
+        const atrialPhases = new Float64Array(count + 1);
+        const historyLength = cardiacHistory.length;
+        const lastHistoryIndex = historyLength - 1;
+
+        // Einmalig den Startpunkt suchen, danach nur noch vorwärts laufen.
+        let historyIndex = 0;
+
+        if (
+            historyLength > 1 &&
+            startTime > cardiacHistory[0].time
+        ) {
+            let low = 0;
+            let high = lastHistoryIndex;
+
+            while (low + 1 < high) {
+                const middle = (low + high) >> 1;
+
+                if (cardiacHistory[middle].time <= startTime) {
+                    low = middle;
+                } else {
+                    high = middle;
+                }
+            }
+
+            historyIndex = low;
+        }
+
+        for (let i = 0; i <= count; i++) {
+
+            const targetTime =
+                startTime + (i / count) * duration;
+
+            if (!historyLength) {
+                const delta = targetTime - simulationTime;
+                cardiacPhases[i] =
+                    cardiacPhase + delta * (currentHeartRate || heartRate) / 60;
+                atrialPhases[i] =
+                    atrialPhase + delta * atrialRate / 60;
+                continue;
+            }
+
+            // Historie nur vorwärts durchlaufen: O(Historie + Samples).
+            while (
+                historyIndex < lastHistoryIndex &&
+                cardiacHistory[historyIndex + 1].time < targetTime
+            ) {
+                historyIndex++;
+            }
+
+            let a = cardiacHistory[historyIndex];
+            let b = a;
+            let ratio = 0;
+
+            // Vor dem ersten Eintrag auf den ersten Zustand begrenzen.
+            if (targetTime <= cardiacHistory[0].time) {
+                a = cardiacHistory[0];
+                b = a;
+            } else if (historyIndex < lastHistoryIndex) {
+                b = cardiacHistory[historyIndex + 1];
+                const span = b.time - a.time;
+                ratio = span > 0
+                    ? clamp((targetTime - a.time) / span, 0, 1)
+                    : 0;
+            }
+
+            cardiacPhases[i] =
+                a.cardiacPhase +
+                (b.cardiacPhase - a.cardiacPhase) * ratio;
+
+            atrialPhases[i] =
+                a.atrialPhase +
+                (b.atrialPhase - a.atrialPhase) * ratio;
+        }
+
+        return { cardiacPhases, atrialPhases, sampleCount: count };
+    }
+
+    function renderTwelveLead(force = false, frameTimestamp = null) {
+
+        const now = Number.isFinite(frameTimestamp)
+            ? frameTimestamp
+            : performance.now();
+
+        // Zwei RAF-Callbacks können im selben Browser-Frame eintreffen
+        // (z. B. Scheduler und Monitor-Loop). Ein Frame darf nur einmal
+        // einen vollständigen 12-Kanal-Render auslösen.
+        if (
+            Number.isFinite(twelveLeadLastUpdate) &&
+            now - twelveLeadLastUpdate < 1
+        ) {
+            return;
+        }
 
         if (
             !force &&
@@ -3083,55 +3261,57 @@
 
         const shortDuration = CONFIG.twelveLead.duration;
         const longDuration = CONFIG.twelveLead.rhythmDuration;
+        const shortWidth = CONFIG.twelveLead.width;
+        const shortHeight = CONFIG.twelveLead.height;
+        const rhythmWidth = CONFIG.twelveLead.rhythmWidth;
+        const rhythmHeight = CONFIG.twelveLead.rhythmHeight;
+
+        // Ein Sample pro SVG-Einheit (statt zehn Samples pro Einheit).
+        // Das erhält die für QRS-Spitzen nötige Auflösung und reduziert
+        // String-, Berechnungs- und DOM-Arbeit um ungefähr 90 Prozent.
+        const shortSampleCount = Math.max(1, Math.ceil(shortWidth));
+        const rhythmSampleCount = Math.max(1, Math.ceil(rhythmWidth));
+
+        // Pro Zeitbereich nur einmal die historischen Phasen ermitteln.
+        const shortStartTime = simulationTime - shortDuration;
+        const rhythmStartTime = simulationTime - longDuration;
+
+        const shortSamples = buildTwelveLeadPhaseSamples(
+            shortStartTime,
+            shortDuration,
+            shortSampleCount
+        );
+
+        const rhythmSamples = buildTwelveLeadPhaseSamples(
+            rhythmStartTime,
+            longDuration,
+            rhythmSampleCount
+        );
 
         LEAD_NAMES.forEach(lead => {
 
             const path = leadPaths[lead];
-
             if (!path) return;
 
-            const width = CONFIG.twelveLead.width;
-            const height = CONFIG.twelveLead.height;
+            const points = new Array(shortSamples.sampleCount + 1);
 
-            const startTime =
-                simulationTime - shortDuration;
+            for (let i = 0; i <= shortSamples.sampleCount; i++) {
 
-            const points = [];
-
-            // Erhöhte Abtastdichte:
-            // 0,1 px statt 0,25 px.
-
-            const sampleStep = 0.1;
-
-            for (
-                let x = 0;
-                x <= width + 0.0001;
-                x += sampleStep
-            ) {
-
-                const sampleTime =
-                    startTime +
-                    (x / width) * shortDuration;
-
-                const state = getHistoricalState(sampleTime);
-
-                const signal = state
-                    ? calculateLeadSignal(
-                        state.cardiacPhase,
-                        lead,
-                        state.atrialPhase
-                    )
-                    : 0;
+                const x = (i / shortSamples.sampleCount) * shortWidth;
+                const signal = calculateLeadSignal(
+                    shortSamples.cardiacPhases[i],
+                    lead,
+                    shortSamples.atrialPhases[i]
+                );
 
                 const y = clamp(
-                    height / 2 - signal * 21,
+                    shortHeight / 2 - signal * 21,
                     2,
-                    height - 2
+                    shortHeight - 2
                 );
 
-                points.push(
-                    `${x === 0 ? "M" : "L"}${x} ${y.toFixed(2)}`
-                );
+                points[i] =
+                    `${i === 0 ? "M" : "L"}${x.toFixed(1)} ${y.toFixed(2)}`;
             }
 
             path.setAttribute("d", points.join(" "));
@@ -3141,58 +3321,31 @@
 
         if (rhythmPath) {
 
-            const width = CONFIG.twelveLead.rhythmWidth;
-            const height = CONFIG.twelveLead.rhythmHeight;
+            const points = new Array(rhythmSamples.sampleCount + 1);
 
-            const startTime =
-                simulationTime - longDuration;
+            for (let i = 0; i <= rhythmSamples.sampleCount; i++) {
 
-            const points = [];
-
-            // Auch der lange Rhythmusstreifen nutzt 0,1 px.
-
-            const sampleStep = 0.1;
-
-            for (
-                let x = 0;
-                x <= width + 0.0001;
-                x += sampleStep
-            ) {
-
-                const sampleTime =
-                    startTime +
-                    (x / width) * longDuration;
-
-                const state = getHistoricalState(sampleTime);
-
-                const signal = state
-                    ? calculateLeadSignal(
-                        state.cardiacPhase,
-                        "II",
-                        state.atrialPhase
-                    )
-                    : 0;
+                const x = (i / rhythmSamples.sampleCount) * rhythmWidth;
+                const signal = calculateLeadSignal(
+                    rhythmSamples.cardiacPhases[i],
+                    "II",
+                    rhythmSamples.atrialPhases[i]
+                );
 
                 const y = clamp(
-                    height / 2 - signal * 23,
+                    rhythmHeight / 2 - signal * 23,
                     2,
-                    height - 2
+                    rhythmHeight - 2
                 );
 
-                points.push(
-                    `${x === 0 ? "M" : "L"}${x} ${y.toFixed(2)}`
-                );
+                points[i] =
+                    `${i === 0 ? "M" : "L"}${x.toFixed(1)} ${y.toFixed(2)}`;
             }
 
-            rhythmPath.setAttribute(
-                "d",
-                points.join(" ")
-            );
+            rhythmPath.setAttribute("d", points.join(" "));
         }
 
-        const hrLabel = document.getElementById(
-            "twelve-lead-hr"
-        );
+        const hrLabel = document.getElementById("twelve-lead-hr");
 
         if (hrLabel) {
             hrLabel.textContent =
@@ -3231,7 +3384,7 @@
             leadPaths["II-long"] = rhythmPath;
         }
 
-        renderTwelveLead(true);
+        scheduleTwelveLeadRender(true);
     }
 
     // ==========================================
@@ -3330,9 +3483,7 @@
         updateAtrialRateForRhythm();
 
         simulationTime = 0;
-        cardiacHistory.length = 0;
-
-        storeCardiacHistory();
+        prefillCardiacHistory(CONFIG.twelveLead.rhythmDuration);
 
         resetMonitorSweep();
 

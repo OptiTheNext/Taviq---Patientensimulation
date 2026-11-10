@@ -21,7 +21,9 @@ const vitals = {
         target: 120,
         targetSecondary: 80,
         min: 0,
-        max: 300
+        max: 300,
+        minSecondary: 0,
+        maxSecondary: 150
     },
 
     af: {
@@ -226,8 +228,8 @@ function openOptions(key) {
         targetValue.min = vital.min;
         targetValue.max = vital.max;
 
-        targetValueSecondary.min = vital.min;
-        targetValueSecondary.max = vital.max;
+        targetValueSecondary.min = vital.minSecondary ?? vital.min;
+        targetValueSecondary.max = vital.maxSecondary ?? vital.max;
 
     } else {
 
@@ -317,8 +319,8 @@ document.getElementById("dialog-save")
             if (
                 targetValueSecondary.value === "" ||
                 !Number.isFinite(newSecondary) ||
-                newSecondary < vital.min ||
-                newSecondary > vital.max
+                newSecondary < (vital.minSecondary ?? vital.min) ||
+                newSecondary > (vital.maxSecondary ?? vital.max)
             ) {
 
                 showToast("Bitte einen gültigen diastolischen Wert eingeben.");
@@ -433,38 +435,25 @@ function getSimulationData() {
 sendButton.addEventListener("click", () => {
 
     const simulationData = getSimulationData();
+    const socket = window.TAVIQ_CONTROL_SOCKET;
 
-    try {
-
-        // Einstellungen lokal speichern
-        localStorage.setItem(
-            "patientSimulationConfig",
-            JSON.stringify(simulationData)
-        );
-
-        // Event für andere Komponenten der Website
-        window.dispatchEvent(
-            new CustomEvent("patientSimulationUpdate", {
-                detail: simulationData
-            })
-        );
-
-        console.log(
-            "Simulationseinstellungen:",
-            simulationData
-        );
-
-        showToast("Simulationseinstellungen gesendet.");
-
-    } catch (error) {
-
-        console.error(
-            "Fehler beim Speichern:",
-            error
-        );
-
-        showToast("Fehler beim Übermitteln der Einstellungen.");
+    // Diese ältere Simulationsmaske darf einen Versand nicht mehr nur
+    // durch localStorage oder ein dokumentlokales CustomEvent vortäuschen.
+    // Die aktive Dozentenseite stellt den authentifizierten Socket bereit.
+    if (!socket || !socket.connected) {
+        showToast("Keine aktive Dozentenverbindung zum Monitor.");
+        return;
     }
+
+    socket.emit("simulation_update", simulationData, response => {
+        if (response && response.success) {
+            console.log("Simulationseinstellungen übertragen:", simulationData);
+            showToast("Simulationseinstellungen an den Monitor übertragen.");
+        } else {
+            console.error("Übertragung fehlgeschlagen:", response);
+            showToast("Fehler beim Übermitteln der Einstellungen.");
+        }
+    });
 
 });
 

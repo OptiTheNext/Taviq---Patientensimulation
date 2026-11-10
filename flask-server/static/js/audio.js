@@ -62,7 +62,9 @@
     let masterGain = null;
     let compressor = null;
 
-    let unlocked = false;
+    // Bleibt true, sobald eine echte Nutzeraktion den AudioContext einmal
+    // erfolgreich freigeschaltet hat. Suspend/Resume ändert diese Berechtigung nicht.
+    let audioUnlocked = false;
 
     let monitorOn = false;
 
@@ -95,6 +97,9 @@
     let lastQRSTime = 0;
     let lastPulseTime = 0;
 
+    // alarmRequested beschreibt den fachlichen Alarmzustand; die Wiedergabe
+    // kann unabhängig davon temporär pausiert werden (z. B. Tabwechsel).
+    let alarmRequested = false;
     let alarmMuted = false;
 
     let smoothedPulseFrequency = 800;
@@ -123,9 +128,6 @@
         }
 
         audioContext = new AudioContextClass();
-        audioContext.addEventListener("statechange", () => {
-            unlocked = audioContext.state === "running";
-        });
 
         masterGain = audioContext.createGain();
         masterGain.gain.value = CONFIG.volume;
@@ -172,11 +174,14 @@
                 primer.stop(audioContext.currentTime + 0.012);
             }
 
-            unlocked =
-                audioContext.state === "running";
+            if (audioContext.state === "running") {
+                audioUnlocked = true;
 
-            if (unlocked && pagerAlarmRequested) {
-                startPagerAlarm();
+                if (pagerAlarmRequested) {
+                    startPagerAlarm();
+                }
+
+                resumeRequestedAlarm();
             }
 
         } catch (error) {
@@ -208,7 +213,7 @@
     function canPlayAudio() {
 
         return (
-            unlocked &&
+            audioUnlocked &&
             audioContext &&
             audioContext.state === "running" &&
             monitorOn &&
@@ -225,7 +230,7 @@
     function canPlayPagerAudio() {
 
         return (
-            unlocked &&
+            audioUnlocked &&
             audioContext &&
             audioContext.state === "running" &&
             tabVisible
@@ -500,6 +505,7 @@
     function playAlarmSequence() {
 
         if (
+            !alarmRequested ||
             alarmMuted ||
             !canPlayAudio()
         ) {
@@ -522,6 +528,7 @@
             alarmSecondToneTimer = null;
 
             if (
+                !alarmRequested ||
                 alarmMuted ||
                 !canPlayAudio()
             ) {
@@ -539,12 +546,16 @@
     }
 
 
-    function startAlarm() {
+    function startAlarmPlayback() {
 
-        if (!canPlayAudio()) return;
-        if (alarmTimer !== null) return;
-
-        alarmMuted = false;
+        if (
+            !alarmRequested ||
+            alarmMuted ||
+            !canPlayAudio() ||
+            alarmTimer !== null
+        ) {
+            return;
+        }
 
         playAlarmSequence();
 
@@ -555,9 +566,18 @@
     }
 
 
-    function silenceAlarm() {
+    // StartAlarm wird von LP15 aufgerufen, solange ein nicht quittierter
+    // physiologischer Alarm besteht. Der Wunsch bleibt auch dann gespeichert,
+    // wenn die Wiedergabe wegen Tab-/Monitorstatus gerade nicht möglich ist.
+    function startAlarm() {
 
-        alarmMuted = true;
+        alarmRequested = true;
+        alarmMuted = false;
+        startAlarmPlayback();
+    }
+
+
+    function pauseAlarmPlayback() {
 
         if (alarmTimer !== null) {
             clearInterval(alarmTimer);
@@ -571,8 +591,27 @@
     }
 
 
+    function silenceAlarm() {
+
+        alarmMuted = true;
+        pauseAlarmPlayback();
+    }
+
+
     function stopAlarm() {
-        silenceAlarm();
+
+        // Explizites Beenden (z. B. quittiert/zurückgesetzt) löscht den Wunsch.
+        alarmRequested = false;
+        alarmMuted = false;
+        pauseAlarmPlayback();
+    }
+
+
+    function resumeRequestedAlarm() {
+
+        if (alarmRequested && !alarmMuted) {
+            startAlarmPlayback();
+        }
     }
 
 
@@ -899,7 +938,9 @@
         );
 
         oscillator.connect(gain);
-        gain.connect(compressor);
+        // Alle Töne müssen durch masterGain laufen, damit globale Lautstärke
+        // und Stummschaltung auch für Charge-Ready gelten.
+        gain.connect(masterGain);
 
         chargeReadyOscillators.add(oscillator);
 
@@ -1006,7 +1047,8 @@
 
         stopCharging();
         stopChargeReadyAlarm();
-        stopAlarm();
+        // Wiedergabe pausieren, aber den aktiven Alarmwunsch behalten.
+        pauseAlarmPlayback();
 
         if (plethFallbackTimer !== null) {
             clearTimeout(plethFallbackTimer);
@@ -1051,9 +1093,11 @@
 
         } else {
 
-            // Beim Freigeben neue QRS-Zeitmessung beginnen.
+            // Beim Freigeben neue QRS-Zeitmessung beginnen und einen weiterhin
+            // aktiven physiologischen Alarm wieder aufnehmen.
             lastPulseTime = 0;
             lastQRSTime = 0;
+            resumeRequestedAlarm();
         }
     }
 
@@ -1071,6 +1115,7 @@
         } else {
             lastPulseTime = 0;
             lastQRSTime = 0;
+            resumeRequestedAlarm();
         }
     }
 
@@ -1099,7 +1144,7 @@
             } else {
 
                 if (
-                    unlocked &&
+                    audioUnlocked &&
                     audioContext &&
                     audioContext.state === "suspended"
                 ) {
@@ -1114,6 +1159,10 @@
                         );
                     }
                 }
+
+                // Auch dann prüfen, wenn der Browser den Context selbstständig
+                // wieder aktiviert hat oder er bereits weiterlief.
+                resumeRequestedAlarm();
             }
         }
     );
@@ -1176,7 +1225,7 @@
     // Die AudioContext-Freigabe erfolgt weiterhin ausschließlich durch eine
     // echte Nutzerinteraktion (unlockAudio).
     function playStandaloneTone(frequency = 880, duration = 0.2, volume = 0.08) {
-        if (!unlocked || !audioContext || audioContext.state !== "running") return;
+        if (!audioUnlocked || !audioContext || audioContext.state !== "running") return;
 
         const oscillator = audioContext.createOscillator();
         const gain = audioContext.createGain();

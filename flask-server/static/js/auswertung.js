@@ -517,6 +517,8 @@
             cfg.id ||
             cfg.session_id;
 
+        const role = window.REPORT_ROLE;
+
         finishButton.addEventListener("click", async () => {
 
             // Sitzungs-ID prüfen
@@ -536,8 +538,28 @@
                 return;
             }
 
-            // Doppelklick verhindern
+            // Rolle und sitzungsgebundenes Token müssen vorhanden sein.
+            if (!["instructor", "monitor"].includes(role)) {
+                if (finishStatus) {
+                    finishStatus.textContent =
+                        "Die Sitzungsrolle ist ungültig. Bitte öffne die Auswertung erneut über TAVIQ.";
+                }
+                return;
+            }
 
+            const token = sessionStorage.getItem(
+                `simulation:${sid}:token`
+            );
+
+            if (!token) {
+                if (finishStatus) {
+                    finishStatus.textContent =
+                        "Dein Sitzungstoken fehlt. Bitte tritt der Sitzung erneut bei.";
+                }
+                return;
+            }
+
+            // Doppelklick verhindern
             if (finishButton.disabled) return;
 
             finishButton.disabled = true;
@@ -556,7 +578,12 @@
                         headers: {
                             "Accept": "application/json",
                             "Content-Type": "application/json"
-                        }
+                        },
+                        credentials: "same-origin",
+                        body: JSON.stringify({
+                            role: role,
+                            token: token
+                        })
                     }
                 );
 

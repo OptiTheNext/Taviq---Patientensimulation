@@ -540,8 +540,10 @@ body:has(.simulation-container) {
     grid-column: 1 / -1;
 
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
+    gap: 10px;
 
     padding-top: 10px;
     border-top: 1px solid #dddddd;
@@ -577,6 +579,41 @@ body:has(.simulation-container) {
 
 .primary-button:hover {
     background: #1d5e8d;
+}
+
+.pause-simulation-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid #c28a2c;
+    background: #fffaf0;
+    color: #81550f;
+}
+
+.pause-simulation-button:hover {
+    border-color: #a66d12;
+    background: #fff1d6;
+}
+
+.pause-simulation-button.is-paused {
+    border-color: #2674ad;
+    background: #eef7fd;
+    color: #1d5e8d;
+}
+
+.pause-simulation-button.is-paused:hover {
+    background: #dceefa;
+}
+
+.pause-simulation-button svg {
+    width: 16px;
+    height: 16px;
+}
+
+.pause-simulation-button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
 }
 
 /* =========================================

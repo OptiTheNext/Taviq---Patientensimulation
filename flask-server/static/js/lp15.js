@@ -6,6 +6,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const display = document.getElementById("lp15-display");
     const displayMessage = document.getElementById("display-message");
+    const simulationPauseOverlay = document.getElementById("simulation-pause-overlay");
     const powerButton = document.getElementById("power-button");
     const dial = document.getElementById("dial-button");
 
@@ -288,6 +289,130 @@ function updateResuscitationRhythm(pathologies) {
 
     let monitorIsOn = true;
 
+    // =====================================
+    // SIMULATION PAUSIEREN: ZEIT UND TIMER
+    // =====================================
+
+    let simulationPaused = false;
+    let simulationPauseStartedAt = null;
+    let simulationPausedTotalMs = 0;
+    let simulationRuntimeSynced = false;
+
+    const nativeSetTimeout = window.setTimeout.bind(window);
+    const nativeClearTimeout = window.clearTimeout.bind(window);
+    const pauseAwareTimers = new Map();
+    let nextPauseAwareTimerId = 1;
+
+    function getSimulationNow() {
+        const wallClockNow = Date.now();
+        const effectiveNow = simulationPaused && Number.isFinite(simulationPauseStartedAt)
+            ? simulationPauseStartedAt
+            : wallClockNow;
+        return effectiveNow - simulationPausedTotalMs;
+    }
+
+    function schedulePauseAwareTimer(timer, delay) {
+        if (!timer.active || simulationPaused) return;
+
+        timer.remaining = Math.max(0, Number(delay) || 0);
+        timer.dueAt = getSimulationNow() + timer.remaining;
+        timer.nativeId = nativeSetTimeout(() => {
+            timer.nativeId = null;
+            if (!timer.active) return;
+
+            if (simulationPaused) {
+                timer.remaining = Math.max(0, timer.dueAt - getSimulationNow());
+                return;
+            }
+
+            if (timer.type === "timeout") {
+                timer.active = false;
+                pauseAwareTimers.delete(timer.id);
+                timer.callback(...timer.args);
+                return;
+            }
+
+            try {
+                timer.callback(...timer.args);
+            } finally {
+                if (timer.active && !simulationPaused) {
+                    schedulePauseAwareTimer(timer, timer.interval);
+                }
+            }
+        }, timer.remaining);
+    }
+
+    function createPauseAwareTimer(type, callback, delay, args) {
+        if (typeof callback !== "function") {
+            throw new TypeError("Timer callback must be a function.");
+        }
+
+        const id = nextPauseAwareTimerId++;
+        const normalizedDelay = Math.max(0, Number(delay) || 0);
+        const timer = {
+            id,
+            type,
+            callback,
+            args,
+            interval: normalizedDelay,
+            remaining: normalizedDelay,
+            dueAt: null,
+            nativeId: null,
+            active: true
+        };
+
+        pauseAwareTimers.set(id, timer);
+        if (!simulationPaused) schedulePauseAwareTimer(timer, normalizedDelay);
+        return id;
+    }
+
+    function setTimeout(callback, delay = 0, ...args) {
+        return createPauseAwareTimer("timeout", callback, delay, args);
+    }
+
+    function setInterval(callback, delay = 0, ...args) {
+        return createPauseAwareTimer("interval", callback, delay, args);
+    }
+
+    function clearPauseAwareTimer(id) {
+        if (id === null || id === undefined) return;
+        const timer = pauseAwareTimers.get(id);
+        if (!timer) {
+            nativeClearTimeout(id);
+            return;
+        }
+
+        timer.active = false;
+        if (timer.nativeId !== null) nativeClearTimeout(timer.nativeId);
+        timer.nativeId = null;
+        pauseAwareTimers.delete(id);
+    }
+
+    function clearTimeout(id) {
+        clearPauseAwareTimer(id);
+    }
+
+    function clearInterval(id) {
+        clearPauseAwareTimer(id);
+    }
+
+    function pauseSimulationTimers() {
+        const frozenTime = getSimulationNow();
+        pauseAwareTimers.forEach(timer => {
+            if (timer.nativeId !== null) {
+                nativeClearTimeout(timer.nativeId);
+                timer.nativeId = null;
+            }
+            timer.remaining = Math.max(0, timer.dueAt - frozenTime);
+        });
+    }
+
+    function resumeSimulationTimers() {
+        pauseAwareTimers.forEach(timer => {
+            if (timer.active) schedulePauseAwareTimer(timer, timer.remaining);
+        });
+    }
+
     let overlayOpen = false;
     let overlayItems = [];
     let overlayIndex = 0;
@@ -473,7 +598,7 @@ function updateResuscitationRhythm(pathologies) {
             Number(duration) || 30
         );
 
-        pagerCountdownEnd = Date.now() + seconds * 1000;
+        pagerCountdownEnd = getSimulationNow() + seconds * 1000;
 
         function updatePagerCountdown() {
 
@@ -481,7 +606,7 @@ function updateResuscitationRhythm(pathologies) {
 
             const remaining = Math.max(
                 0,
-                Math.ceil((pagerCountdownEnd - Date.now()) / 1000)
+                Math.ceil((pagerCountdownEnd - getSimulationNow()) / 1000)
             );
 
             if (pagerTimer) {
@@ -500,7 +625,7 @@ function updateResuscitationRhythm(pathologies) {
 
         updatePagerCountdown();
 
-        pagerCountdownInterval = window.setInterval(
+        pagerCountdownInterval = setInterval(
             updatePagerCountdown,
             250
         );
@@ -550,15 +675,18 @@ function updateResuscitationRhythm(pathologies) {
 function setPagerPhase(data) {
 
     if (window.LP15Audio) {
-        window.LP15Audio.setMonitorAudioEnabled(data.phase === "monitor");
+        window.LP15Audio.setMonitorAudioEnabled(
+            data.phase === "monitor" && !simulationPaused && monitorIsOn
+        );
     }
 
     if (!data || !data.phase) return;
 
     pagerPhase = data.phase;
 
-    if (data.timer_started_at) {
+    if (data.timer_started_at && !simulationPaused && !simulationRuntimeSynced) {
         simulationStartedAt = Number(data.timer_started_at) * 1000;
+        simulationRuntimeSynced = true;
     }
 
     stopPagerCountdown();
@@ -1380,7 +1508,7 @@ function updateNIBDDisplay() {
 
     function getAEDTotalCPRTime() {
         const activeElapsed = aedCPRCycleStartedAt !== null
-            ? Math.min(Date.now() - aedCPRCycleStartedAt, AED_CPR_CYCLE_DURATION)
+            ? Math.min(getSimulationNow() - aedCPRCycleStartedAt, AED_CPR_CYCLE_DURATION)
             : 0;
         return aedTotalCPRTimeMs + Math.max(0, activeElapsed);
     }
@@ -1497,7 +1625,7 @@ function updateNIBDDisplay() {
     }
 
     function updateAEDCPRStatsDisplay() {
-        const now = Date.now();
+        const now = getSimulationNow();
         const remaining = aedCPRCycleEndsAt !== null
             ? Math.max(0, aedCPRCycleEndsAt - now)
             : AED_CPR_CYCLE_DURATION;
@@ -1547,7 +1675,7 @@ function updateNIBDDisplay() {
 
         if (aedCPRCycleStartedAt !== null) {
             const elapsed = Math.min(
-                Math.max(0, Date.now() - aedCPRCycleStartedAt),
+                Math.max(0, getSimulationNow() - aedCPRCycleStartedAt),
                 AED_CPR_CYCLE_DURATION
             );
             aedTotalCPRTimeMs += elapsed;
@@ -1572,7 +1700,7 @@ function updateNIBDDisplay() {
         stopAEDCPRCycle();
 
         aedCPRPromptPending = false;
-        aedCPRCycleStartedAt = Date.now();
+        aedCPRCycleStartedAt = getSimulationNow();
         aedCPRCycleEndsAt = aedCPRCycleStartedAt + AED_CPR_CYCLE_DURATION;
 
         logHelperAction(
@@ -1583,8 +1711,8 @@ function updateNIBDDisplay() {
 
         updateAEDCPRStatsDisplay();
 
-        aedCPRCycleInterval = window.setInterval(() => {
-            const remaining = aedCPRCycleEndsAt - Date.now();
+        aedCPRCycleInterval = setInterval(() => {
+            const remaining = aedCPRCycleEndsAt - getSimulationNow();
 
             if (remaining <= 0) {
                 // Den vollständigen 120-Sekunden-Zyklus exakt verbuchen.
@@ -2617,7 +2745,7 @@ if (alarmNoticeActive) {
         nibpMeasurementActive = true;
 
         const initialPressure = settings.NIBP.initialPressure;
-        const startTime = Date.now();
+        const startTime = getSimulationNow();
 
         const totalDuration =
             NIBP_INFLATION_DURATION +
@@ -2643,9 +2771,9 @@ if (alarmNoticeActive) {
             clearInterval(nibpMeasurementInterval);
         }
 
-        nibpMeasurementInterval = window.setInterval(() => {
+        nibpMeasurementInterval = setInterval(() => {
 
-            const elapsed = Date.now() - startTime;
+            const elapsed = getSimulationNow() - startTime;
 
             let cuffPressure = 0;
 
@@ -3117,7 +3245,7 @@ if (alarmNoticeActive) {
         playAEDWarningTone();
         announceAED("Analyse läuft. Patienten nicht berühren.");
 
-        aedAnalysisTimeout = window.setTimeout(() => {
+        aedAnalysisTimeout = setTimeout(() => {
 
             aedAnalysisTimeout = null;
             aedAnalysisInProgress = false;
@@ -3301,13 +3429,13 @@ if (alarmNoticeActive) {
         showFunctionScreen(chargingScreen);
 
         chargingDuration = (energy / 300) * 5000;
-        chargingStartTime = Date.now();
+        chargingStartTime = getSimulationNow();
 
         if (window.LP15Audio) {
             window.LP15Audio.startCharging(chargingDuration);
         }
 
-        chargingInterval = window.setInterval(function () {
+        chargingInterval = setInterval(function () {
 
             if (functionMode !== "CHARGING") {
                 stopCharging();
@@ -3315,7 +3443,7 @@ if (alarmNoticeActive) {
             }
 
             const elapsed =
-                Date.now() - chargingStartTime;
+                getSimulationNow() - chargingStartTime;
 
             const progress = Math.min(
                 100,
@@ -3339,7 +3467,7 @@ if (alarmNoticeActive) {
                     window.LP15Audio.playChargeComplete();
                 }
 
-                window.setTimeout(function () {
+                setTimeout(function () {
 
                     if (functionMode !== "CHARGING") return;
 
@@ -3415,7 +3543,7 @@ if (alarmNoticeActive) {
 
         shockHoldStarted = true;
 
-        shockHoldTimer = window.setTimeout(function () {
+        shockHoldTimer = setTimeout(function () {
 
             if (!shockHoldStarted) return;
 
@@ -3496,7 +3624,7 @@ if (alarmNoticeActive) {
 
             announceAED("Schock abgegeben. Reanimation sofort fortsetzen.");
 
-            shockCloseTimer = window.setTimeout(function () {
+            shockCloseTimer = setTimeout(function () {
                 shockCloseTimer = null;
                 shockDelivered = false;
                 functionMode = "CPR";
@@ -3505,7 +3633,7 @@ if (alarmNoticeActive) {
                 showFunctionScreen(cprScreen);
             }, 2500);
         } else {
-            shockCloseTimer = window.setTimeout(function () {
+            shockCloseTimer = setTimeout(function () {
                 closeFunctionOverlay();
             }, 5000);
         }
@@ -4352,7 +4480,7 @@ if (alarmNoticeActive) {
         ecgRecordingActive = true;
 
         ecgRecordingEnd =
-            Date.now() + ECG_RECORDING_DURATION * 1000;
+            getSimulationNow() + ECG_RECORDING_DURATION * 1000;
 
         ecgRecordingOverlay.style.display = "block";
 
@@ -4366,7 +4494,7 @@ if (alarmNoticeActive) {
             const remaining = Math.max(
                 0,
                 Math.ceil(
-                    (ecgRecordingEnd - Date.now()) / 1000
+                    (ecgRecordingEnd - getSimulationNow()) / 1000
                 )
             );
 
@@ -4383,7 +4511,7 @@ if (alarmNoticeActive) {
 
         updateCountdown();
 
-        ecgRecordingInterval = window.setInterval(
+        ecgRecordingInterval = setInterval(
             updateCountdown,
             200
         );
@@ -4848,7 +4976,7 @@ const leadRows = hasChestLeads
             sheet.style.transform = "translate(-50%, 120%)";
         }
 
-        window.setTimeout(() => {
+        setTimeout(() => {
 
             if (ecgPaperOverlay) {
                 ecgPaperOverlay.style.display = "none";
@@ -5099,7 +5227,7 @@ const leadRows = hasChestLeads
                 return;
             }
 
-            window.setTimeout(() => {
+            setTimeout(() => {
                 this.classList.remove("button-pressed");
             }, 150);
 
@@ -5456,15 +5584,107 @@ const leadRows = hasChestLeads
     /* =====================================
        VERLAUFSAUFZEICHNUNG UND SIMULATIONSENDE
     ===================================== */
+    function applySimulationPauseState(data) {
+        if (!data || typeof data.paused !== "boolean") return;
+
+        const nextPaused = data.paused;
+        const incomingTotal = Number(data.pausedTotalMs);
+        const hasPauseHistory = Number.isFinite(incomingTotal) && incomingTotal > 0;
+        const runtimeSeconds = parseSimulationRuntime(data.runtime);
+
+        // Der Dozent liefert beim Pausieren/Fortsetzen die bereits pausenkorrigierte
+        // Laufzeit mit. Damit bleibt die Anzeige auch bei leicht abweichenden
+        // Geräteuhren synchron. Die lokale virtuelle Uhr übernimmt danach die
+        // weitere Zeitmessung auf diesem Monitor.
+        if (runtimeSeconds !== null && (nextPaused || simulationPaused)) {
+            simulationStartedAt = getSimulationNow() - runtimeSeconds * 1000;
+            simulationRuntimeSynced = true;
+        } else if (
+            simulationStartedAt === null &&
+            !nextPaused &&
+            hasPauseHistory
+        ) {
+            // Bei einer Wiederverbindung nach einer bereits beendeten Pause
+            // kommt zuerst der gespeicherte Gesamt-Pausenwert, danach der
+            // Pager-Zeitstempel. Beide werden in derselben Zeitbasis verrechnet.
+            simulationPausedTotalMs = Math.max(0, incomingTotal);
+        }
+
+        if (!simulationPaused && nextPaused) {
+            simulationPauseStartedAt = Date.now();
+            simulationPaused = true;
+            pauseSimulationTimers();
+        } else if (simulationPaused && !nextPaused) {
+            if (simulationPauseStartedAt !== null) {
+                simulationPausedTotalMs += Math.max(
+                    0,
+                    Date.now() - simulationPauseStartedAt
+                );
+            }
+            simulationPaused = false;
+            simulationPauseStartedAt = null;
+            resumeSimulationTimers();
+        }
+
+        if (simulationPauseOverlay) {
+            simulationPauseOverlay.hidden = !simulationPaused;
+            simulationPauseOverlay.setAttribute(
+                "aria-hidden",
+                simulationPaused ? "false" : "true"
+            );
+        }
+
+        if (typeof window.setLP15ECGPaused === "function") {
+            window.setLP15ECGPaused(simulationPaused);
+        }
+
+        if (window.LP15Audio && typeof window.LP15Audio.setMonitorAudioEnabled === "function") {
+            window.LP15Audio.setMonitorAudioEnabled(
+                !simulationPaused && pagerPhase === "monitor" && monitorIsOn
+            );
+
+            if (!simulationPaused && pagerPhase === "monitor" && monitorIsOn) {
+                if (functionMode === "CHARGING" && chargingInterval !== null) {
+                    const remainingChargeMs = Math.max(
+                        100,
+                        chargingDuration - (getSimulationNow() - chargingStartTime)
+                    );
+                    window.LP15Audio.startCharging(remainingChargeMs);
+                } else if (functionMode === "SHOCK_READY" && aedShockSequenceActive) {
+                    window.LP15Audio.startChargeReadyAlarm();
+                }
+            }
+        }
+
+        if (simulationPaused) {
+            stopMonitorTimeline();
+        } else if (pagerPhase === "monitor") {
+            startMonitorTimeline();
+        }
+
+        updateVitalDisplay();
+    }
+
+    function parseSimulationRuntime(value) {
+        if (typeof value !== "string") return null;
+        const parts = value.trim().split(":").map(part => Number(part));
+        if (!parts.length || parts.some(part => !Number.isFinite(part) || part < 0)) {
+            return null;
+        }
+        if (parts.length === 2) return parts[0] * 60 + parts[1];
+        if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+        return null;
+    }
+
     function formatSimulationRuntime() {
         if (!simulationStartedAt) return "00:00";
-        const total = Math.max(0, Math.floor((Date.now() - simulationStartedAt) / 1000));
+        const total = Math.max(0, Math.floor((getSimulationNow() - simulationStartedAt) / 1000));
         return String(Math.floor(total / 60)).padStart(2, "0") + ":" +
             String(total % 60).padStart(2, "0");
     }
 
     function sendMonitorSnapshot() {
-        if (!monitorSocket?.connected || pagerPhase !== "monitor") return;
+        if (simulationPaused || !monitorSocket?.connected || pagerPhase !== "monitor") return;
 
         // Ausschließlich den Wert protokollieren, der im HF-Feld des
         // Teilnehmermonitors tatsächlich sichtbar ist. Bei "--" bleibt
@@ -5499,7 +5719,7 @@ const leadRows = hasChestLeads
     }
 
     function startMonitorTimeline() {
-        if (monitorTimelineInterval !== null) return;
+        if (simulationPaused || monitorTimelineInterval !== null) return;
         sendMonitorSnapshot();
         monitorTimelineInterval = setInterval(sendMonitorSnapshot, 1000);
     }
@@ -5580,6 +5800,19 @@ const leadRows = hasChestLeads
                 console.log(
                     "LP15 mit Simulationsserver verbunden."
                 );
+
+                // Initialdaten erst nach abgeschlossenem Socket.IO-Connect
+                // anfordern. Der Server liest dafür den aktuellen Zustand
+                // unmittelbar beim Request unter seinem Sitzungs-Lock.
+                monitorSocket.emit("request_initial_state", response => {
+                    if (!response?.success) {
+                        console.error(
+                            "Initialer Monitorzustand konnte nicht geladen werden:",
+                            response?.error || "Unbekannter Serverfehler"
+                        );
+                    }
+                });
+
                 if (ecgStartPending) {
                     ecgStartPending = false;
                     startECGRecording();
@@ -5663,6 +5896,8 @@ const leadRows = hasChestLeads
                 );
 
                 if (!data) return;
+
+                applySimulationPauseState(data);
 
                 // Pacer-Schwelle und Pacerstatus übernehmen
                 if (data.ecgPathologies && Number.isFinite(Number(data.ecgPathologies.pacerThreshold))) {

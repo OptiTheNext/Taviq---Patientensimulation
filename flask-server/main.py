@@ -6,6 +6,7 @@ from uuid import uuid4
 from copy import deepcopy
 import time
 import math
+import secrets
 import socket
 import sys
 from pathlib import Path
@@ -14,7 +15,7 @@ import qrcode
 
 # Ressourcenpfade funktionieren sowohl im Quellprojekt als auch im PyInstaller-Onefile-Build.
 if getattr(sys, "frozen", False):
-    TAVIQ_SERVER_DIR = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent)) / "flask-server"
+    TAVIQ_SERVER_DIR = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent)) / "falsk-server"
 else:
     TAVIQ_SERVER_DIR = Path(__file__).resolve().parent
 
@@ -116,7 +117,7 @@ def get_pager_state(session):
 
 
 def broadcast_pager_state(session_id):
-    """Überträgt den aktuellen Pagerstatus an alle Teilnehmer."""
+    """Liest und sendet den Pagerstatus atomar in Sitzungsreihenfolge."""
 
     with sessions_lock:
         session = sessions.get(session_id)
@@ -125,12 +126,11 @@ def broadcast_pager_state(session_id):
             return
 
         state = get_pager_state(session)
-
-    socketio.emit(
-        "pager_state",
-        state,
-        to=get_socket_room(session_id)
-    )
+        socketio.emit(
+            "pager_state",
+            state,
+            to=get_socket_room(session_id)
+        )
 
 
 def pager_timeout(session_id, alert_id):
@@ -537,7 +537,26 @@ def leave_session(session_id):
             return jsonify({"success": True, "released": False})
 
         connection = session["roles"].get(role)
-        if connection and connection.get("token") == token:
+        if connection and secrets.compare_digest(
+            str(connection.get("token") or ""),
+            str(token)
+        ):
+            # Während der Auswertung bleibt die Rollenberechtigung erhalten.
+            # Der Seitenwechsel zur Auswertungsseite löst pagehide aus; ohne
+            # diese Ausnahme würde session.js das Token vor dem finalen
+            # Sitzungsabschluss freigeben.
+            if (
+                session.get("ended")
+                and session.get("instructor_confirmed_end")
+                and session.get("monitor_confirmed_end")
+                and not session.get("closed")
+            ):
+                return jsonify({
+                    "success": True,
+                    "released": False,
+                    "preserved_for_report": True
+                })
+
             session["roles"][role] = None
             released = True
 
@@ -606,6 +625,8 @@ def lp15_session(session_id):
 def simulation_report(session_id):
 
     report_role = request.args.get("role", "instructor")
+    if report_role not in ("instructor", "monitor"):
+        return "Ungültige Sitzungsrolle.", 400
 
     with sessions_lock:
         session = sessions.get(session_id)
@@ -646,6 +667,28 @@ def simulation_report(session_id):
 
 @app.route("/api/sessions/<session_id>/finish", methods=["POST"])
 def finish_report_session(session_id):
+    """Schließt eine beendete Sitzung nur mit gültigem Rollen-Token."""
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({
+            "success": False,
+            "error": "Authentifizierungsdaten fehlen."
+        }), 401
+
+    role = data.get("role")
+    token = data.get("token")
+
+    if role not in ("instructor", "monitor"):
+        return jsonify({
+            "success": False,
+            "error": "Ungültige oder fehlende Sitzungsrolle."
+        }), 400
+
+    if not isinstance(token, str) or not token:
+        return jsonify({
+            "success": False,
+            "error": "Sitzungstoken fehlt. Bitte erneut der Sitzung beitreten."
+        }), 401
 
     with sessions_lock:
         session = sessions.get(session_id)
@@ -656,10 +699,27 @@ def finish_report_session(session_id):
                 "error": "Sitzung nicht gefunden."
             }), 404
 
-        if not session.get("ended"):
+        # Rolle und Token müssen zu einer tatsächlich reservierten
+        # Sitzungsverbindung gehören. Die Prüfung erfolgt auch dann, wenn
+        # die Sitzung bereits geschlossen wurde (idempotente Wiederholung).
+        connection = session.get("roles", {}).get(role)
+        stored_token = str(connection.get("token") or "") if connection else ""
+        if not stored_token or not secrets.compare_digest(stored_token, token):
             return jsonify({
                 "success": False,
-                "error": "Die Simulation ist noch nicht abgeschlossen."
+                "error": "Nicht autorisiert: Sitzungsrolle oder Token ist ungültig."
+            }), 403
+
+        # Die Auswertung darf erst nach den beiden vorgesehenen
+        # Abschlussbestätigungen endgültig geschlossen werden.
+        if not (
+            session.get("ended")
+            and session.get("instructor_confirmed_end")
+            and session.get("monitor_confirmed_end")
+        ):
+            return jsonify({
+                "success": False,
+                "error": "Die Simulation wurde noch nicht von beiden Beteiligten bestätigt."
             }), 409
 
         if session.get("closed"):
@@ -996,17 +1056,29 @@ def handle_simulation_end_confirm():
         both_confirmed = bool(session.get("instructor_confirmed_end"))
 
     if both_confirmed:
-        url = f"/auswertung/{client['session_id']}?role=monitor"
+        session_id = client["session_id"]
+        monitor_url = f"/auswertung/{session_id}?role=monitor"
+        instructor_url = f"/auswertung/{session_id}?role=instructor"
 
-        socketio.emit(
-            "simulation_report_ready",
-            {"url": url},
-            to=get_socket_room(client["session_id"])
-        )
+        # Jede Seite erhält ihre eigene Rolle. Das ist für die
+        # tokenbasierte Autorisierung auf der Auswertungsseite notwendig.
+        instructor_sids = [
+            sid
+            for sid, connected_client in list(socket_clients.items())
+            if connected_client.get("session_id") == session_id
+            and connected_client.get("role") == "instructor"
+        ]
+        for instructor_sid in instructor_sids:
+            socketio.emit(
+                "simulation_report_ready",
+                {"url": instructor_url},
+                to=instructor_sid
+            )
 
+        # Der Monitor navigiert über das ACK dieses Socket.IO-Events.
         return {
             "success": True,
-            "url": url
+            "url": monitor_url
         }
 
     return {
@@ -1068,62 +1140,108 @@ def handle_simulation_finish():
 # =========================================
 # SOCKET.IO: VERBINDUNG HERSTELLEN
 # =========================================
-def send_initial_monitor_state(
-    sid,
-    simulation_state,
-    pager_state,
-    ecg_records,
-    end_requested,
-    ended,
-    session_id,
-    role
-):
-    """
-    Überträgt den gespeicherten Zustand erst nach Abschluss
-    des Socket.IO-Verbindungsaufbaus.
+def send_initial_monitor_state(sid):
+    """Sendet einen frischen, autorisierten Sitzungsstand auf explizite Anfrage.
+
+    Der Snapshot wird erst nach dem abgeschlossenen Socket.IO-Connect vom
+    Client angefordert und unmittelbar vor dem Senden unter sessions_lock
+    gelesen. Die Emits bleiben innerhalb desselben Locks, damit ein parallel
+    eintreffendes Update nicht vor einem älteren Initial-Snapshot gesendet wird.
     """
 
-    # Dem Client Zeit geben, den Connect-Handshake abzuschließen.
-    socketio.sleep(0.1)
+    with sessions_lock:
+        client = socket_clients.get(sid)
 
-    # Zuerst den vollständigen Simulationszustand übertragen.
-    if simulation_state:
+        if not client:
+            return {
+                "success": False,
+                "error": "Socket-Verbindung nicht mehr vorhanden."
+            }
+
+        session_id = client.get("session_id")
+        role = client.get("role")
+        token = client.get("token")
+
+        if role not in ("instructor", "monitor"):
+            return {
+                "success": False,
+                "error": "Ungültige Sitzungsrolle."
+            }
+
+        session = sessions.get(session_id)
+        if not session:
+            return {
+                "success": False,
+                "error": "Sitzung nicht gefunden."
+            }
+
+        connection = session.get("roles", {}).get(role)
+        if not connection or connection.get("token") != token:
+            return {
+                "success": False,
+                "error": "Verbindung nicht mehr gültig."
+            }
+
+        connection["last_seen"] = current_time()
+
+        # Ausschließlich jetzt – nach der Client-Anfrage – den aktuellen
+        # Sitzungsstand lesen. Keine beim Connect vorab kopierten Snapshots.
+        simulation_state = deepcopy(session.get("simulation_state", {}))
+        pager_state = get_pager_state(session)
+        ecg_records = deepcopy(session.get("ecg_records", []))
+        end_requested = bool(session.get("end_requested"))
+        ended = bool(session.get("ended"))
+
+        # Die Reihenfolge der Initialdaten ist durch den Lock gegenüber
+        # simulation_update, pacer_control und weiteren Zustandsänderungen
+        # serialisiert.
+        if role == "instructor":
+            socketio.emit(
+                "simulation_state",
+                {
+                    "state": simulation_state,
+                    "has_state": bool(simulation_state)
+                },
+                to=sid
+            )
+
+        if simulation_state:
+            socketio.emit(
+                "simulation_update",
+                simulation_state,
+                to=sid
+            )
+
         socketio.emit(
-            "simulation_update",
-            simulation_state,
+            "pager_state",
+            pager_state,
             to=sid
         )
 
-    # Danach den Pagerstatus übertragen.
-    socketio.emit(
-        "pager_state",
-        pager_state,
-        to=sid
-    )
-
-    # Anschließend die gespeicherten EKG-Aufzeichnungen.
-    socketio.emit(
-        "ecg_history",
-        {"records": ecg_records},
-        to=sid
-    )
-
-    # Ein später beitretender Monitor muss den bereits ausgelösten
-    # Simulationsabschluss ebenfalls erhalten.
-    if role == "monitor" and ended:
         socketio.emit(
-            "simulation_report_ready",
-            {"url": f"/auswertung/{session_id}?role=monitor"},
+            "ecg_history",
+            {"records": ecg_records},
             to=sid
         )
-    elif role == "monitor" and end_requested:
-        socketio.emit(
-            "simulation_end_requested",
-            {"session_id": session_id, "late_join": True},
-            to=sid
-        )
+
+        if role == "monitor" and ended:
+            socketio.emit(
+                "simulation_report_ready",
+                {"url": f"/auswertung/{session_id}?role=monitor"},
+                to=sid
+            )
+        elif role == "monitor" and end_requested:
+            socketio.emit(
+                "simulation_end_requested",
+                {"session_id": session_id, "late_join": True},
+                to=sid
+            )
 
     print(f"Initialer Monitorzustand übertragen: {sid}")
+    return {
+        "success": True,
+        "has_state": bool(simulation_state)
+    }
 
 # =========================================
 # SOCKET.IO: VERBINDUNG HERSTELLEN
@@ -1161,40 +1279,19 @@ def handle_socket_connect(auth=None):
             "token": token
         }
 
-        # Gespeicherten Zustand kopieren.
-        simulation_state = deepcopy(
-            session.get("simulation_state", {})
-        )
-
-        pager_state = get_pager_state(session)
-
-        ecg_records = deepcopy(
-            session.get("ecg_records", [])
-        )
-        end_requested = bool(session.get("end_requested"))
-        ended = bool(session.get("ended"))
-
-    # Socket.IO-Raum betreten.
+    # Socket.IO-Raum betreten. Der Client fordert den Initialzustand erst
+    # nach seinem connect-Event explizit an; dadurch ist kein Timing-Delay nötig.
     join_room(get_socket_room(session_id))
-
-    sid = request.sid
-
-    # Initiale Daten erst nach Abschluss des Handshakes senden.
-    socketio.start_background_task(
-        send_initial_monitor_state,
-        sid,
-        simulation_state,
-        pager_state,
-        ecg_records,
-        end_requested,
-        ended,
-        session_id,
-        role
-    )
 
     print(f"Socket verbunden: {session_id} / {role}")
 
     return True
+
+@socketio.on("request_initial_state")
+def handle_request_initial_state():
+    """Initialisiert einen Client nach erfolgreichem Socket.IO-Connect."""
+    return send_initial_monitor_state(request.sid)
+
 
 # =========================================
 # SOCKET.IO: VERBINDUNG TRENNEN
@@ -1203,7 +1300,8 @@ def handle_socket_connect(auth=None):
 @socketio.on("disconnect")
 def handle_socket_disconnect():
 
-    client = socket_clients.pop(request.sid, None)
+    with sessions_lock:
+        client = socket_clients.pop(request.sid, None)
 
     if client:
         print(
@@ -1270,15 +1368,15 @@ def handle_simulation_update(data):
             data
         )
 
-        # Den aktuellen Stand für die Übertragung verwenden.
+        # Persistierung und Broadcast atomar serialisieren. So kann ein
+        # späteres Update nicht vor einem älteren Snapshot ausgesendet werden.
         outgoing_data = deepcopy(session["simulation_state"])
-
-    socketio.emit(
-        "simulation_update",
-        outgoing_data,
-        to=get_socket_room(session_id),
-        skip_sid=request.sid
-    )
+        socketio.emit(
+            "simulation_update",
+            outgoing_data,
+            to=get_socket_room(session_id),
+            skip_sid=request.sid
+        )
 
     return {"success": True}
 
@@ -1350,13 +1448,12 @@ def handle_pacer_control(data):
 
         session["simulation_state"]["pacer"] = pacer_state
         outgoing_data = deepcopy(session["simulation_state"])
-
-    socketio.emit(
-        "simulation_update",
-        outgoing_data,
-        to=get_socket_room(session_id),
-        skip_sid=request.sid
-    )
+        socketio.emit(
+            "simulation_update",
+            outgoing_data,
+            to=get_socket_room(session_id),
+            skip_sid=request.sid
+        )
     return {"success": True}
 
 # 12-KANAL-EKG: ZULÄSSIGE ABLEITUNGEN
@@ -1489,12 +1586,11 @@ def handle_ecg_record_save(data):
         records = session.setdefault("ecg_records", [])
         records.append(record)
         history = list(records)
-
-    socketio.emit(
-        "ecg_history",
-        {"records": history},
-        to=request.sid
-    )
+        socketio.emit(
+            "ecg_history",
+            {"records": history},
+            to=request.sid
+        )
 
     return {
         "success": True,
@@ -1760,14 +1856,15 @@ def handle_pager_skip(data=None):
             None
         )
 
-    # Erst Simulationszustand, dann Pagerstatus übertragen.
-    if simulation_state and monitor_sid:
-        socketio.emit(
-            "simulation_update",
-            simulation_state,
-            to=monitor_sid
-        )
+        # Zustand und dazugehörigen Broadcast gemeinsam serialisieren.
+        if simulation_state and monitor_sid:
+            socketio.emit(
+                "simulation_update",
+                simulation_state,
+                to=monitor_sid
+            )
 
+    # Pagerstatus frisch aus der Sitzung lesen und übertragen.
     broadcast_pager_state(session_id)
 
     print(f"Pagerphase übersprungen: {session_id}")
