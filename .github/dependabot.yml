@@ -1,7 +1,16 @@
-# For more details, see https://containers.dev/guide/dependabot
 version: 2
 updates:
-  - package-ecosystem: "devcontainers"
+  - package-ecosystem: "pip"
     directory: "/"
     schedule:
-      interval: weekly
+      interval: daily
+      time: "04:00"
+      timezone: "Europe/Berlin"
+    open-pull-requests-limit: 10
+    groups:
+      python-dependencies:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
