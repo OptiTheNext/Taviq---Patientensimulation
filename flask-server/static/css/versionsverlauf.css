@@ -191,7 +191,8 @@
     border-radius: 11px;
     background: #edf5f8;
     color: #43839d;
-    font-size: 17px;
+    font-size: 20px;
+    line-height: 1;
 }
 .version-feature-content h3 { margin: 1px 0 8px; }
 .version-feature-content ul { padding-left: 18px; }
@@ -201,5 +202,5 @@
 @media (max-width: 480px) {
     .version-release-mark { width: 52px; height: 52px; flex-basis: 52px; }
     .version-feature { grid-template-columns: 34px minmax(0, 1fr); gap: 11px; }
-    .version-feature-icon { width: 34px; height: 34px; font-size: 15px; }
+    .version-feature-icon { width: 34px; height: 34px; font-size: 18px; }
 }

@@ -3059,6 +3059,12 @@ function renderInstructorEvent(event) {
     category.textContent = event.category || "Dokumentation";
 
     const title = document.createElement("span");
+    title.className = "event-user-title";
+    // Freie Dozententitel bleiben unverändert; automatisch protokollierte
+    // Monitor-/Helferaktionen dürfen übersetzt werden.
+    if (event.actor !== "Monitor / Helferbedienung") {
+        title.dataset.noTranslate = "true";
+    }
     title.textContent = event.title || "";
 
     item.append(time, category, title);
@@ -3066,6 +3072,8 @@ function renderInstructorEvent(event) {
     if (event.note) {
 
         const note = document.createElement("span");
+        note.className = "event-user-note";
+        note.dataset.noTranslate = "true";
         note.textContent = event.note;
 
         item.append(note);

@@ -47,6 +47,11 @@ const monitorButton = document.getElementById("join-monitor");
 
 const instructorStatus = document.getElementById("instructor-status");
 const monitorStatus = document.getElementById("monitor-status");
+const languageSelect = document.getElementById("language-select");
+const languageSelectWrap = document.getElementById("language-select-wrap");
+const languageSelectCurrent = document.getElementById("language-select-current");
+const languageSelectMenu = document.getElementById("language-select-menu");
+const languageLockNote = document.getElementById("language-lock-note");
 
 
 // =========================================
@@ -84,6 +89,185 @@ function getTimeSince(timestamp) {
 
     return `Vor ${Math.floor(hours / 24)} Tagen`;
 }
+
+// =========================================
+// SPRACHAUSWAHL UND SIMULATIONS-SPERRUNG
+// =========================================
+
+function getLanguageMenuItems() {
+    return languageSelectMenu
+        ? Array.from(languageSelectMenu.querySelectorAll(".language-option"))
+        : [];
+}
+
+function closeLanguageMenu(returnFocus = false) {
+    if (!languageSelect || !languageSelectMenu) return;
+
+    languageSelectMenu.hidden = true;
+    languageSelect.classList.remove("is-open");
+    languageSelect.setAttribute("aria-expanded", "false");
+
+    if (returnFocus) languageSelect.focus();
+}
+
+function openLanguageMenu() {
+    if (!languageSelect || !languageSelectMenu || languageSelect.disabled) return;
+
+    languageSelectMenu.hidden = false;
+    languageSelect.classList.add("is-open");
+    languageSelect.setAttribute("aria-expanded", "true");
+
+    const selectedItem = getLanguageMenuItems().find(item => {
+        return item.dataset.language === window.TaviqI18n?.getLanguage();
+    });
+
+    (selectedItem || getLanguageMenuItems()[0])?.focus();
+}
+
+function updateLanguageControls() {
+    if (!window.TaviqI18n) return;
+
+    const language = window.TaviqI18n.getLanguage();
+    const locked = window.TaviqI18n.isLocked();
+
+    if (languageSelect && languageSelectMenu) {
+        // Optionen werden zentral aus i18n.js bezogen. Neue Sprachen müssen
+        // dadurch später nicht direkt in dieser Startseitenlogik ergänzt werden.
+        const availableLanguages = window.TaviqI18n.getAvailableLanguages?.() || [
+            { code: "de", label: "🇩🇪 Deutsch", locale: "de-DE" },
+            { code: "en", label: "🇬🇧 English", locale: "en-GB" }
+        ];
+        const currentCodes = getLanguageMenuItems().map(item => item.dataset.language);
+        const availableCodes = availableLanguages.map(item => item.code);
+
+        if (currentCodes.join("|") !== availableCodes.join("|")) {
+            languageSelectMenu.replaceChildren();
+
+            availableLanguages.forEach(item => {
+                const option = document.createElement("button");
+                option.type = "button";
+                option.className = "language-option";
+                option.dataset.language = item.code;
+                option.setAttribute("role", "menuitemradio");
+                option.setAttribute("aria-checked", "false");
+
+                const label = document.createElement("span");
+                label.className = "language-option-label";
+                label.textContent = item.label;
+
+                const check = document.createElement("span");
+                check.className = "language-option-check";
+                check.setAttribute("aria-hidden", "true");
+                check.textContent = "✓";
+
+                option.append(label, check);
+                languageSelectMenu.appendChild(option);
+            });
+        }
+
+        const selectedLanguage = availableLanguages.find(item => item.code === language)
+            || availableLanguages[0];
+
+        if (selectedLanguage && languageSelectCurrent) {
+            languageSelectCurrent.textContent = selectedLanguage.label;
+            languageSelect.setAttribute("aria-label", `Sprache: ${selectedLanguage.label}`);
+        }
+
+        getLanguageMenuItems().forEach(item => {
+            const selected = item.dataset.language === language;
+            item.classList.toggle("is-selected", selected);
+            item.setAttribute("aria-checked", selected ? "true" : "false");
+        });
+
+        languageSelect.disabled = locked;
+        languageSelect.setAttribute("aria-disabled", locked ? "true" : "false");
+
+        if (locked) closeLanguageMenu();
+    }
+
+    if (languageLockNote) {
+        languageLockNote.hidden = !locked;
+    }
+}
+
+function refreshLanguageLock(availableSessions) {
+    const lock = window.TaviqI18n?.getLock();
+    if (lock && Array.isArray(availableSessions)) {
+        const stillExists = availableSessions.some(session => {
+            return String(session.id) === String(lock.sessionId);
+        });
+
+        // Die Sperre bleibt bestehen, solange die zugehörige Simulation offen ist.
+        // Nach dem gemeinsamen Abschluss wird die Sitzung aus der Liste entfernt.
+        if (!stillExists) window.TaviqI18n.unlockLanguage();
+    }
+
+    updateLanguageControls();
+}
+
+if (languageSelect && languageSelectMenu) {
+    languageSelect.addEventListener("click", () => {
+        if (languageSelectMenu.hidden) {
+            openLanguageMenu();
+        } else {
+            closeLanguageMenu();
+        }
+    });
+
+    languageSelect.addEventListener("keydown", event => {
+        if (["ArrowDown", "ArrowUp", "Enter", " "].includes(event.key)) {
+            event.preventDefault();
+            openLanguageMenu();
+        } else if (event.key === "Escape") {
+            closeLanguageMenu();
+        }
+    });
+
+    languageSelectMenu.addEventListener("click", event => {
+        const option = event.target.closest(".language-option");
+        if (!option || languageSelect.disabled) return;
+
+        const changed = window.TaviqI18n?.setLanguage(option.dataset.language);
+        if (!changed) updateLanguageControls();
+        closeLanguageMenu(true);
+    });
+
+    languageSelectMenu.addEventListener("keydown", event => {
+        const items = getLanguageMenuItems();
+        if (!items.length) return;
+
+        const currentIndex = items.indexOf(document.activeElement);
+        let nextIndex = currentIndex;
+
+        if (event.key === "ArrowDown") nextIndex = (currentIndex + 1) % items.length;
+        else if (event.key === "ArrowUp") nextIndex = (currentIndex - 1 + items.length) % items.length;
+        else if (event.key === "Home") nextIndex = 0;
+        else if (event.key === "End") nextIndex = items.length - 1;
+        else if (event.key === "Escape") {
+            event.preventDefault();
+            closeLanguageMenu(true);
+            return;
+        } else if (event.key === "Tab") {
+            closeLanguageMenu();
+            return;
+        } else {
+            return;
+        }
+
+        event.preventDefault();
+        items[nextIndex]?.focus();
+    });
+
+    document.addEventListener("pointerdown", event => {
+        if (languageSelectWrap && !languageSelectWrap.contains(event.target)) {
+            closeLanguageMenu();
+        }
+    });
+}
+
+updateLanguageControls();
+window.addEventListener("taviq-language-change", updateLanguageControls);
+window.addEventListener("taviq-language-lock-change", updateLanguageControls);
 
 function showModal(modal) {
     modal.classList.add("show");
@@ -152,6 +336,7 @@ function loadSessions(options = {}) {
                         Array.isArray(freshSessions)
                     ) {
                         sessions = freshSessions;
+                        refreshLanguageLock(freshSessions);
                         renderSessions();
 
                         if (selectedSession) {
@@ -239,16 +424,16 @@ function updateSessionCard(card, session) {
             <button type="button" class="session-delete-btn"
                 data-delete-session-id="${escapeHTML(session.id)}"
                 title="Simulation schließen"
-                aria-label="Simulation ${escapeHTML(session.name)} schließen">×</button>
+                aria-label="Simulation schließen">×</button>
         ` : ""}
         <div class="session-top">
             <div>
-                <h4 class="session-title">${escapeHTML(session.name)}</h4>
+                <h4 class="session-title" data-no-translate>${escapeHTML(session.name)}</h4>
                 <div class="session-meta">${escapeHTML(session.id)} · ${getTimeSince(session.created_at)}</div>
             </div>
             ${statusBadge}
         </div>
-        ${session.description ? `<p class="session-description">${escapeHTML(session.description)}</p>` : ""}
+        ${session.description ? `<p class="session-description" data-no-translate>${escapeHTML(session.description)}</p>` : ""}
         <div class="session-divider"></div>
         <div class="role-status-list">
             <div class="session-role">
@@ -268,8 +453,13 @@ function updateSessionCard(card, session) {
         </button>
     `;
 
-    // Bei unveränderten Daten die inneren Elemente ebenfalls unangetastet lassen.
-    if (card.innerHTML !== content) card.innerHTML = content;
+    // Den deutschen Quellinhalt separat vergleichen: Das Sprachsystem übersetzt
+    // die sichtbaren Textknoten, darf aber das Polling nicht zu einem Neuaufbau
+    // der Karten bei jedem Abruf zwingen.
+    if (card.dataset.sourceContent !== content) {
+        card.innerHTML = content;
+        card.dataset.sourceContent = content;
+    }
 }
 
 // =========================================
@@ -490,6 +680,9 @@ async function joinSession(role) {
                 `simulation:${sessionId}:token`,
                 result.token
             );
+            // Die Sprache ist ab dem Beitritt bis zum endgültigen Sitzungsabschluss gesperrt.
+            window.TaviqI18n?.lockForSession(sessionId);
+            updateLanguageControls();
         } catch (storageError) {
             // Ohne gespeichertes Token wäre die Zielseite nicht nutzbar.
             // Deshalb die soeben reservierte Rolle bestmöglich zurückgeben.

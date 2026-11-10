@@ -79,6 +79,7 @@
     window.SIMULATION_REPORT = {{ report_data | tojson }};
     window.REPORT_SESSION_ID = {{ report_session_id | tojson }};
     window.REPORT_ROLE = {{ report_role | tojson }};
+    window.TaviqI18n?.lockForSession(window.REPORT_SESSION_ID);
 </script>
 <script src="{{ url_for('static', filename='js/auswertung.js') }}"></script>
 {% endblock %}

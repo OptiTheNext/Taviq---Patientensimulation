@@ -23,7 +23,7 @@
 
         return Number.isNaN(date.getTime())
             ? "—"
-            : date.toLocaleString("de-DE");
+            : date.toLocaleString(window.TaviqI18n?.locale?.() || "de-DE");
     }
 
     function isValidNumber(value) {
@@ -173,9 +173,15 @@
     // =====================================
 
     if (el("report-subtitle")) {
-        el("report-subtitle").textContent =
-            session.description ||
-            "Abgeschlossene LP15-Patientensimulation";
+        const subtitle = el("report-subtitle");
+        if (session.description) {
+            // Vom Nutzer eingetragene Szenariobeschreibungen bleiben unverändert.
+            subtitle.dataset.noTranslate = "true";
+            subtitle.textContent = session.description;
+        } else {
+            subtitle.removeAttribute("data-no-translate");
+            subtitle.textContent = "Abgeschlossene LP15-Patientensimulation";
+        }
     }
 
     const metaContainer = el("report-meta");
@@ -197,6 +203,7 @@
 
             const content = document.createElement("strong");
             content.textContent = value;
+            if (label === "Sitzung") content.dataset.noTranslate = "true";
 
             card.append(title, content);
             metaContainer.append(card);
@@ -445,6 +452,11 @@
 
                 const cell = document.createElement("td");
                 cell.textContent = value;
+                if (index === 4 || (index === 3 && event.actor !== "Monitor / Helferbedienung")) {
+                    // Freie Dozententitel und Freitextnotizen bleiben unverändert.
+                    // Automatisch protokollierte Monitoraktionen werden übersetzt.
+                    cell.dataset.noTranslate = "true";
+                }
 
                 // Kategorie farblich hervorheben
 

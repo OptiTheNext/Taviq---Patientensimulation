@@ -38,6 +38,9 @@
     <!-- Bootstrap JavaScript -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
 
+    <!-- Zentrale Sprachverwaltung (Deutsch als Rückfallsprache) -->
+    <script src="{{ url_for('static', filename='js/i18n.js') }}"></script>
+
     <!-- Seitenspezifisches JavaScript -->
     {% block scripts %}{% endblock %}
 

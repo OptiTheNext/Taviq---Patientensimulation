@@ -1,406 +1,184 @@
-# TAVIQ -- Patientensimulation
+<p align="center">
+  <img src="assets/taviq.ico" alt="TAVIQ App-Logo" width="104">
+</p>
 
-**TAVIQ** ist eine webbasierte Patientensimulationsumgebung für die Aus-
-und Weiterbildung. Sie verbindet eine Dozentensteuerung, eine
-interaktive LIFEPAK-15-Monitorsimulation und eine strukturierte
-Auswertung in einer gemeinsamen Anwendung.
+<h1 align="center">TAVIQ</h1>
 
-> **Wichtiger Hinweis:** TAVIQ ist eine Trainings- und
-> Simulationssoftware. Sie ist kein Medizinprodukt und darf nicht zur
-> Überwachung, Diagnose oder Behandlung realer Patientinnen und
-> Patienten eingesetzt werden. Die dargestellten Werte, Kurven und
-> Gerätefunktionen sind simuliert.
+<p align="center">
+  <strong>Patientensimulation. Klar gesteuert. Gemeinsam ausgewertet.</strong>
+</p>
 
-------------------------------------------------------------------------
+<p align="center">
+  Eine Trainingsumgebung für interaktive Patientenszenarien – von der Steuerung durch den Dozenten bis zur gemeinsamen Nachbesprechung.
+</p>
 
-## Inhaltsverzeichnis
+---
 
--   [Funktionsumfang](#funktionsumfang)
--   [So läuft eine Simulation ab](#so-läuft-eine-simulation-ab)
--   [Systemvoraussetzungen](#systemvoraussetzungen)
--   [TAVIQ starten](#taviq-starten)
-    -   [Portable Windows-App](#portable-windows-app)
-    -   [Start aus dem Quellcode](#start-aus-dem-quellcode)
--   [Windows-EXE erstellen](#windows-exe-erstellen)
--   [Verwendung im lokalen Netzwerk](#verwendung-im-lokalen-netzwerk)
--   [Projektstruktur](#projektstruktur)
--   [Protokolle und Sitzungsdaten](#protokolle-und-sitzungsdaten)
--   [Fehlerbehebung](#fehlerbehebung)
--   [Entwicklung und Mitarbeit](#entwicklung-und-mitarbeit)
--   [Lizenz und Hinweise](#lizenz-und-hinweise)
+## Ein Szenario. Zwei Perspektiven. Eine Auswertung.
 
-------------------------------------------------------------------------
+TAVIQ verbindet drei Bereiche in einer Anwendung:
 
-## Funktionsumfang
+- **Dozentensteuerung:** Vitalwerte, EKG, Kurven, Reanimationssituationen und Ereignisse gezielt steuern.
+- **Monitorsimulation:** Eine interaktive, an den LIFEPAK 15 angelehnte Monitoroberfläche für Teilnehmende.
+- **Auswertung:** Den Simulationsverlauf, dokumentierte Maßnahmen und wichtige Ereignisse gemeinsam nachvollziehen.
 
-### Sitzungsverwaltung
+## Was TAVIQ möglich macht
 
--   Zentrale Startseite als Einstieg in die Simulation.
--   Simulationssitzungen erstellen, anzeigen und verwalten.
--   Getrennte Rollen für Dozent und Monitor/Teilnehmende.
--   Verbindung der Ansichten über Flask-Socket.IO in Echtzeit.
-
-### Dozentensteuerung
-
--   Herzfrequenz, Blutdruck, Atemfrequenz, etCO₂ und SpO₂ einstellen.
--   Vitalwerte und Kurven gezielt ein- und ausblenden.
--   EKG-Konfiguration mit verschiedenen Ableitungs- und
-    Pathologieoptionen.
--   etCO₂-Kurvenformen und zugehörige Pathologien konfigurieren.
--   Reanimationsrhythmus und Maßnahmen steuern und dokumentieren.
--   Ereignisse und freie Beobachtungen während der Simulation erfassen.
--   Pager-Alarmierung mit Einsatzinformationen und Zeitsteuerung.
--   SpO₂-Sensorstatus simulieren. Bei einem losen Sensor wird ein
-    entsprechender Alarmzustand dargestellt.
-
-### LIFEPAK-15-Monitorsimulation
-
--   Monitoroberfläche in Anlehnung an einen LIFEPAK 15.
--   Darstellung physiologischer Vitalwerte und Kurven.
--   Simulierte EKG-Darstellung einschließlich 6-Kanal- und
-    12-Kanal-Funktionen.
--   Simulierte Defibrillation und Schrittmacher-/Pacer-Funktionen.
--   Alarm- und Gerätezustände passend zum Simulationsablauf.
-
-### Auswertung und Dokumentation
-
--   Zeitlicher Verlauf der Simulation.
--   Dokumentierte Ereignisse und Maßnahmen.
--   Erfassung relevanter Reanimations- und AED-Aktionen, soweit diese im
-    Simulationsablauf ausgelöst werden.
--   Grafische Darstellung aufgezeichneter Vitalparameter und Kurven.
--   Nachbesprechung anhand des dokumentierten Simulationsverlaufs.
-
-### Desktop-Version
-
--   Start als portable Windows-Anwendung in einem eigenen Fenster.
--   Der lokale Webserver wird beim Start automatisch gestartet.
--   Die Startseite zeigt die Netzwerkadresse für weitere Geräte im
-    selben WLAN/LAN an.
--   Protokolldateien werden automatisch geschrieben.
-
-------------------------------------------------------------------------
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🎛️ Szenarien steuern</h3>
+      Vitalparameter verändern, Kurven ein- und ausblenden, EKG-Pathologien konfigurieren und Ereignisse dokumentieren.
+    </td>
+    <td width="50%" valign="top">
+      <h3>🫀 Monitor erleben</h3>
+      Simulierte Vitalwerte, EKG-Darstellungen inklusive 6- und 12-Kanal-Funktionen, Alarme sowie Defibrillator- und Pacer-Funktionen.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>📝 Maßnahmen nachvollziehen</h3>
+      Reanimations- und AED-Aktionen sowie weitere dokumentierte Ereignisse im zeitlichen Verlauf erfassen.
+    </td>
+    <td width="50%" valign="top">
+      <h3>📊 Gemeinsam auswerten</h3>
+      Kurvenverläufe und Ereignisse übersichtlich betrachten – als Grundlage für eine strukturierte Nachbesprechung.
+    </td>
+  </tr>
+</table>
 
 ## So läuft eine Simulation ab
 
-1.  **TAVIQ starten:** Die Startseite im Desktopfenster oder Browser
-    öffnen.
-2.  **Sitzung anlegen:** Eine neue Simulationssitzung erstellen.
-3.  **Dozent verbinden:** Die Dozentenansicht für die Sitzung öffnen.
-4.  **Monitor verbinden:** Auf dem Monitor-PC oder einem Tablet die
-    angezeigte Netzwerkadresse öffnen und der Sitzung als
-    Monitor/Teilnehmende beitreten.
-5.  **Szenario steuern:** Vitalparameter, Kurven, EKG-Pathologien,
-    Reanimationszustände und Ereignisse über die Dozentenansicht
-    verändern.
-6.  **Simulation beenden:** Die Simulation über den vorgesehenen
-    Abschlussablauf beenden.
-7.  **Auswertung nutzen:** Den dokumentierten Verlauf und die Ereignisse
-    gemeinsam nachbesprechen.
-
-Die Dozenten- und Monitoransicht müssen während einer gemeinsamen
-Simulation mit demselben Sitzungsraum verbunden sein.
-
-------------------------------------------------------------------------
-
-## Systemvoraussetzungen
-
-### Für die normale Nutzung mit der portablen Windows-App
-
--   Windows 10 oder Windows 11.
--   Microsoft Edge WebView2 Runtime.
--   Netzwerkverbindung, wenn weitere Geräte teilnehmen sollen.
--   Freier TCP-Port **5000** auf dem Dozenten-PC.
-
-Auf dem Ziel-PC ist für die portable EXE keine separate
-Python-Installation erforderlich.
-
-### Für Entwicklung und Erstellung der Windows-EXE
-
--   Windows 10 oder Windows 11.
--   Python **3.12** inklusive Python Launcher (`py`).
--   Internetverbindung beim ersten Einrichten des Build-Umfelds, damit
-    Python-Pakete geladen werden können.
-
-------------------------------------------------------------------------
+1. **Sitzung erstellen** – TAVIQ auf dem Dozenten-PC starten und eine neue Sitzung anlegen.
+2. **Teilnehmende verbinden** – Die Dozentenansicht und die Monitoransicht derselben Sitzung öffnen.
+3. **Szenario durchführen** – Vitalwerte, Kurven und Ereignisse über die Dozentensteuerung verändern.
+4. **Gemeinsam auswerten** – Den aufgezeichneten Verlauf und die dokumentierten Maßnahmen nachbesprechen.
 
 ## TAVIQ starten
 
-### Portable Windows-App
+<details open>
+  <summary><strong>Portable Windows-App – empfohlen</strong></summary>
 
-1.  Den bereitgestellten TAVIQ-Ordner bzw. die portable Anwendung auf
-    den Dozenten-PC kopieren.
-2.  `TAVIQ.exe` per Doppelklick starten.
-3.  Das TAVIQ-Fenster öffnet sich. Der lokale Server läuft im
-    Hintergrund.
-4.  Die auf der Startseite angezeigte LAN-Adresse kann auf weiteren
-    Geräten im selben Netzwerk geöffnet werden.
+  1. Den bereitgestellten TAVIQ-Ordner auf den Dozenten-PC kopieren.
+  2. `TAVIQ.exe` per Doppelklick starten.
+  3. Eine Sitzung auf der Startseite erstellen.
+  4. Die angezeigte Netzwerkadresse auf den weiteren Geräten im selben WLAN oder LAN öffnen.
 
-Beim Schließen des Desktopfensters wird TAVIQ beendet.
+  Der lokale Server startet automatisch. Auf dem Ziel-PC ist keine separate Python-Installation erforderlich.
+</details>
 
-### Start aus dem Quellcode
+<details>
+  <summary><strong>Start aus dem Quellcode</strong></summary>
 
-Die folgenden Befehle werden in einer Eingabeaufforderung oder
-PowerShell im Projekt-Hauptverzeichnis ausgeführt.
+  Voraussetzung: Windows 10 oder 11 sowie Python 3.12 inklusive Python Launcher (`py`).
 
-**1. Virtuelle Python-Umgebung erstellen und aktivieren**
+  Im Projekt-Hauptverzeichnis ausführen:
 
-``` bat
-py -3.12 -m venv .venv
-.venv\Scripts\activate
-```
+  **1. Virtuelle Umgebung erstellen und aktivieren**
 
-**2. Abhängigkeiten installieren**
+  ```powershell
+  py -3.12 -m venv .venv
+  .venv\Scripts\activate
+  ```
 
-``` bat
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-```
+  **2. Abhängigkeiten installieren**
 
-**3. Desktopmodus starten**
+  ```powershell
+  python -m pip install --upgrade pip
+  python -m pip install -r requirements.txt
+  ```
 
-``` bat
-python desktop_launcher.py
-```
+  **3. TAVIQ starten**
 
-Der Desktopmodus startet den Server und öffnet TAVIQ in einem eigenen
-Fenster.
+  ```powershell
+  python desktop_launcher.py
+  ```
 
-**Alternative: Server direkt starten**
+  Alternativ lässt sich nur der Server starten:
 
-``` bat
-python flask-server\main.py
-```
+  ```powershell
+  python flask-server\main.py
+  ```
 
-Danach ist TAVIQ lokal unter `http://127.0.0.1:5000/` erreichbar. Im
-Netzwerk kann die Anwendung über die IP-Adresse des Rechners und Port
-5000 aufgerufen werden.
+  Anschließend ist TAVIQ lokal unter `http://127.0.0.1:5000/` erreichbar.
+</details>
 
-------------------------------------------------------------------------
+## Was du benötigst
 
-## Windows-EXE erstellen
+| Für die Nutzung | Für Entwicklung und Build |
+|---|---|
+| Windows 10 oder 11 | Windows 10 oder 11 |
+| Microsoft Edge WebView2 Runtime | Python 3.12 und Python Launcher (`py`) |
+| TCP-Port 5000 verfügbar | Internetverbindung für die Ersteinrichtung |
 
-Die EXE muss auf einem Windows-System gebaut werden. PyInstaller
-erstellt mit diesem Projekt keine native Windows-Anwendung aus einer
-Linux- oder Codespaces-Umgebung.
+Für die Verbindung weiterer Geräte müssen sich alle Geräte im selben WLAN oder LAN befinden. Auf dem Dozenten-PC muss eingehender Netzwerkverkehr für TCP-Port **5000** im privaten Netzwerk erlaubt sein.
 
-1.  Python 3.12 installieren. Darauf achten, dass der Python Launcher
-    `py` verfügbar ist.
-2.  Das vollständige Projektverzeichnis öffnen.
-3.  `build_windows.bat` per Doppelklick starten.
-4.  Den Build abwarten. Das Skript erstellt bei Bedarf eine isolierte
-    Build-Umgebung (`.build-venv`) und installiert die benötigten
-    Pakete.
-5.  Nach erfolgreichem Build liegt die Anwendung hier:
+> **Tipp:** Die benötigte Netzwerkadresse wird direkt auf der TAVIQ-Startseite angezeigt.
 
-``` text
+## Windows-App selbst erstellen
+
+Die portable EXE wird unter Windows gebaut:
+
+1. Das vollständige Projektverzeichnis auf einem Windows-PC öffnen.
+2. `build_windows.bat` per Doppelklick starten.
+3. Den Build abwarten.
+
+Die fertige Anwendung liegt anschließend hier:
+
+```text
 dist\TAVIQ.exe
 ```
 
-Die Build-Datei verwendet PyInstaller über `python -m PyInstaller`.
-Dadurch wird PyInstaller aus der aktivierten Build-Umgebung aufgerufen.
+Der erste Build benötigt eine Internetverbindung. Auf dem späteren Ziel-PC werden weder Python noch pip benötigt. Die WebView2 Runtime muss vorhanden sein.
 
-Die fertige portable EXE kann auf einen Windows-PC kopiert werden. Auf
-dem Ziel-PC werden weder Python noch pip benötigt. WebView2 muss
-vorhanden sein.
+## Hilfe bei Problemen
 
-**Hinweis:** Der erste Build benötigt eine Internetverbindung. Spätere
-Builds können die bereits eingerichtete virtuelle Build-Umgebung
-wiederverwenden.
+| Problem | Das kannst du prüfen |
+|---|---|
+| TAVIQ startet nicht | `Logs\taviq.log` öffnen. |
+| Tablet oder zweiter PC verbindet sich nicht | WLAN/LAN, IP-Adresse und Windows-Firewall prüfen. |
+| Sitzung wird nicht angezeigt | Prüfen, ob beide Ansichten derselben Sitzung beigetreten sind. |
+| Port 5000 ist belegt | Prüfen, ob eine andere Anwendung den Port verwendet. |
+| Desktopfenster öffnet sich nicht | Microsoft Edge WebView2 Runtime installieren. |
+| Build schlägt fehl | Internetverbindung und Python-3.12-Installation prüfen; danach `build_windows.bat` erneut starten. |
 
-------------------------------------------------------------------------
+Weitere technische Hinweise findest du in `DESKTOP-WINDOWS-README.md`. Bei Fehlerberichten hilft zusätzlich die Protokolldatei `Logs\taviq.log`.
 
-## Verwendung im lokalen Netzwerk
+## Für Entwickler
 
-TAVIQ startet den Server auf Port **5000** und bindet ihn an die
-Netzwerkschnittstellen des Dozenten-PCs.
+TAVIQ basiert auf Python, Flask und Flask-Socket.IO. Die Benutzeroberfläche liegt in `flask-server/templates/` und `flask-server/static/`.
 
-Damit Tablets oder andere Rechner teilnehmen können:
+Wichtige Projektdateien:
 
--   Alle Geräte müssen sich im selben WLAN oder LAN befinden.
--   Auf dem Dozenten-PC muss eingehender Netzwerkverkehr für TAVIQ bzw.
-    TCP-Port 5000 im privaten Netzwerk erlaubt sein.
--   Die auf der TAVIQ-Startseite angezeigte IP-Adresse auf dem weiteren
-    Gerät im Browser öffnen.
--   Dozent und Monitor müssen derselben Simulationssitzung beitreten.
-
-Beispiel:
-
-``` text
-http://192.168.1.25:5000
-```
-
-Die Beispieladresse ist durch die tatsächlich angezeigte IP-Adresse des
-Dozenten-PCs zu ersetzen.
-
-**Netzwerkhinweise** - Port 5000 darf nicht bereits von einer anderen
-Anwendung verwendet werden. - Die IP-Adresse kann sich je nach Router
-und DHCP-Konfiguration ändern. Eine DHCP-Reservierung im Router kann
-eine gleichbleibende Adresse ermöglichen. - TAVIQ ist für den lokalen
-Trainingsbetrieb vorgesehen. Den Server nicht ungeschützt ins
-öffentliche Internet freigeben.
-
-------------------------------------------------------------------------
-
-## Projektstruktur
-
-``` text
+```text
 TAVIQ/
-├── assets/
-│   └── taviq.ico                 # Anwendungssymbol
+├── assets/                 # Anwendungssymbol
 ├── flask-server/
-│   ├── main.py                  # Flask-/Socket.IO-Backend und Sitzungslogik
-│   ├── templates/               # HTML-/Jinja-Seiten
-│   └── static/
-│       ├── css/                 # Gestaltung
-│       ├── js/                  # Clientseitige Logik
-│       └── img/                 # Bilder und Symbole
-├── Logs/                        # Laufzeitprotokolle (werden erzeugt)
-├── desktop_launcher.py          # Desktopstart, Serverstart und Logging
-├── build_windows.bat            # Windows-Build
-├── TAVIQ.spec                   # PyInstaller-Konfiguration
-├── requirements.txt             # Python-Abhängigkeiten
-├── DESKTOP-WINDOWS-README.md    # Ergänzende Hinweise zum Desktop-Build
-└── README.md                    # Diese Dokumentation
+│   ├── main.py             # Backend und Sitzungsverwaltung
+│   ├── templates/          # HTML-/Jinja-Seiten
+│   └── static/             # CSS, JavaScript und Bilder
+├── Logs/                   # Laufzeitprotokolle
+├── desktop_launcher.py     # Desktopstart und Serverstart
+├── build_windows.bat       # Windows-Build
+├── TAVIQ.spec              # PyInstaller-Konfiguration
+└── requirements.txt        # Python-Abhängigkeiten
 ```
 
-### Wichtige Dateien
+Vor einer Veröffentlichung sollten insbesondere Sitzungsablauf, Verbindung beider Rollen, Monitorsteuerung, Simulationsende und Auswertung gemeinsam getestet werden.
 
-  -----------------------------------------------------------------------
-  Datei/Ordner                        Aufgabe
-  ----------------------------------- -----------------------------------
-  `flask-server/main.py`              Backend, HTTP-Routen,
-                                      Sitzungsverwaltung und
-                                      Socket.IO-Ereignisse
+## Sicherheit und Lizenz
 
-  `flask-server/templates/`           Seitenstruktur und HTML-Vorlagen
+TAVIQ ist ausschließlich für Training und Simulation vorgesehen.
 
-  `flask-server/static/js/`           Monitor-, Dozenten-, EKG-, Audio-
-                                      und Auswertungslogik
+**TAVIQ ist kein Medizinprodukt.** Die dargestellten Werte, Kurven und Gerätefunktionen sind simuliert. Die Anwendung darf nicht zur Überwachung, Diagnose oder Behandlung realer Patientinnen und Patienten eingesetzt werden.
 
-  `flask-server/static/css/`          Layout und visuelle Gestaltung
+TAVIQ ist nicht mit dem Hersteller des LIFEPAK 15 verbunden und wird von diesem weder freigegeben noch zertifiziert.
 
-  `desktop_launcher.py`               Startet den Server und das native
-                                      Desktopfenster
+Die Nutzungsbedingungen findest du in der Datei [`LICENSE`](LICENSE). Weitere Hinweise: [`SECURITY.md`](SECURITY.md) · [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
 
-  `requirements.txt`                  Python-Pakete und Versionen
+---
 
-  `build_windows.bat`                 Erstellt die portable Windows-EXE
-  -----------------------------------------------------------------------
-
-------------------------------------------------------------------------
-
-## Protokolle und Sitzungsdaten
-
-### Logs
-
-Im Desktopmodus legt TAVIQ den Ordner `Logs` neben der EXE an und
-schreibt dort:
-
-``` text
-Logs\taviq.log
-```
-
-Die Protokolldatei wird automatisch rotiert, sobald sie eine definierte
-Größe erreicht. Mehrere ältere Logdateien bleiben erhalten. Falls das
-Programmverzeichnis nicht beschreibbar ist, verwendet TAVIQ unter
-Windows ersatzweise den lokalen AppData-Bereich des Benutzers.
-
-Bei Startproblemen oder unerwartetem Verhalten ist `taviq.log` die erste
-Anlaufstelle.
-
-### Sitzungsdaten
-
-Die aktuelle Sitzungsverwaltung hält aktive Sitzungen und zugehörige
-Laufzeitdaten im Arbeitsspeicher. Diese Daten sind nicht als dauerhafte
-Datenbank ausgelegt. Beim Beenden des Servers gehen noch vorhandene
-flüchtige Sitzungsdaten verloren.
-
-Für wichtige Trainingsdurchläufe sollte die vorgesehene Auswertungs- und
-Dokumentationsfunktion verwendet werden. Logs sind technische
-Diagnoseprotokolle und kein Ersatz für die Simulationsauswertung.
-
-------------------------------------------------------------------------
-
-## Fehlerbehebung
-
-  -----------------------------------------------------------------------
-  Problem                             Mögliche Ursache und Lösung
-  ----------------------------------- -----------------------------------
-  `py` wird nicht erkannt             Python 3.12 inklusive Python
-                                      Launcher installieren. Danach eine
-                                      neue Eingabeaufforderung öffnen.
-
-  Python 3.12 wird nicht gefunden     Prüfen, ob `py -3.12 --version`
-                                      eine Versionsnummer ausgibt.
-
-  `pyinstaller` wird nicht gefunden   Die Build-Datei muss PyInstaller
-                                      über `python -m PyInstaller`
-                                      starten. Build-Umgebung erneut
-                                      aufbauen lassen und die aktuelle
-                                      `build_windows.bat` verwenden.
-
-  Build bricht beim Installieren ab   Internetverbindung prüfen. Danach
-                                      `build_windows.bat` erneut starten.
-
-  TAVIQ startet nicht                 `Logs\taviq.log` prüfen. Bei
-                                      Quellcode-Start zusätzlich die
-                                      Meldungen im Terminal beachten.
-
-  Port 5000 ist belegt                Die andere Anwendung beenden oder
-                                      den Portkonflikt gezielt beheben.
-
-  Tablet erreicht TAVIQ nicht         WLAN-Verbindung, angezeigte
-                                      IP-Adresse und Windows-Firewall
-                                      prüfen. Beide Geräte müssen im
-                                      selben Netzwerk sein.
-
-  Windows-Firewall fragt nach Zugriff Zugriff für private Netzwerke
-                                      erlauben, wenn Geräte im lokalen
-                                      Trainingsnetzwerk verbinden sollen.
-
-  Desktopfenster öffnet sich nicht    Prüfen, ob die Microsoft Edge
-                                      WebView2 Runtime installiert ist.
-
-  Sitzung wird nicht angezeigt oder   Prüfen, ob Dozent und Monitor
-  Verbindung bricht ab                dieselbe Sitzungs-ID verwenden und
-                                      der Server auf dem Dozenten-PC noch
-                                      läuft.
-  -----------------------------------------------------------------------
-
-------------------------------------------------------------------------
-
-## Entwicklung und Mitarbeit
-
-Änderungen sollten möglichst direkt an den Quelldateien vorgenommen
-werden. Die Windows-EXE wird anschließend aus diesem Quellstand neu
-erstellt.
-
-Empfohlener Ablauf:
-
-1.  Vor Änderungen eine Sicherung oder einen Git-Commit erstellen.
-2.  Änderungen gezielt in Backend, HTML, JavaScript oder CSS vornehmen.
-3.  Die Anwendung zunächst aus dem Quellcode starten und testen.
-4.  Den vollständigen Simulationsablauf prüfen: Sitzung erstellen, beide
-    Rollen verbinden, Vitalwerte und Ereignisse steuern, Simulation
-    beenden und Auswertung kontrollieren.
-5.  Bei Änderungen am Desktopstart oder Build zusätzlich die portable
-    EXE testen.
-
-Bei Fehlerberichten möglichst die Schritte zur Reproduktion, die
-verwendete TAVIQ-Version und relevante Ausschnitte aus `Logs\taviq.log`
-angeben. Vor dem Teilen von Logs prüfen, ob sie Informationen enthalten,
-die nicht weitergegeben werden sollen.
-
-------------------------------------------------------------------------
-
-## Lizenz und Hinweise
-
-Die Lizenzbedingungen stehen in der Datei [`LICENSE`](LICENSE).
-Ergänzende Informationen finden sich in [`SECURITY.md`](SECURITY.md) und
-[`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
-
-TAVIQ dient ausschließlich der Aus- und Weiterbildung in einer
-kontrollierten Simulationsumgebung. Die Bedienoberfläche orientiert sich
-teilweise an realen Medizinprodukten; daraus folgt keine Verbindung,
-Freigabe oder Zertifizierung durch deren Hersteller.
+<p align="center">
+  <strong>TAVIQ</strong><br>
+  <sub>Für Training. Für Teamarbeit. Für eine bessere Nachbesprechung.</sub>
+</p>

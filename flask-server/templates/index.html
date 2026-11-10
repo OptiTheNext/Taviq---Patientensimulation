@@ -22,6 +22,30 @@
 
     <!-- SERVERSTATUS: eigenständige Zeile oberhalb des Marken-Headers -->
     <div class="server-status-bar">
+        <div class="language-switch" id="language-switch">
+            <span class="language-switch-label" id="language-switch-label">Sprache</span>
+            <div class="language-select-wrap" id="language-select-wrap">
+                <button
+                    class="language-select"
+                    id="language-select"
+                    type="button"
+                    aria-label="Sprache auswählen"
+                    aria-haspopup="menu"
+                    aria-expanded="false"
+                    aria-controls="language-select-menu">
+                    <span class="language-select-current" id="language-select-current">🇩🇪 Deutsch</span>
+                    <span class="language-select-chevron" aria-hidden="true"></span>
+                </button>
+                <div
+                    class="language-select-menu"
+                    id="language-select-menu"
+                    role="menu"
+                    aria-labelledby="language-switch-label"
+                    hidden></div>
+            </div>
+            <span class="language-lock-note" id="language-lock-note" hidden>Während der Simulation gesperrt</span>
+        </div>
+
         <div class="server-status">
             <span class="status-dot"></span>
             <span>Server online</span>
@@ -263,7 +287,7 @@
         <div class="modal-header">
             <div>
                 <h3>Simulation beitreten</h3>
-                <p id="role-session-name">
+                <p id="role-session-name" data-no-translate>
                     Simulation auswählen
                 </p>
             </div>

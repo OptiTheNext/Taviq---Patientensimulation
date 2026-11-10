@@ -1,0 +1,102 @@
+2026-11-10 15:52:12 | INFO     | taviq | TAVIQ wird gestartet.
+2026-11-10 15:52:12 | INFO     | taviq | Logdatei: C:\Users\mail\OneDrive\Desktop\TAVIQ_Portable_App_Source(1)\Taviq---Patientensimulation\Logs\taviq.log
+2026-11-10 15:52:13 | INFO     | taviq.server | Serverstart auf 0.0.0.0:5000 (Release-Modus, Debug und Reloader deaktiviert).
+2026-11-10 15:52:13 | INFO     | taviq.stdout | b" * Serving Flask app 'main'\r\n"
+2026-11-10 15:52:13 | INFO     | taviq.stdout | b' * Debug mode: off\r\n'
+2026-11-10 15:52:13 | INFO     | werkzeug | [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.178.84:5000
+2026-11-10 15:52:13 | INFO     | werkzeug | [33mPress CTRL+C to quit[0m
+2026-11-10 15:52:13 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:52:13] "GET / HTTP/1.1" 200 -
+2026-11-10 15:52:13 | INFO     | taviq | TAVIQ ist bereit: http://127.0.0.1:5000/
+2026-11-10 15:52:13 | INFO     | taviq | LAN-Adresse für iPads: http://192.168.178.84:5000/
+2026-11-10 15:52:14 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:52:14] "GET / HTTP/1.1" 200 -
+2026-11-10 15:52:15 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:52:15] "GET /static/css/style.css HTTP/1.1" 200 -
+2026-11-10 15:52:15 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:52:15] "GET /static/img/taviq-logo.png HTTP/1.1" 200 -
+2026-11-10 15:52:15 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:52:15] "GET /static/css/index.css HTTP/1.1" 200 -
+2026-11-10 15:52:15 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:52:15] "GET /static/css/taviq-design.css HTTP/1.1" 200 -
+2026-11-10 15:52:15 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:52:15] "GET /static/js/i18n.js HTTP/1.1" 200 -
+2026-11-10 15:52:15 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:52:15] "GET /static/js/index.js HTTP/1.1" 200 -
+2026-11-10 15:52:15 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:52:15] "GET /api/server-info HTTP/1.1" 200 -
+2026-11-10 15:52:15 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:52:15] "GET /api/sessions HTTP/1.1" 200 -
+2026-11-10 15:52:15 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:52:15] "GET /static/img/taviq-icon.png HTTP/1.1" 200 -
+2026-11-10 15:52:18 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:52:18] "GET /api/sessions HTTP/1.1" 200 -
+2026-11-10 15:52:21 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:52:21] "GET /api/sessions HTTP/1.1" 200 -
+2026-11-10 15:52:24 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:52:24] "GET /api/sessions HTTP/1.1" 200 -
+2026-11-10 15:52:25 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:52:25] "GET /versionsverlauf HTTP/1.1" 200 -
+2026-11-10 15:52:25 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:52:25] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-11-10 15:52:25 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:52:25] "[36mGET /static/css/taviq-design.css HTTP/1.1[0m" 304 -
+2026-11-10 15:52:25 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:52:25] "[36mGET /static/js/i18n.js HTTP/1.1[0m" 304 -
+2026-11-10 15:52:25 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:52:25] "GET /static/css/versionsverlauf.css HTTP/1.1" 200 -
+2026-11-10 15:52:25 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:52:25] "[36mGET /static/img/taviq-icon.png HTTP/1.1[0m" 304 -
+2026-11-10 15:52:38 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:52:38] "[36mGET /static/img/taviq-icon.png HTTP/1.1[0m" 304 -
+2026-11-10 15:52:41 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:52:41] "GET /api/sessions HTTP/1.1" 200 -
+2026-11-10 15:52:44 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:52:44] "GET /api/sessions HTTP/1.1" 200 -
+2026-11-10 15:52:47 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:52:47] "GET /api/sessions HTTP/1.1" 200 -
+2026-11-10 15:52:50 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:52:50] "GET /api/sessions HTTP/1.1" 200 -
+2026-11-10 15:52:53 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:52:53] "GET /api/sessions HTTP/1.1" 200 -
+2026-11-10 15:52:56 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:52:56] "GET /api/sessions HTTP/1.1" 200 -
+2026-11-10 15:52:59 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:52:59] "GET /api/sessions HTTP/1.1" 200 -
+2026-11-10 15:53:02 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:53:02] "GET /api/sessions HTTP/1.1" 200 -
+2026-11-10 15:53:05 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:53:05] "GET /api/sessions HTTP/1.1" 200 -
+2026-11-10 15:53:08 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:53:08] "GET /versionsverlauf HTTP/1.1" 200 -
+2026-11-10 15:53:08 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:53:08] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-11-10 15:53:08 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:53:08] "[36mGET /static/css/versionsverlauf.css HTTP/1.1[0m" 304 -
+2026-11-10 15:53:08 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:53:08] "[36mGET /static/css/taviq-design.css HTTP/1.1[0m" 304 -
+2026-11-10 15:53:08 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:53:08] "[36mGET /static/js/i18n.js HTTP/1.1[0m" 304 -
+2026-11-10 15:53:08 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:53:08] "[36mGET /static/img/taviq-icon.png HTTP/1.1[0m" 304 -
+2026-11-10 15:53:13 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:53:13] "[36mGET /static/img/taviq-icon.png HTTP/1.1[0m" 304 -
+2026-11-10 15:53:16 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:53:16] "GET /api/sessions HTTP/1.1" 200 -
+2026-11-10 15:53:19 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:53:19] "GET /api/sessions HTTP/1.1" 200 -
+2026-11-10 15:53:22 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:53:22] "GET /api/sessions HTTP/1.1" 200 -
+2026-11-10 15:53:24 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:53:24] "GET /api/server-qr-code?t=1794322404383 HTTP/1.1" 200 -
+2026-11-10 15:53:25 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:53:25] "GET /api/sessions HTTP/1.1" 200 -
+2026-11-10 15:53:28 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:53:28] "GET /api/sessions HTTP/1.1" 200 -
+2026-11-10 15:53:31 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:53:31] "GET /api/sessions HTTP/1.1" 200 -
+2026-11-10 15:53:34 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:53:34] "GET /api/sessions HTTP/1.1" 200 -
+2026-11-10 15:53:37 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:53:37] "GET /api/sessions HTTP/1.1" 200 -
+2026-11-10 15:53:38 | INFO     | taviq | TAVIQ wurde regulär beendet.
+2026-11-10 15:57:20 | INFO     | taviq | TAVIQ wird gestartet.
+2026-11-10 15:57:20 | INFO     | taviq | Logdatei: C:\Users\mail\OneDrive\Desktop\TAVIQ_Portable_App_Source(1)\Taviq---Patientensimulation\Logs\taviq.log
+2026-11-10 15:57:20 | INFO     | taviq.server | Serverstart auf 0.0.0.0:5000 (Release-Modus, Debug und Reloader deaktiviert).
+2026-11-10 15:57:20 | INFO     | taviq.stdout | b" * Serving Flask app 'main'\r\n"
+2026-11-10 15:57:20 | INFO     | taviq.stdout | b' * Debug mode: off\r\n'
+2026-11-10 15:57:20 | INFO     | werkzeug | [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.178.84:5000
+2026-11-10 15:57:20 | INFO     | werkzeug | [33mPress CTRL+C to quit[0m
+2026-11-10 15:57:21 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:57:21] "GET / HTTP/1.1" 200 -
+2026-11-10 15:57:21 | INFO     | taviq | TAVIQ ist bereit: http://127.0.0.1:5000/
+2026-11-10 15:57:21 | INFO     | taviq | LAN-Adresse für iPads: http://192.168.178.84:5000/
+2026-11-10 15:57:22 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:57:22] "GET / HTTP/1.1" 200 -
+2026-11-10 15:57:22 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:57:22] "GET /static/css/style.css HTTP/1.1" 200 -
+2026-11-10 15:57:22 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:57:22] "GET /static/css/taviq-design.css HTTP/1.1" 200 -
+2026-11-10 15:57:22 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:57:22] "GET /static/img/taviq-logo.png HTTP/1.1" 200 -
+2026-11-10 15:57:22 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:57:22] "GET /static/js/i18n.js HTTP/1.1" 200 -
+2026-11-10 15:57:22 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:57:22] "GET /static/css/index.css HTTP/1.1" 200 -
+2026-11-10 15:57:22 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:57:22] "GET /static/js/index.js HTTP/1.1" 200 -
+2026-11-10 15:57:22 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:57:22] "GET /api/server-info HTTP/1.1" 200 -
+2026-11-10 15:57:22 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:57:22] "GET /api/sessions HTTP/1.1" 200 -
+2026-11-10 15:57:22 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:57:22] "GET /static/img/taviq-icon.png HTTP/1.1" 200 -
+2026-11-10 15:57:25 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:57:25] "GET /api/sessions HTTP/1.1" 200 -
+2026-11-10 15:57:28 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:57:28] "GET /api/sessions HTTP/1.1" 200 -
+2026-11-10 15:57:29 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:57:29] "GET /versionsverlauf HTTP/1.1" 200 -
+2026-11-10 15:57:29 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:57:29] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-11-10 15:57:29 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:57:29] "[36mGET /static/css/taviq-design.css HTTP/1.1[0m" 304 -
+2026-11-10 15:57:29 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:57:29] "[36mGET /static/js/i18n.js HTTP/1.1[0m" 304 -
+2026-11-10 15:57:29 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:57:29] "GET /static/css/versionsverlauf.css HTTP/1.1" 200 -
+2026-11-10 15:57:29 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:57:29] "[36mGET /static/img/taviq-icon.png HTTP/1.1[0m" 304 -
+2026-11-10 15:57:35 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:57:35] "GET / HTTP/1.1" 200 -
+2026-11-10 15:57:35 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:57:35] "[36mGET /static/css/taviq-design.css HTTP/1.1[0m" 304 -
+2026-11-10 15:57:35 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:57:35] "[36mGET /static/css/style.css HTTP/1.1[0m" 304 -
+2026-11-10 15:57:35 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:57:35] "[36mGET /static/css/index.css HTTP/1.1[0m" 304 -
+2026-11-10 15:57:35 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:57:35] "[36mGET /static/img/taviq-logo.png HTTP/1.1[0m" 304 -
+2026-11-10 15:57:35 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:57:35] "[36mGET /static/js/i18n.js HTTP/1.1[0m" 304 -
+2026-11-10 15:57:35 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:57:35] "[36mGET /static/js/index.js HTTP/1.1[0m" 304 -
+2026-11-10 15:57:35 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:57:35] "GET /api/sessions HTTP/1.1" 200 -
+2026-11-10 15:57:35 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:57:35] "GET /api/server-info HTTP/1.1" 200 -
+2026-11-10 15:57:35 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:57:35] "[36mGET /static/img/taviq-icon.png HTTP/1.1[0m" 304 -
+2026-11-10 15:57:38 | INFO     | werkzeug | 127.0.0.1 - - [10/Nov/2026 15:57:38] "GET /api/sessions HTTP/1.1" 200 -
+2026-11-10 15:57:41 | INFO     | taviq | TAVIQ wurde regulär beendet.

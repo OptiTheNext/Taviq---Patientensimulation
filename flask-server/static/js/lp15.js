@@ -2869,7 +2869,7 @@ if (alarmNoticeActive) {
                 const measuredAt = new Date();
 
                 const timestamp = measuredAt.toLocaleTimeString(
-                    "de-DE",
+                    (window.TaviqI18n?.locale?.() || "de-DE"),
                     {
                         hour: "2-digit",
                         minute: "2-digit",
@@ -3147,7 +3147,7 @@ if (alarmNoticeActive) {
         try {
             window.speechSynthesis.getVoices();
             const primer = new SpeechSynthesisUtterance(" ");
-            primer.lang = "de-DE";
+            primer.lang = window.TaviqI18n?.locale?.() || "de-DE";
             primer.volume = 0;
             window.speechSynthesis.speak(primer);
         } catch (error) {
@@ -3166,18 +3166,17 @@ if (alarmNoticeActive) {
         const speech = window.speechSynthesis;
         speech.cancel();
 
-        const utterance = new SpeechSynthesisUtterance(message);
-        utterance.lang = "de-DE";
+        const spokenMessage = window.TaviqI18n?.t(message) ?? message;
+        const utterance = new SpeechSynthesisUtterance(spokenMessage);
+        utterance.lang = window.TaviqI18n?.locale?.() || "de-DE";
         utterance.rate = 0.95;
         utterance.pitch = 1.0;
         utterance.volume = 1.0;
 
-        // Eine deutsche Stimme bevorzugen, falls der Browser sie bereits
-        // bereitgestellt hat. Ohne Treffer nutzt das Gerät seine Standardsprache.
-        const germanVoice = speech.getVoices().find(voice =>
-            /^de(-|_)/i.test(voice.lang)
-        );
-        if (germanVoice) utterance.voice = germanVoice;
+        // Eine Stimme passend zur gewählten Oberfläche bevorzugen.
+        const preferredPrefix = utterance.lang.startsWith("en") ? /^en(-|_)/i : /^de(-|_)/i;
+        const preferredVoice = speech.getVoices().find(voice => preferredPrefix.test(voice.lang));
+        if (preferredVoice) utterance.voice = preferredVoice;
 
         speech.speak(utterance);
     }
@@ -4843,9 +4842,9 @@ lead_paths: (
 
         dateElement.textContent =
             "Aufzeichnung: " +
-            date.toLocaleDateString("de-DE") +
+            date.toLocaleDateString((window.TaviqI18n?.locale?.() || "de-DE")) +
             " – " +
-            date.toLocaleTimeString("de-DE");
+            date.toLocaleTimeString((window.TaviqI18n?.locale?.() || "de-DE"));
 
 
         const vitals = record.vitals || {};
@@ -5082,9 +5081,9 @@ const leadRows = hasChestLeads
                 const dateText = document.createElement("strong");
 
                 dateText.textContent =
-                    date.toLocaleDateString("de-DE") +
+                    date.toLocaleDateString((window.TaviqI18n?.locale?.() || "de-DE")) +
                     " – " +
-                    date.toLocaleTimeString("de-DE");
+                    date.toLocaleTimeString((window.TaviqI18n?.locale?.() || "de-DE"));
 
                 dateText.style.display = "block";
                 dateText.style.fontSize = "13px";
@@ -5573,7 +5572,7 @@ const leadRows = hasChestLeads
         const now = new Date();
 
         clockElement.textContent =
-            now.toLocaleTimeString("de-DE", {
+            now.toLocaleTimeString((window.TaviqI18n?.locale?.() || "de-DE"), {
                 hour: "2-digit",
                 minute: "2-digit",
                 second: "2-digit"

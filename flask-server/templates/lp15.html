@@ -805,7 +805,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const now = new Date();
 
-        pagerClock.textContent = now.toLocaleTimeString("de-DE", {
+        pagerClock.textContent = now.toLocaleTimeString(window.TaviqI18n?.locale?.() || "de-DE", {
             hour: "2-digit",
             minute: "2-digit"
         });

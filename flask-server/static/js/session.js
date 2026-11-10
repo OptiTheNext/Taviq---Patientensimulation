@@ -17,6 +17,10 @@
         return;
     }
 
+    // Auch bei einem direkten Wiederaufruf der Simulationsseite bleibt die
+    // auf der Startseite gewählte Sprache bis zum Sitzungsabschluss gesperrt.
+    window.TaviqI18n?.lockForSession(config.id);
+
     const sessionBaseUrl = `/api/sessions/${encodeURIComponent(config.id)}`;
     const heartbeatUrl = `${sessionBaseUrl}/heartbeat`;
     const joinUrl = `${sessionBaseUrl}/join`;
