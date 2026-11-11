@@ -193,6 +193,14 @@ Das Erzeugungswerkzeug ist separat in `requirements-license.txt` aufgeführt und
 nicht zu den Laufzeit-Abhängigkeiten.
 Weitere Hinweise: [`SECURITY.md`](SECURITY.md) · [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
 
+## TAVIQ unterstützen
+
+Wenn dir TAVIQ bei Ausbildung, Training oder Simulation hilft und du die Weiterentwicklung unterstützen möchtest, freue ich mich über einen Kaffee. Vielen Dank! ☕
+
+<p align="center">
+  <a href="https://buymeacoffee.com/docfriday"><strong>☕ Buy me a coffee</strong></a>
+</p>
+
 ---
 
 <p align="center">
