@@ -1,4 +1,4 @@
 # Nur zusätzliche Werkzeuge für die Tests.
 # Flask, Flask-SocketIO und die übrigen TAVIQ-Abhängigkeiten
 # sind bereits in der vorhandenen .build-venv installiert.
-pytest>=8.0,<10
+pytest>=9.2.0,<10
