@@ -1,41 +1,47 @@
-<!-- BEGIN MICROSOFT SECURITY.MD V0.0.8 BLOCK -->
+# Sicherheitsrichtlinie
 
-## Security
+TAVIQ wird von **Hannes Freitag** gepflegt.
 
-Microsoft takes the security of our software products and services seriously, which includes all source code repositories managed through our GitHub organizations, which include [Microsoft](https://github.com/microsoft), [Azure](https://github.com/Azure), [DotNet](https://github.com/dotnet), [AspNet](https://github.com/aspnet), [Xamarin](https://github.com/xamarin), and [our GitHub organizations](https://opensource.microsoft.com/).
+- **Sicherheitskontakt:** [Hannes Freitag](mailto:mail@hannesfreitag.de)
+- **Projekt:** TAVIQ – Patientensimulation
 
-If you believe you have found a security vulnerability in any Microsoft-owned repository that meets [Microsoft's definition of a security vulnerability](https://aka.ms/opensource/security/definition), please report it to us as described below.
+## Sicherheitslücken melden
 
-## Reporting Security Issues
+Bitte veröffentliche vermutete Sicherheitslücken nicht zuerst in öffentlichen GitHub-Issues,
+Diskussionen oder Pull Requests. Melde sie stattdessen vertraulich per E-Mail an
+[mail@hannesfreitag.de](mailto:mail@hannesfreitag.de) mit dem Betreff
+`Vertraulich: Sicherheitsmeldung TAVIQ`.
 
-**Please do not report security vulnerabilities through public GitHub issues.**
+Wenn möglich, füge folgende Angaben hinzu:
 
-Instead, please report them to the Microsoft Security Response Center (MSRC) at [https://msrc.microsoft.com/create-report](https://aka.ms/opensource/security/create-report).
+1. Betroffene Version, Plattform und – falls bekannt – Commit oder Release.
+2. Betroffene Komponente bzw. Dateipfade.
+3. Beschreibung der möglichen Auswirkungen und des Angriffswegs.
+4. Reproduktionsschritte sowie ein minimales Proof of Concept, sofern gefahrlos möglich.
+5. Bereits bekannte Maßnahmen zur Schadensbegrenzung.
 
-If you prefer to submit without logging in, send email to [secure@microsoft.com](mailto:secure@microsoft.com).  If possible, encrypt your message with our PGP key; please download it from the [Microsoft Security Response Center PGP Key page](https://aka.ms/opensource/security/pgpkey).
+Bitte sende keine echten Patientendaten, Zugangsdaten, Sitzungstoken oder sonstigen
+personenbezogenen bzw. vertraulichen Daten. Verwende für Beispiele ausschließlich
+synthetische Daten.
 
-You should receive a response within 24 hours. If for some reason you do not, please follow up via email to ensure we received your original message. Additional information can be found at [microsoft.com/msrc](https://aka.ms/opensource/security/msrc). 
+## Ablauf und Kommunikation
 
-Please include the requested information listed below (as much as you can provide) to help us better understand the nature and scope of the possible issue:
+Hannes Freitag bestätigt den Eingang nach Möglichkeit innerhalb von fünf Werktagen.
+Die Prüfung, Priorisierung und Behebung erfolgen nach Risiko und verfügbaren Ressourcen;
+eine feste Behebungsfrist oder ein Bug-Bounty-Programm wird nicht zugesagt.
+Die meldende Person wird nach Möglichkeit über den Stand und eine geplante Veröffentlichung
+informiert. Eine koordinierte Offenlegung wird angestrebt: Bitte gib dem Projekt Gelegenheit,
+eine bestätigte Schwachstelle zu untersuchen und eine Korrektur bereitzustellen, bevor
+technische Details öffentlich gemacht werden.
 
-  * Type of issue (e.g. buffer overflow, SQL injection, cross-site scripting, etc.)
-  * Full paths of source file(s) related to the manifestation of the issue
-  * The location of the affected source code (tag/branch/commit or direct URL)
-  * Any special configuration required to reproduce the issue
-  * Step-by-step instructions to reproduce the issue
-  * Proof-of-concept or exploit code (if possible)
-  * Impact of the issue, including how an attacker might exploit the issue
+Falls innerhalb von zehn Werktagen keine Rückmeldung eingeht, kannst du die Meldung
+mit dem ursprünglichen Betreff erneut an dieselbe Adresse senden.
 
-This information will help us triage your report more quickly.
+## Geltungsbereich und Nutzung
 
-If you are reporting for a bug bounty, more complete reports can contribute to a higher bounty award. Please visit our [Microsoft Bug Bounty Program](https://aka.ms/opensource/security/bounty) page for more details about our active programs.
+Diese Richtlinie gilt für das TAVIQ-Repository und die darin gepflegten Komponenten.
+Drittanbieter-Bibliotheken und Betriebssysteme unterliegen zusätzlich den jeweiligen
+Meldewegen ihrer Hersteller bzw. Maintainer.
 
-## Preferred Languages
-
-We prefer all communications to be in English.
-
-## Policy
-
-Microsoft follows the principle of [Coordinated Vulnerability Disclosure](https://aka.ms/opensource/security/cvd).
-
-<!-- END MICROSOFT SECURITY.MD BLOCK -->
+TAVIQ ist eine Trainings- und Simulationsanwendung und darf nicht zur Überwachung,
+Diagnose oder Behandlung realer Patientinnen und Patienten eingesetzt werden.

@@ -129,7 +129,7 @@ TAVIQ kann als native Desktop-App für Windows und macOS gebaut werden. Der jewe
 2. `build_macos.command` per Doppelklick starten. Falls macOS die Ausführung blockiert, im Terminal zunächst `chmod +x build_macos.command` ausführen.
 3. Die native App wird unter `dist/TAVIQ.app` erstellt.
 
-Beide Build-Skripte verwenden getrennte virtuelle Umgebungen und erstellen die Lizenzübersicht automatisch. Der erste Build benötigt eine Internetverbindung. Der macOS-Build muss auf macOS erfolgen; für Intel und Apple Silicon werden zunächst getrennte Builds empfohlen. Weitere Hinweise stehen in `MACOS-README.md`.
+Beide Build-Skripte verwenden getrennte virtuelle Umgebungen und erstellen die Lizenzübersicht automatisch. Der erste Build benötigt eine Internetverbindung. Der macOS-Build muss auf macOS erfolgen; für Intel und Apple Silicon werden zunächst getrennte Builds empfohlen. Weitere Hinweise stehen in [`docs/MACOS-README.md`](docs/MACOS-README.md).
 
 ## Hilfe bei Problemen
 
@@ -142,7 +142,7 @@ Beide Build-Skripte verwenden getrennte virtuelle Umgebungen und erstellen die L
 | Desktopfenster öffnet sich nicht | Microsoft Edge WebView2 Runtime installieren. |
 | Build schlägt fehl | Internetverbindung und Python-3.12-Installation prüfen; danach `build_windows.bat` erneut starten. |
 
-Weitere technische Hinweise findest du in `DESKTOP-WINDOWS-README.md` und `MACOS-README.md`. Bei Fehlerberichten hilft zusätzlich die Protokolldatei `Logs/taviq.log`.
+Weitere technische Hinweise findest du in [`docs/DESKTOP-WINDOWS-README.md`](docs/DESKTOP-WINDOWS-README.md) und [`docs/MACOS-README.md`](docs/MACOS-README.md). Bei Fehlerberichten hilft zusätzlich die Protokolldatei `Logs/taviq.log`.
 
 ## Für Entwickler
 
@@ -161,8 +161,14 @@ TAVIQ/
 ├── desktop_launcher.py     # Desktopstart und Serverstart
 ├── build_windows.bat       # Windows-Build
 ├── build_macos.command     # macOS-Build
-├── MACOS-README.md         # Hinweise zum macOS-Build
+├── docs/                   # Plattform-, Build- und Testdokumentation
+│   ├── DESKTOP-WINDOWS-README.md
+│   ├── MACOS-README.md
+│   ├── PORTABLE_APP_README.md
+│   └── TESTING.md
 ├── LICENSES.md             # Hinweise zur Drittanbieter-Lizenzübersicht
+├── SECURITY.md             # Sicherheitsmeldungen
+├── CODE_OF_CONDUCT.md      # Verhaltenskodex
 ├── requirements-license.txt# Build-Werkzeug für Lizenzübersicht
 ├── TAVIQ.spec              # PyInstaller-Konfiguration
 └── requirements.txt        # Python-Abhängigkeiten
