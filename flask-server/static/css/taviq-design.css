@@ -109,19 +109,21 @@ textarea:disabled {
 }
 
 .server-address-btn {
-    min-height: 36px;
-    padding: 6px 12px;
-    border: 1px solid #d2e2e9;
+    min-height: 34px;
+    padding: 6px 10px;
+    border: 1px solid transparent;
     border-radius: var(--taviq-radius-sm);
-    background: var(--taviq-accent-wash);
-    color: var(--taviq-accent-strong);
-    font-size: 13px;
+    background: transparent;
+    color: var(--taviq-muted);
+    font-size: 12px;
+    font-weight: 600;
+    transition: background-color .16s ease, color .16s ease, border-color .16s ease;
 }
 
 .server-address-btn:hover {
-    border-color: #a9c9d7;
-    background: #dcecf2;
-    color: #174d64;
+    border-color: var(--taviq-border);
+    background: var(--taviq-surface-soft);
+    color: var(--taviq-text);
 }
 
 .welcome-label {
@@ -1316,10 +1318,10 @@ textarea:disabled {
 }
 
 @media (hover: hover) and (pointer: fine) {
-    .stat-card:hover {
-        transform: translateY(-2px);
-        border-color: var(--taviq-border-strong);
-        box-shadow: 0 10px 26px rgba(27, 57, 74, .075);
+    .home-page .statistics-grid > .stat-card:hover {
+        transform: none;
+        border-color: var(--taviq-border);
+        box-shadow: none;
     }
 
     .vital-card:hover {
