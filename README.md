@@ -48,18 +48,16 @@ gemeinsame Nachbesprechung.
    beeinflussen.
 4. Aufzeichnung und dokumentierte Maßnahmen gemeinsam nachbesprechen.
 
-## Fallvorlagen (Beta 1.4)
+## Fallvorlagen
 
 Unter **Fallvorlagen verwalten** erstellst, bearbeitest und löschst du per
 Formular einfache `.bp`-JSON-Vorlagen mit Szenarioangaben, Startwerten,
 EKG/Rhythmus und Alarmierung. Beim Anlegen wählst du sie im Szenarioalbum nach
-Titel und Beschreibung; die Daten werden übernommen, der Simulationsname und
-die -beschreibung bleiben frei.
+Titel und Beschreibung; die Daten werden übernommen.
 
-Optionale JPG-, PNG- oder WebP-Titelbilder werden verkleinert in der Vorlage
-gespeichert; ohne Bild erscheinen die Initialen. Beim ersten Start legt TAVIQ
-neben der App den Ordner `Blueprints` samt Beispielvorlage an und übernimmt
-ältere Vorlagen. Die Verwaltung ist auf dem TAVIQ-Rechner verfügbar. Mehr dazu
+Optionale JPG-, PNG- oder WebP-Titelbilder werden für die bessere Ansicht der Vorlage verwendet. 
+Beim ersten Start legt TAVIQneben der App den Ordner `Blueprints` samt Beispielvorlage an 
+und übernimmt ältere Vorlagen. Die Verwaltung ist auf dem TAVIQ-Rechner verfügbar. Mehr dazu
 in der [Blueprints-Dokumentation](Blueprints/README.md).
 
 ## Starten
