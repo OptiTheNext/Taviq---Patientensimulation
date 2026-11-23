@@ -2294,6 +2294,10 @@ textarea:disabled {
     gap: 0;
 }
 
+.simulation-container > .control-panel[aria-labelledby="timeControlSectionTitle"] > .section-heading {
+    border-bottom: 0;
+}
+
 .simulation-container .timeline-value {
     display: flex;
     align-items: baseline;
