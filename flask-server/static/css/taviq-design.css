@@ -1,38 +1,38 @@
 /*
  * TAVIQ Design System
- * Behutsame Verfeinerung des bestehenden klinischen Blau-/Petrol-Auftritts.
+ * Eigenständiger klinischer Leitstand-Auftritt in Mineralblau.
  * Wird ausschließlich auf Nicht-LP15-Seiten geladen.
  */
 
 :root {
     color-scheme: light;
 
-    --taviq-page: #f4f6f9; /* ursprüngliche globale TAVIQ-Hintergrundfarbe */
-    --taviq-surface: #ffffff;
-    --taviq-surface-soft: #f5f8fa;
-    --taviq-surface-tint: #edf4f7;
-    --taviq-text: #243b49;       /* 11.7:1 auf Weiß */
-    --taviq-muted: #526a78;      /* 5.7:1 auf Weiß */
-    --taviq-muted-soft: #617783; /* 4.7:1 auf Weiß */
-    --taviq-border: #dce6eb;
-    --taviq-border-strong: #c6d5dd;
-    --taviq-accent: #286f8b;        /* 5.6:1 auf Weiß */
-    --taviq-accent-strong: #205b73; /* 7.5:1 auf Weiß */
-    --taviq-accent-wash: #e8f2f6;
-    --taviq-success: #256a4d;
-    --taviq-success-wash: #e8f6ef;
-    --taviq-warning: #7a4b00;
+    --taviq-page: #f2f0e7;
+    --taviq-surface: #fffef9;
+    --taviq-surface-soft: #f7f6ef;
+    --taviq-surface-tint: #e9f0f3;
+    --taviq-text: #1d3040;
+    --taviq-muted: #4f6371;
+    --taviq-muted-soft: #5c6e7b;
+    --taviq-border: #d7dfe3;
+    --taviq-border-strong: #b9c9d1;
+    --taviq-accent: #236a91;
+    --taviq-accent-strong: #174e70;
+    --taviq-accent-wash: #e7f0f5;
+    --taviq-success: #216548;
+    --taviq-success-wash: #e5efe8;
+    --taviq-warning: #76500f;
     --taviq-warning-wash: #fff3d8;
-    --taviq-danger: #9f2d2d;
-    --taviq-danger-wash: #fff0f0;
-    --taviq-focus: #176b91;
+    --taviq-danger: #96372e;
+    --taviq-danger-wash: #f9eae6;
+    --taviq-focus: #1c6285;
 
-    --taviq-radius-sm: 9px;
-    --taviq-radius-md: 13px;
-    --taviq-radius-lg: 17px;
+    --taviq-radius-sm: 4px;
+    --taviq-radius-md: 7px;
+    --taviq-radius-lg: 9px;
 
-    --taviq-shadow-card: 0 8px 26px rgba(27, 57, 74, .055);
-    --taviq-shadow-modal: 0 22px 64px rgba(15, 35, 49, .20);
+    --taviq-shadow-card: 0 2px 6px rgba(29, 48, 64, .035);
+    --taviq-shadow-modal: 0 18px 48px rgba(19, 34, 29, .20);
 
     --border-color: var(--taviq-border);
     --card-background: var(--taviq-surface);
@@ -48,7 +48,7 @@
 body {
     background: var(--taviq-page) !important;
     color: var(--taviq-text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: 15px;
     line-height: 1.5;
     text-rendering: optimizeLegibility;
@@ -1198,7 +1198,7 @@ textarea:disabled {
     }
 }
 
-/* Die Oberfläche bleibt bewusst in der ursprünglichen hellen Darstellung. */
+/* Die Oberfläche bleibt bewusst hell und kontrastreich. */
 
 @media (forced-colors: active) {
     :where(a, button, input, select, textarea, [tabindex]):focus-visible {
@@ -1449,7 +1449,7 @@ textarea:disabled {
 .simulation-container input[type="range"]:focus-visible,
 .ecg-pathology-modal input[type="range"]:focus-visible,
 .resus-modal input[type="range"]:focus-visible {
-    outline: 3px solid rgba(23, 107, 145, .35);
+    outline: 3px solid var(--taviq-focus);
     outline-offset: 4px;
     border-radius: 999px;
 }
@@ -1514,4 +1514,163 @@ textarea:disabled {
     .impressum-page button:active:not(:disabled) {
         transform: none !important;
     }
+}
+
+/* TAVIQ-Leitstand: Papierlicht, klare Linien und Mineralblau als Markenakzent. */
+.home-header {
+    align-items: end;
+    padding-bottom: 27px;
+    border-bottom: 2px solid var(--taviq-text);
+}
+
+.brand-logo { width: min(270px, 44vw); max-height: 72px; }
+
+.welcome-label,
+.version-eyebrow,
+.version-number-label,
+.panel-label,
+.card-header {
+    color: var(--taviq-accent);
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    letter-spacing: .1em;
+}
+
+.stat-card,
+.session-card,
+.version-card,
+.impressum-card,
+.license-card,
+.vital-card,
+.control-panel,
+.resus-control-card,
+.monitor-connection-panel {
+    border-color: var(--taviq-border);
+    border-radius: var(--taviq-radius-md);
+    box-shadow: none;
+}
+
+.stat-card,
+.session-card,
+.version-card,
+.impressum-card,
+.license-card {
+    background: var(--taviq-surface);
+}
+
+.stat-card:first-child { border-left: 3px solid var(--taviq-accent); }
+.stat-card:nth-child(2) { border-left: 3px solid var(--taviq-success); }
+
+.stat-icon,
+.session-role-icon,
+.create-icon,
+.role-icon {
+    border-radius: var(--taviq-radius-sm);
+    background: var(--taviq-surface-tint);
+    color: var(--taviq-accent-strong);
+}
+
+.section-heading {
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--taviq-border);
+}
+
+.session-card { transition: border-color .16s ease; }
+.session-card:hover { transform: none; box-shadow: none; }
+
+.create-section {
+    border-color: var(--taviq-border-strong);
+    border-left: 4px solid var(--taviq-accent);
+    border-radius: var(--taviq-radius-md);
+    background: var(--taviq-surface-tint);
+}
+
+.btn-join,
+.btn-create {
+    border-color: var(--taviq-accent);
+    border-radius: var(--taviq-radius-sm);
+    background: var(--taviq-accent);
+}
+
+.btn-join:hover,
+.btn-create:hover {
+    border-color: var(--taviq-accent-strong);
+    background: var(--taviq-accent-strong);
+}
+
+.session-badge,
+.session-count,
+.role-status,
+.version-tag,
+.version-release-mark,
+.modal-close,
+.btn-cancel,
+.server-address-btn,
+.language-select,
+.language-select-menu,
+.language-option,
+.form-group input,
+.form-group textarea {
+    border-radius: var(--taviq-radius-sm);
+}
+
+.version-timeline::before { background: var(--taviq-border-strong); }
+.version-marker { background: var(--taviq-accent); }
+.version-feature-icon,
+.version-release-mark {
+    border-color: var(--taviq-border);
+    background: var(--taviq-accent-wash);
+    color: var(--taviq-accent-strong);
+}
+
+.licenses-page .license-card,
+.licenses-page .licenses-status {
+    border-color: var(--taviq-border);
+    background: var(--taviq-surface);
+}
+
+.licenses-page .license-text {
+    border: 1px solid var(--taviq-border);
+    border-radius: var(--taviq-radius-sm);
+    background: var(--taviq-surface-soft);
+    color: var(--taviq-text);
+}
+
+.simulation-container {
+    border-color: var(--taviq-border-strong);
+    border-radius: var(--taviq-radius-md);
+    box-shadow: none;
+}
+
+.runtime-panel,
+.vital-card,
+.control-panel,
+.resus-control-card,
+.monitor-connection-panel,
+.alarm-open-button,
+.pager-skip-button {
+    border-radius: var(--taviq-radius-sm);
+}
+
+.runtime-panel,
+.control-panel,
+.monitor-connection-panel { background: var(--taviq-surface-soft); }
+.runtime-panel strong,
+.vital-value span { color: var(--taviq-accent-strong); }
+
+.menu-button,
+.back-button {
+    border-radius: var(--taviq-radius-md);
+    box-shadow: none;
+}
+
+.menu-button:hover { border-color: var(--taviq-accent); box-shadow: none; }
+.back-button:hover { border-color: var(--taviq-accent); }
+
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline-color: var(--taviq-focus);
+}
+
+@media (max-width: 600px) {
+    .home-header { padding-bottom: 20px; }
+    .brand-logo { width: min(230px, 62vw); max-height: 64px; }
 }
