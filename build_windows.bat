@@ -103,6 +103,10 @@ echo Erstelle portable Einzel-EXE ...
 
 if errorlevel 1 goto :error
 
+if not exist "dist\Blueprints" mkdir "dist\Blueprints"
+xcopy /E /I /Y "Blueprints" "dist\Blueprints" >nul
+if errorlevel 2 goto :error
+
 if not exist "dist\Logs" mkdir "dist\Logs"
 
 echo.
@@ -112,9 +116,10 @@ echo ==========================================
 echo.
 echo Die portable Anwendung liegt hier:
 echo   dist\TAVIQ.exe
+echo   dist\Blueprints\
 echo.
-echo Die EXE kann einzeln auf einen Windows-PC kopiert werden.
-echo Beim ersten Start wird daneben der Ordner Logs angelegt.
+echo TAVIQ.exe und Blueprints zusammen auf den Ziel-PC kopieren.
+echo Beim ersten Start werden daneben die Ordner Logs und Blueprints verwendet.
 echo.
 echo Hinweis: Die Windows-WebView2-Runtime muss auf dem Ziel-PC
 echo vorhanden sein (bei aktuellen Windows-Versionen meist bereits).

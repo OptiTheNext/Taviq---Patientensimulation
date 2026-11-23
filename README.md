@@ -64,7 +64,7 @@ TAVIQ verbindet drei Bereiche in einer Anwendung:
   3. Eine Sitzung auf der Startseite erstellen.
   4. Die angezeigte Netzwerkadresse auf den weiteren Geräten im selben WLAN oder LAN öffnen.
 
-  Der lokale Server startet automatisch. Auf dem Ziel-PC ist keine separate Python-Installation erforderlich.
+  Der lokale Server startet automatisch. Auf dem Ziel-PC ist keine separate Python-Installation erforderlich. Fallvorlagen lassen sich auf dem TAVIQ-Rechner über **Fallvorlagen verwalten** erstellen, bearbeiten und löschen. Die `.bp`-Dateien liegen im Ordner `Blueprints` neben der EXE; fehlt der Ordner beim ersten Start, wird er mit einer Beispielvorlage angelegt. Das Format ist im Projektordner [`Blueprints`](Blueprints/README.md) beschrieben.
 </details>
 
 <details>

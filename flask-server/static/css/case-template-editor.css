@@ -1,0 +1,403 @@
+.template-editor {
+    width: 100%;
+    max-width: 1160px;
+    margin: 0 auto;
+    color: var(--taviq-text);
+}
+
+.template-editor-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 28px;
+    padding: 8px 0 30px;
+}
+
+.template-editor-header h1 {
+    margin: 20px 0 8px;
+    color: var(--taviq-text);
+    font-size: clamp(30px, 4vw, 42px);
+    font-weight: 720;
+    letter-spacing: -.035em;
+}
+
+.template-editor-header p {
+    max-width: 68ch;
+    margin: 0;
+    color: var(--taviq-muted);
+}
+
+.template-editor-logo {
+    width: min(185px, 24vw);
+    height: auto;
+    margin-top: 20px;
+    object-fit: contain;
+}
+
+.template-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--taviq-accent-strong);
+    font-size: 14px;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.template-back-link:hover {
+    color: var(--taviq-accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.template-back-link i {
+    width: 17px;
+    height: 17px;
+}
+
+.template-library {
+    display: grid;
+    grid-template-columns: minmax(220px, .7fr) minmax(0, 1.5fr);
+    align-items: end;
+    gap: 12px 28px;
+    padding: 20px 0 24px;
+    border-top: 1px solid var(--taviq-border);
+    border-bottom: 1px solid var(--taviq-border);
+}
+
+.template-library-copy h2,
+.editor-section-heading h2 {
+    margin: 0 0 5px;
+    color: var(--taviq-text);
+    font-size: 19px;
+    font-weight: 680;
+    letter-spacing: -.015em;
+}
+
+.template-library-copy p,
+.editor-section-heading p {
+    margin: 0;
+    color: var(--taviq-muted);
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+.template-library-controls > label,
+.editor-field > label,
+.editor-field legend {
+    display: block;
+    margin: 0 0 7px;
+    color: var(--taviq-text);
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.template-library-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 9px;
+}
+
+.template-library select,
+.editor-field input,
+.editor-field textarea,
+.editor-field select {
+    width: 100%;
+    min-height: 43px;
+    padding: 9px 11px;
+    border: 1px solid var(--taviq-border-strong);
+    border-radius: var(--taviq-radius-sm);
+    background: var(--taviq-surface);
+    color: var(--taviq-text);
+    font: inherit;
+    font-size: 14px;
+}
+
+.editor-field textarea {
+    min-height: 92px;
+    resize: vertical;
+}
+
+.template-library select:focus,
+.editor-field input:focus,
+.editor-field textarea:focus,
+.editor-field select:focus {
+    border-color: var(--taviq-focus);
+    outline: 3px solid rgba(28, 98, 133, .2);
+    outline-offset: 1px;
+}
+
+.editor-section {
+    display: grid;
+    grid-template-columns: minmax(200px, .7fr) minmax(0, 1.5fr);
+    gap: 20px 28px;
+    padding: 27px 0;
+    border-bottom: 1px solid var(--taviq-border);
+}
+
+.editor-section-heading {
+    max-width: 34ch;
+}
+
+.editor-field-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 16px;
+}
+
+.vitals-fields {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.editor-field {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.editor-field small {
+    display: block;
+    margin-top: 6px;
+    color: var(--taviq-muted);
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.template-cover-preview {
+    display: flex;
+    grid-column: 1 / -1;
+    align-items: center;
+    gap: 16px;
+    padding-top: 2px;
+}
+
+.template-cover-preview[hidden] {
+    display: none;
+}
+
+.template-cover-preview > img {
+    width: 148px;
+    height: 148px;
+    flex: 0 0 auto;
+    border: 1px solid var(--taviq-border);
+    border-radius: var(--taviq-radius-sm);
+    background: var(--taviq-surface);
+    object-fit: cover;
+}
+
+.template-cover-preview-actions {
+    display: flex;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.template-cover-preview-actions > span {
+    color: var(--taviq-muted);
+    font-size: 12px;
+}
+
+.editor-field-wide {
+    grid-column: 1 / -1;
+}
+
+.field-unit {
+    margin-left: 3px;
+    color: var(--taviq-muted);
+    font-weight: 450;
+}
+
+.blood-pressure-inputs {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+}
+
+.blood-pressure-inputs > span {
+    color: var(--taviq-muted);
+}
+
+.blood-pressure-inputs input {
+    min-width: 0;
+}
+
+.pathology-field {
+    padding-top: 4px;
+}
+
+.pathology-field legend {
+    float: none;
+    width: auto;
+}
+
+.pathology-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 18px;
+    margin-top: 6px;
+}
+
+.pathology-grid label {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    color: var(--taviq-text);
+    font-size: 13px;
+    line-height: 1.45;
+    cursor: pointer;
+}
+
+.pathology-grid input {
+    width: 17px;
+    height: 17px;
+    min-height: 0;
+    flex: 0 0 auto;
+    margin: 1px 0 0;
+    accent-color: var(--taviq-accent);
+}
+
+.editor-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 22px 0 8px;
+}
+
+.editor-action-buttons {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.editor-button {
+    display: inline-flex;
+    min-height: 43px;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 15px;
+    border: 1px solid transparent;
+    border-radius: var(--taviq-radius-sm);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 650;
+    line-height: 1.2;
+    cursor: pointer;
+    transition: background-color .16s ease, border-color .16s ease, color .16s ease;
+}
+
+.editor-button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+.editor-button-primary {
+    border-color: var(--taviq-accent-strong);
+    background: var(--taviq-accent-strong);
+    color: #fff;
+}
+
+.editor-button-primary:hover:not(:disabled) {
+    border-color: var(--taviq-accent);
+    background: var(--taviq-accent);
+}
+
+.editor-button-secondary {
+    border-color: var(--taviq-border-strong);
+    background: var(--taviq-surface);
+    color: var(--taviq-text);
+}
+
+.editor-button-secondary:hover:not(:disabled) {
+    border-color: var(--taviq-accent);
+    background: var(--taviq-accent-wash);
+}
+
+.editor-button-danger {
+    border-color: #b86157;
+    background: var(--taviq-surface);
+    color: var(--taviq-danger);
+}
+
+.editor-button-danger:hover:not(:disabled) {
+    background: var(--taviq-danger-wash);
+}
+
+.editor-status {
+    min-height: 20px;
+    margin: 0;
+    color: var(--taviq-success);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.editor-status.is-error {
+    color: var(--taviq-danger);
+}
+
+.template-library-status {
+    grid-column: 2;
+}
+
+@media (max-width: 820px) {
+    .template-library,
+    .editor-section {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .template-library-status {
+        grid-column: 1;
+    }
+
+    .editor-section-heading {
+        max-width: none;
+    }
+}
+
+@media (max-width: 600px) {
+    .template-editor-header {
+        gap: 12px;
+        padding-bottom: 22px;
+    }
+
+    .template-editor-logo {
+        width: 105px;
+        margin-top: 32px;
+    }
+
+    .template-library-actions {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .template-library-actions .editor-button {
+        width: 100%;
+    }
+
+    .editor-field-grid,
+    .vitals-fields,
+    .pathology-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .template-cover-preview {
+        align-items: flex-start;
+    }
+
+    .editor-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .editor-action-buttons {
+        justify-content: stretch;
+        flex-direction: column-reverse;
+    }
+
+    .editor-action-buttons .editor-button {
+        width: 100%;
+    }
+}

@@ -160,10 +160,18 @@
             </div>
         </div>
 
-        <button class="btn-create" id="create-session-btn">
-            <i data-lucide="plus" aria-hidden="true"></i>
-            Simulation erstellen
-        </button>
+        <div class="create-actions">
+            {% if can_manage_blueprints %}
+            <a class="btn-create btn-template-manage" href="{{ url_for('create_case_template_page') }}">
+                <i data-lucide="files" aria-hidden="true"></i>
+                Fallvorlagen verwalten
+            </a>
+            {% endif %}
+            <button class="btn-create" id="create-session-btn">
+                <i data-lucide="plus" aria-hidden="true"></i>
+                Simulation erstellen
+            </button>
+        </div>
 
     </section>
 
@@ -234,6 +242,39 @@
 
         <form id="create-session-form">
 
+            <div class="form-group case-template-group">
+                <div class="case-template-label" id="case-template-label">
+                    Fallvorlage <span class="optional-label">Optional</span>
+                </div>
+                <div class="case-template-selection" role="group" aria-labelledby="case-template-label">
+                    <div class="case-template-selection-copy">
+                        <strong id="case-template-selection-name">Keine Vorlage ausgewählt</strong>
+                        <p id="case-template-selection-description">
+                            Wähle eine Vorlage aus, um ihre Startwerte, das EKG und die Alarmierung zu übernehmen.
+                        </p>
+                    </div>
+                    <div class="case-template-selection-actions">
+                        <button
+                            type="button"
+                            class="btn-cancel"
+                            id="case-template-open"
+                            aria-describedby="case-template-selection-description"
+                            disabled>
+                            Vorlage auswählen
+                        </button>
+                        <button type="button" class="case-template-clear" id="case-template-clear" hidden>
+                            Auswahl entfernen
+                        </button>
+                    </div>
+                </div>
+                <p class="case-template-status" id="case-template-status" role="status" aria-live="polite">
+                    Vorlagen werden geladen …
+                </p>
+                <p class="case-template-help">
+                    Die Vorlage setzt keine Werte für Name oder Beschreibung der Simulation.
+                </p>
+            </div>
+
             <div class="form-group">
                 <label for="session-name">
                     Name der Simulation
@@ -280,6 +321,34 @@
     </div>
 
 </div>
+
+<dialog
+    class="case-template-picker-dialog"
+    id="case-template-picker"
+    aria-modal="true"
+    aria-labelledby="case-template-picker-title"
+    aria-describedby="case-template-picker-description">
+    <div class="case-template-picker-panel">
+        <div class="modal-header case-template-picker-header">
+            <div>
+                <h3 id="case-template-picker-title">Fallvorlage auswählen</h3>
+                <p id="case-template-picker-description">Wähle ein Szenario aus der Vorlagensammlung.</p>
+            </div>
+            <button class="modal-close" id="case-template-picker-close" type="button" aria-label="Schließen">×</button>
+        </div>
+
+        <p class="case-template-picker-status" id="case-template-picker-status" role="status" aria-live="polite"></p>
+        <div class="case-template-album-grid" id="case-template-album-grid" role="group" aria-label="Verfügbare Fallvorlagen"></div>
+        <p class="case-template-empty" id="case-template-empty" hidden></p>
+
+        <div class="modal-actions">
+            <button type="button" class="btn-cancel" id="case-template-picker-cancel">Abbrechen</button>
+            <button type="button" class="btn-create" id="case-template-picker-apply" disabled>
+                Vorlage übernehmen
+            </button>
+        </div>
+    </div>
+</dialog>
 
 
 <!-- =====================================

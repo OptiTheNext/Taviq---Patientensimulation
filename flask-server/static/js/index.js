@@ -18,6 +18,11 @@ let sessionsRequestSequence = 0;
 let createInFlight = false;
 let createRequestKey = null;
 let joinInFlight = false;
+let caseTemplateLoadSequence = 0;
+let caseTemplateById = new Map();
+let selectedCaseTemplateId = null;
+let pendingCaseTemplateId = null;
+let caseTemplateCatalogReady = false;
 
 // =========================================
 // HTML-ELEMENTE
@@ -38,6 +43,14 @@ const createFormFields = Array.from(
 );
 
 const createModal = document.getElementById("create-modal");
+const caseTemplateOpenButton = document.getElementById("case-template-open");
+const caseTemplateClearButton = document.getElementById("case-template-clear");
+const caseTemplateStatus = document.getElementById("case-template-status");
+const caseTemplatePickerDialog = document.getElementById("case-template-picker");
+const caseTemplateAlbumGrid = document.getElementById("case-template-album-grid");
+const caseTemplatePickerStatus = document.getElementById("case-template-picker-status");
+const caseTemplatePickerEmpty = document.getElementById("case-template-empty");
+const caseTemplatePickerApplyButton = document.getElementById("case-template-picker-apply");
 const roleModal = document.getElementById("role-modal");
 
 const roleSessionName = document.getElementById("role-session-name");
@@ -275,6 +288,9 @@ function showModal(modal) {
 }
 
 function closeModal(modal) {
+    if (modal === createModal && caseTemplatePickerDialog.open) {
+        caseTemplatePickerDialog.close();
+    }
     modal.classList.remove("show");
 
     if (!document.querySelector(".modal-overlay.show")) {
@@ -538,12 +554,229 @@ async function deleteSession(sessionId) {
 // NEUE SIMULATION
 // =========================================
 
+function translateCaseTemplateMessage(message) {
+    return window.TaviqI18n?.translateString?.(message) || message;
+}
+
+function renderCaseTemplateCards(selectedId) {
+    caseTemplateAlbumGrid.replaceChildren();
+
+    Array.from(caseTemplateById.values()).forEach((template, index) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "case-template-album-card";
+        card.dataset.caseTemplateId = template.id;
+        card.setAttribute("aria-pressed", String(template.id === selectedId));
+
+        const cover = document.createElement("span");
+        cover.className = "case-template-cover";
+        cover.dataset.coverVariant = String(index % 4);
+
+        const initials = template.name
+            .trim()
+            .split(/\s+/)
+            .slice(0, 2)
+            .map(word => word.charAt(0))
+            .join("")
+            .toLocaleUpperCase();
+        const monogram = document.createElement("span");
+        monogram.className = "case-template-cover-monogram";
+        monogram.textContent = initials;
+        monogram.setAttribute("aria-hidden", "true");
+        cover.appendChild(monogram);
+
+        const waveform = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        waveform.setAttribute("viewBox", "0 0 120 40");
+        waveform.setAttribute("aria-hidden", "true");
+        waveform.classList.add("case-template-cover-waveform");
+        const waveformPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        waveformPath.setAttribute(
+            "d",
+            "M2 22h23l8-13 12 27 12-22 8 8h18l7-12 11 22 7-10h10"
+        );
+        waveform.appendChild(waveformPath);
+        cover.appendChild(waveform);
+        if (template.has_cover) {
+            const coverImage = document.createElement("img");
+            coverImage.className = "case-template-cover-image";
+            coverImage.src = `/api/case-templates/${encodeURIComponent(template.id)}/cover`;
+            coverImage.alt = "";
+            coverImage.loading = "lazy";
+            coverImage.decoding = "async";
+            coverImage.setAttribute("aria-hidden", "true");
+            coverImage.addEventListener("error", () => coverImage.remove(), { once: true });
+            cover.appendChild(coverImage);
+        }
+        card.appendChild(cover);
+
+        const title = document.createElement("span");
+        title.className = "case-template-album-title";
+        title.textContent = template.name;
+        title.setAttribute("data-no-translate", "");
+        card.appendChild(title);
+
+        const description = document.createElement("span");
+        description.className = "case-template-album-description";
+        description.textContent = template.description || translateCaseTemplateMessage(
+            "Keine Beschreibung hinterlegt."
+        );
+        description.setAttribute("data-no-translate", "");
+        card.appendChild(description);
+
+        const selectedLabel = document.createElement("span");
+        selectedLabel.className = "case-template-album-selected";
+        selectedLabel.textContent = translateCaseTemplateMessage("Ausgewählt");
+        selectedLabel.hidden = template.id !== selectedId;
+        card.appendChild(selectedLabel);
+
+        caseTemplateAlbumGrid.appendChild(card);
+    });
+
+    caseTemplatePickerApplyButton.disabled =
+        !selectedId || !caseTemplateById.has(selectedId);
+    caseTemplatePickerEmpty.hidden = caseTemplateById.size > 0;
+}
+
+function updateCaseTemplateSelection() {
+    const template = caseTemplateById.get(selectedCaseTemplateId);
+    document.getElementById("case-template-selection-name").textContent =
+        template?.name || translateCaseTemplateMessage("Keine Vorlage ausgewählt");
+    document.getElementById("case-template-selection-description").textContent =
+        template
+            ? template.description || translateCaseTemplateMessage("Keine Beschreibung hinterlegt.")
+            : translateCaseTemplateMessage(
+                "Wähle eine Vorlage aus, um ihre Startwerte, das EKG und die Alarmierung zu übernehmen."
+            );
+    caseTemplateClearButton.hidden = !template;
+}
+
+async function loadCaseTemplates() {
+    const requestSequence = ++caseTemplateLoadSequence;
+    caseTemplateCatalogReady = false;
+    caseTemplateOpenButton.disabled = true;
+    caseTemplateStatus.textContent = translateCaseTemplateMessage("Fallvorlagen werden geladen …");
+    caseTemplatePickerStatus.textContent =
+        translateCaseTemplateMessage("Fallvorlagen werden geladen …");
+    caseTemplateAlbumGrid.replaceChildren();
+    caseTemplatePickerEmpty.hidden = true;
+
+    try {
+        const result = await apiRequest("/api/case-templates");
+        if (requestSequence !== caseTemplateLoadSequence) return;
+
+        caseTemplateById = new Map(
+            result.templates.map(template => [template.id, template])
+        );
+        caseTemplateCatalogReady = true;
+        caseTemplateOpenButton.disabled = false;
+        updateCaseTemplateSelection();
+        renderCaseTemplateCards(pendingCaseTemplateId);
+
+        const errorMessages = result.errors.map(item =>
+            `${item.file}: ${translateCaseTemplateMessage(item.error)}`
+        );
+        const templateCountLabel = result.templates.length === 1
+            ? "Fallvorlage verfügbar"
+            : "Fallvorlagen verfügbar";
+        const availableMessage = result.templates.length
+            ? `${result.templates.length} ${translateCaseTemplateMessage(templateCountLabel)}.`
+            : translateCaseTemplateMessage("Keine gültigen Vorlagen gefunden.");
+        const statusMessage = [availableMessage, ...errorMessages].join(" ");
+        caseTemplateStatus.textContent = statusMessage;
+        caseTemplatePickerStatus.textContent = statusMessage;
+        caseTemplatePickerEmpty.textContent = translateCaseTemplateMessage(
+            "Lege .bp-Dateien im Ordner „Blueprints“ neben TAVIQ ab oder erstelle Vorlagen über den TAVIQ-Rechner."
+        );
+    } catch (error) {
+        if (requestSequence !== caseTemplateLoadSequence) return;
+        caseTemplateById = new Map();
+        caseTemplateCatalogReady = false;
+        caseTemplateOpenButton.disabled = true;
+        updateCaseTemplateSelection();
+        renderCaseTemplateCards(null);
+        const errorMessage =
+            `${translateCaseTemplateMessage("Fallvorlagen konnten nicht geladen werden:")} ${error.message}`;
+        caseTemplateStatus.textContent = errorMessage;
+        caseTemplatePickerStatus.textContent = errorMessage;
+        caseTemplatePickerEmpty.textContent =
+            translateCaseTemplateMessage("Schließe das Fenster und öffne es erneut, um es noch einmal zu versuchen.");
+    }
+}
+
+caseTemplateOpenButton.addEventListener("click", () => {
+    if (!caseTemplateCatalogReady || caseTemplatePickerDialog.open) return;
+    pendingCaseTemplateId = selectedCaseTemplateId;
+    renderCaseTemplateCards(pendingCaseTemplateId);
+    caseTemplatePickerDialog.showModal();
+    document.getElementById("case-template-picker-close").focus();
+});
+
+caseTemplateAlbumGrid.addEventListener("click", event => {
+    const card = event.target.closest("[data-case-template-id]");
+    if (!card || !caseTemplateAlbumGrid.contains(card)) return;
+    pendingCaseTemplateId = card.dataset.caseTemplateId;
+    renderCaseTemplateCards(pendingCaseTemplateId);
+});
+
+document.getElementById("case-template-picker-apply").addEventListener("click", () => {
+    const template = caseTemplateById.get(pendingCaseTemplateId);
+    if (!template) return;
+
+    selectedCaseTemplateId = template.id;
+    createRequestKey = generateIdempotencyKey();
+    updateCaseTemplateSelection();
+    caseTemplateStatus.textContent = translateCaseTemplateMessage(
+        "Vorlage ausgewählt. Name und Beschreibung der Simulation bleiben unverändert."
+    );
+    caseTemplatePickerDialog.close();
+});
+
+function closeCaseTemplatePicker() {
+    if (caseTemplatePickerDialog.open) {
+        caseTemplatePickerDialog.close();
+    }
+}
+
+document.getElementById("case-template-picker-close").addEventListener(
+    "click",
+    closeCaseTemplatePicker
+);
+document.getElementById("case-template-picker-cancel").addEventListener(
+    "click",
+    closeCaseTemplatePicker
+);
+caseTemplatePickerDialog.addEventListener("click", event => {
+    if (event.target === caseTemplatePickerDialog) closeCaseTemplatePicker();
+});
+caseTemplatePickerDialog.addEventListener("close", () => {
+    pendingCaseTemplateId = selectedCaseTemplateId;
+    if (createModal.classList.contains("show")) {
+        caseTemplateOpenButton.focus();
+    }
+});
+
+caseTemplateClearButton.addEventListener("click", () => {
+    selectedCaseTemplateId = null;
+    pendingCaseTemplateId = null;
+    createRequestKey = generateIdempotencyKey();
+    updateCaseTemplateSelection();
+    caseTemplateStatus.textContent = translateCaseTemplateMessage(
+        "Vorlagenauswahl entfernt. Name und Beschreibung bleiben unverändert."
+    );
+});
+
 createButton.addEventListener("click", () => {
     if (createInFlight) return;
 
     createForm.reset();
+    selectedCaseTemplateId = null;
+    pendingCaseTemplateId = null;
+    updateCaseTemplateSelection();
+    createSubmitButton.disabled = false;
+    caseTemplateOpenButton.disabled = true;
     createRequestKey = generateIdempotencyKey();
     showModal(createModal);
+    void loadCaseTemplates();
     document.getElementById("session-name").focus();
 });
 
@@ -574,15 +807,21 @@ createForm.addEventListener("submit", async event => {
     createButton.disabled = true;
     createForm.setAttribute("aria-busy", "true");
     createFormFields.forEach(field => { field.disabled = true; });
+    caseTemplateOpenButton.disabled = true;
+    caseTemplateClearButton.disabled = true;
     if (createSubmitButton) createSubmitButton.disabled = true;
 
     try {
+        const payload = { name, description };
+        if (selectedCaseTemplateId) {
+            payload.template_id = selectedCaseTemplateId;
+        }
         await apiRequest("/api/sessions", {
             method: "POST",
             headers: {
                 "Idempotency-Key": idempotencyKey
             },
-            body: JSON.stringify({ name, description })
+            body: JSON.stringify(payload)
         });
 
         // Der erfolgreiche POST ist maßgeblich. Der optionale Listen-Refresh
@@ -598,6 +837,8 @@ createForm.addEventListener("submit", async event => {
         createButton.disabled = false;
         createForm.removeAttribute("aria-busy");
         createFormFields.forEach(field => { field.disabled = false; });
+        caseTemplateOpenButton.disabled = !caseTemplateCatalogReady;
+        caseTemplateClearButton.disabled = !selectedCaseTemplateId;
         if (createSubmitButton) createSubmitButton.disabled = false;
     }
 });
@@ -772,7 +1013,15 @@ document.querySelectorAll(".modal-overlay").forEach(modal => {
 
 document.addEventListener("keydown", event => {
     if (event.key === "Escape") {
-        document.querySelectorAll(".modal-overlay.show").forEach(closeModal);
+        if (caseTemplatePickerDialog.open) {
+            event.preventDefault();
+            closeCaseTemplatePicker();
+            return;
+        }
+        const openModals = document.querySelectorAll(".modal-overlay.show");
+        if (openModals.length) {
+            closeModal(openModals[openModals.length - 1]);
+        }
     }
 });
 
