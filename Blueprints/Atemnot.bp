@@ -1,0 +1,21 @@
+{
+  "name": "Atemnot",
+  "beschreibung": "Zunehmende Atemnot, Patient ansprechbar.",
+  "startwerte": {
+    "puls": 118,
+    "blutdruck": "145/85",
+    "atemfrequenz": 30,
+    "etco2": 48,
+    "spo2": 88
+  },
+  "ekg": {
+    "ableitung": 6,
+    "pathologien": ["af"],
+    "reanimationsrhythmus": "NONE"
+  },
+  "alarm": {
+    "stichwort": "Atemnot",
+    "kurzinformation": "Patient mit zunehmender Atemnot.",
+    "einsatzadresse": "Musterstraße 1, Musterstadt"
+  }
+}

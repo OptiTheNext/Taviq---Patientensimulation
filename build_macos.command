@@ -90,11 +90,15 @@ rm -rf "$ROOT_DIR/dist/$APP_NAME.app"
   "$ROOT_DIR/desktop_launcher.py"
 
 [[ -d "$ROOT_DIR/dist/$APP_NAME.app" ]] || die "PyInstaller hat TAVIQ.app nicht erstellt."
+mkdir -p "$ROOT_DIR/dist/Blueprints"
+cp -R "$ROOT_DIR/Blueprints/." "$ROOT_DIR/dist/Blueprints/"
 mkdir -p "$ROOT_DIR/dist/Logs"
 
 say "BUILD ERFOLGREICH"
 echo "Die macOS-App liegt hier:"
 echo "  dist/$APP_NAME.app"
+echo "Fallvorlagen liegen hier:"
+echo "  dist/Blueprints"
 echo
 echo "Die App kann auf einen Mac mit gleicher CPU-Architektur kopiert werden."
 echo "Für Intel- und Apple-Silicon-Macs werden getrennte Builds empfohlen."

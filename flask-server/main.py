@@ -4,14 +4,21 @@ from datetime import datetime, timezone
 from threading import Lock
 from uuid import uuid4
 from copy import deepcopy
-import time
+import base64
+import binascii
+import json
 import math
+import os
+import re
 import secrets
+import shutil
 import socket
 import sys
-import os
+import time
+from ipaddress import ip_address
 from pathlib import Path
 from io import BytesIO
+from PIL import Image, UnidentifiedImageError
 import qrcode
 
 # Ressourcenpfade funktionieren sowohl im Quellprojekt als auch im PyInstaller-Onefile-Build.
@@ -26,6 +33,22 @@ app = Flask(
     static_folder=str(TAVIQ_SERVER_DIR / "static"),
 )
 app.config["SECRET_KEY"] = "patientensimulation-local-secret"
+if getattr(sys, "frozen", False):
+    executable_dir = Path(sys.executable).resolve().parent
+    if sys.platform == "darwin":
+        app_bundle = next(
+            (parent for parent in executable_dir.parents if parent.suffix == ".app"),
+            None,
+        )
+        if app_bundle:
+            executable_dir = app_bundle.parent
+    TAVIQ_APP_DIR = executable_dir
+else:
+    TAVIQ_APP_DIR = TAVIQ_SERVER_DIR.parent
+CASE_TEMPLATE_DIR = TAVIQ_APP_DIR / "Blueprints"
+LEGACY_CASE_TEMPLATE_DIR = TAVIQ_APP_DIR / "fallvorlagen"
+app.config["CASE_TEMPLATE_DIR"] = str(CASE_TEMPLATE_DIR)
+app.config["LEGACY_CASE_TEMPLATE_DIR"] = str(LEGACY_CASE_TEMPLATE_DIR)
 
 socketio = SocketIO(
     app,
@@ -44,6 +67,50 @@ socket_clients = {}
 ROLE_TIMEOUT = 150  # Monitor meldet sich alle 60 s; großzügiger iPad-Hintergrundpuffer
 # Eine unterbrochene Rolle bleibt reserviert, bis der Dozent sie freigibt.
 PAGER_DURATION = 30
+CASE_TEMPLATE_MAX_BYTES = 2 * 1024 * 1024
+CASE_TEMPLATE_MAX_COVER_BYTES = 1024 * 1024
+CASE_TEMPLATE_PATHOLOGIES = {
+    "pAtrial",
+    "pPulmonale",
+    "af",
+    "flutter",
+    "electricalAlternans",
+    "stAnterior",
+    "stPosterior",
+    "stDepression",
+    "hypokalemia",
+    "hyperkalemia",
+}
+CASE_TEMPLATE_RESUS_RHYTHMS = {
+    "NONE",
+    "VF_LOW",
+    "VF",
+    "PVT",
+    "TORSADES",
+    "P_ASYSTOLE",
+    "ASYSTOLE",
+}
+DEFAULT_CASE_TEMPLATE = {
+    "name": "Atemnot",
+    "beschreibung": "Zunehmende Atemnot, Patient ansprechbar.",
+    "startwerte": {
+        "puls": 118,
+        "blutdruck": "145/85",
+        "atemfrequenz": 30,
+        "etco2": 48,
+        "spo2": 88,
+    },
+    "ekg": {
+        "ableitung": 6,
+        "pathologien": ["af"],
+        "reanimationsrhythmus": "NONE",
+    },
+    "alarm": {
+        "stichwort": "Atemnot",
+        "kurzinformation": "Patient mit zunehmender Atemnot.",
+        "einsatzadresse": "Musterstraße 1, Musterstadt",
+    },
+}
 
 
 def current_time():
@@ -98,6 +165,298 @@ def merge_simulation_state(old_state, new_state):
             result[key] = deepcopy(value)
 
     return result
+
+
+class CaseTemplateError(ValueError):
+    """Einzelne Fallvorlage kann nicht sicher gelesen oder verwendet werden."""
+
+
+def _decode_case_template_cover(value):
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        raise CaseTemplateError("„cover_image“ muss ein eingebettetes JPEG-, PNG- oder WebP-Bild sein.")
+
+    match = re.fullmatch(
+        r"data:image/(jpeg|png|webp);base64,([A-Za-z0-9+/]*={0,2})",
+        value,
+    )
+    if not match:
+        raise CaseTemplateError("Das Albumfoto muss ein eingebettetes JPEG-, PNG- oder WebP-Bild sein.")
+
+    mime_type, encoded = match.groups()
+    max_encoded_length = 4 * ((CASE_TEMPLATE_MAX_COVER_BYTES + 2) // 3)
+    if len(encoded) > max_encoded_length:
+        raise CaseTemplateError("Das Albumfoto darf höchstens 1 MB groß sein.")
+    try:
+        image_bytes = base64.b64decode(encoded, validate=True)
+    except (binascii.Error, ValueError) as exc:
+        raise CaseTemplateError("Das Albumfoto enthält ungültige Bilddaten.") from exc
+
+    if not image_bytes or len(image_bytes) > CASE_TEMPLATE_MAX_COVER_BYTES:
+        raise CaseTemplateError("Das Albumfoto darf höchstens 1 MB groß sein.")
+
+    signatures = {
+        "jpeg": image_bytes.startswith(b"\xff\xd8\xff"),
+        "png": image_bytes.startswith(b"\x89PNG\r\n\x1a\n"),
+        "webp": len(image_bytes) >= 12 and image_bytes[:4] == b"RIFF" and image_bytes[8:12] == b"WEBP",
+    }
+    if not signatures[mime_type]:
+        raise CaseTemplateError("Der Bildtyp stimmt nicht mit dem Dateiinhalt überein.")
+
+    expected_format = {"jpeg": "JPEG", "png": "PNG", "webp": "WEBP"}[mime_type]
+    try:
+        with Image.open(BytesIO(image_bytes)) as image:
+            if image.format != expected_format:
+                raise CaseTemplateError("Der Bildtyp stimmt nicht mit dem Dateiinhalt überein.")
+            if (
+                image.width > 8192
+                or image.height > 8192
+                or image.width * image.height > 16_000_000
+            ):
+                raise CaseTemplateError("Die Bildabmessungen werden nicht unterstützt.")
+            image.verify()
+    except (UnidentifiedImageError, OSError, SyntaxError, Image.DecompressionBombError) as exc:
+        raise CaseTemplateError("Das Albumfoto enthält keine gültige Bilddatei.") from exc
+
+    return mime_type, image_bytes
+
+
+def _read_case_template_source(path):
+    if path.is_symlink() or not path.is_file():
+        raise CaseTemplateError("Die Vorlagendatei ist nicht verfügbar.")
+
+    try:
+        if path.stat().st_size > CASE_TEMPLATE_MAX_BYTES:
+            raise CaseTemplateError("Die Vorlagendatei ist zu groß (maximal 2 MB).")
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except UnicodeDecodeError as exc:
+        raise CaseTemplateError("Die Datei muss UTF-8-kodiert sein.") from exc
+    except json.JSONDecodeError as exc:
+        raise CaseTemplateError("Die Datei enthält kein gültiges JSON.") from exc
+    except OSError as exc:
+        raise CaseTemplateError("Die Vorlagendatei konnte nicht gelesen werden.") from exc
+
+    return raw
+
+
+def _read_case_template(path):
+    return _normalize_case_template(_read_case_template_source(path), path.name)
+
+
+def _normalize_case_template(raw, template_id):
+    if not isinstance(raw, dict):
+        raise CaseTemplateError("Die oberste JSON-Ebene muss ein Objekt sein.")
+
+    allowed_fields = {"name", "beschreibung", "startwerte", "ekg", "alarm", "cover_image"}
+    unknown_fields = set(raw) - allowed_fields
+    if unknown_fields:
+        raise CaseTemplateError(
+            "Unbekannte Felder: " + ", ".join(sorted(str(field) for field in unknown_fields))
+        )
+
+    name = raw.get("name")
+    description = raw.get("beschreibung", "")
+    if not isinstance(name, str) or not name.strip() or len(name.strip()) > 60:
+        raise CaseTemplateError("„name“ muss ausgefüllt sein und darf höchstens 60 Zeichen haben.")
+    if not isinstance(description, str) or len(description.strip()) > 250:
+        raise CaseTemplateError("„beschreibung“ darf höchstens 250 Zeichen haben.")
+    cover = _decode_case_template_cover(raw.get("cover_image"))
+
+    state = {}
+    start_values = raw.get("startwerte", {})
+    if not isinstance(start_values, dict):
+        raise CaseTemplateError("„startwerte“ muss ein JSON-Objekt sein.")
+    vital_fields = {
+        "puls": ("hr", 0, 250),
+        "atemfrequenz": ("af", 0, 60),
+        "etco2": ("co2", 0, 100),
+        "spo2": ("spo2", 0, 100),
+    }
+    unknown_vitals = set(start_values) - {*vital_fields, "blutdruck"}
+    if unknown_vitals:
+        raise CaseTemplateError(
+            "Unbekannte Startwerte: "
+            + ", ".join(sorted(str(field) for field in unknown_vitals))
+        )
+
+    state_vitals = {}
+    for template_field, (state_field, minimum, maximum) in vital_fields.items():
+        if template_field not in start_values:
+            continue
+        value = start_values[template_field]
+        if (
+            isinstance(value, bool)
+            or not isinstance(value, (int, float))
+            or not minimum <= value <= maximum
+            or not math.isfinite(value)
+        ):
+            raise CaseTemplateError(
+                f"„startwerte.{template_field}“ muss eine Zahl zwischen {minimum} und {maximum} sein."
+            )
+        state_vitals[state_field] = {
+            "current": value,
+            "target": value,
+            "enabled": False,
+        }
+
+    if "blutdruck" in start_values:
+        blood_pressure = start_values["blutdruck"]
+        if not isinstance(blood_pressure, str) or "/" not in blood_pressure:
+            raise CaseTemplateError("„startwerte.blutdruck“ muss im Format „120/80“ stehen.")
+        systolic_text, diastolic_text = blood_pressure.split("/", 1)
+        if not systolic_text.strip().isdigit() or not diastolic_text.strip().isdigit():
+            raise CaseTemplateError("„startwerte.blutdruck“ muss im Format „120/80“ stehen.")
+        systolic = int(systolic_text.strip())
+        diastolic = int(diastolic_text.strip())
+        if not 0 <= systolic <= 250 or not 0 <= diastolic <= 150:
+            raise CaseTemplateError("Der Blutdruck muss innerhalb der einstellbaren Werte liegen.")
+        if systolic - diastolic < 20:
+            raise CaseTemplateError("Der systolische Blutdruck muss mindestens 20 mmHg höher sein.")
+        state_vitals["bp"] = {
+            "currentSystolic": systolic,
+            "currentDiastolic": diastolic,
+            "targetSystolic": systolic,
+            "targetDiastolic": diastolic,
+            "enabled": False,
+        }
+    if state_vitals:
+        state["vitals"] = state_vitals
+
+    ecg = raw.get("ekg")
+    if ecg is not None:
+        if not isinstance(ecg, dict):
+            raise CaseTemplateError("„ekg“ muss ein JSON-Objekt sein.")
+        unknown_ecg = set(ecg) - {"ableitung", "pathologien", "reanimationsrhythmus"}
+        if unknown_ecg:
+            raise CaseTemplateError(
+                "Unbekannte EKG-Felder: "
+                + ", ".join(sorted(str(field) for field in unknown_ecg))
+            )
+
+        ecg_state = {}
+        lead_count = ecg.get("ableitung")
+        if lead_count is not None:
+            if not isinstance(lead_count, int) or lead_count not in (6, 12):
+                raise CaseTemplateError("„ekg.ableitung“ muss 6 oder 12 sein.")
+            state["ecgMode"] = lead_count
+
+        selected_pathologies = ecg.get("pathologien", [])
+        if (
+            not isinstance(selected_pathologies, list)
+            or any(
+                not isinstance(pathology, str)
+                or pathology not in CASE_TEMPLATE_PATHOLOGIES
+                for pathology in selected_pathologies
+            )
+        ):
+            raise CaseTemplateError("„ekg.pathologien“ enthält einen unbekannten EKG-Code.")
+        ecg_state["selected"] = list(dict.fromkeys(selected_pathologies))
+
+        resus_rhythm = ecg.get("reanimationsrhythmus", "NONE")
+        if (
+            not isinstance(resus_rhythm, str)
+            or resus_rhythm not in CASE_TEMPLATE_RESUS_RHYTHMS
+        ):
+            raise CaseTemplateError("„ekg.reanimationsrhythmus“ enthält einen unbekannten Rhythmus.")
+        ecg_state["rhythm"] = None if resus_rhythm == "NONE" else resus_rhythm
+        state["ecgPathologies"] = ecg_state
+
+    alarm = raw.get("alarm")
+    if alarm is not None:
+        if not isinstance(alarm, dict):
+            raise CaseTemplateError("„alarm“ muss ein JSON-Objekt sein.")
+        unknown_alarm = set(alarm) - {"stichwort", "kurzinformation", "einsatzadresse"}
+        if unknown_alarm:
+            raise CaseTemplateError(
+                "Unbekannte Alarmfelder: "
+                + ", ".join(sorted(str(field) for field in unknown_alarm))
+            )
+        alarm_limits = {"stichwort": 120, "kurzinformation": 1000, "einsatzadresse": 200}
+        clean_alarm = {}
+        for field, limit in alarm_limits.items():
+            value = alarm.get(field, "")
+            if not isinstance(value, str) or len(value.strip()) > limit:
+                raise CaseTemplateError(f"„alarm.{field}“ ist ungültig oder zu lang.")
+            clean_alarm[field] = value.strip()
+        state["alarm"] = {
+            "keyword": clean_alarm["stichwort"],
+            "info": clean_alarm["kurzinformation"],
+            "address": clean_alarm["einsatzadresse"],
+        }
+
+    return {
+        "id": template_id,
+        "name": name.strip(),
+        "description": description.strip(),
+        "initial_state": state,
+        "cover_image": raw.get("cover_image"),
+        "cover_mime_type": cover[0] if cover else None,
+    }
+
+
+def _case_template_path(template_id):
+    if (
+        not isinstance(template_id, str)
+        or Path(template_id).name != template_id
+        or Path(template_id).suffix.lower() != ".bp"
+    ):
+        raise CaseTemplateError("Ungültige Fallvorlagen-Auswahl.")
+
+    directory = Path(app.config["CASE_TEMPLATE_DIR"])
+    path = directory / template_id
+    if path.resolve().parent != directory.resolve():
+        raise CaseTemplateError("Ungültige Fallvorlagen-Auswahl.")
+    return path
+
+
+def get_case_template_by_id(template_id):
+    path = _case_template_path(template_id)
+    try:
+        return _read_case_template(path)
+    except FileNotFoundError as exc:
+        raise CaseTemplateError("Die ausgewählte Fallvorlage wurde nicht gefunden.") from exc
+
+
+def ensure_case_template_directory(directory=None, legacy_directory=None):
+    directory = Path(directory or app.config["CASE_TEMPLATE_DIR"])
+    directory_created = not directory.exists()
+    if directory_created:
+        directory.mkdir(parents=True)
+    elif not directory.is_dir():
+        raise NotADirectoryError(f"Blueprints-Pfad ist kein Ordner: {directory}")
+
+    if legacy_directory is None:
+        legacy_directory = app.config.get("LEGACY_CASE_TEMPLATE_DIR")
+    if legacy_directory:
+        legacy_directory = Path(legacy_directory)
+        if legacy_directory.is_dir():
+            for old_template in legacy_directory.iterdir():
+                if (
+                    old_template.suffix.lower() == ".bp"
+                    and not old_template.is_symlink()
+                    and old_template.is_file()
+                ):
+                    new_template = directory / old_template.name
+                    if new_template.exists() or new_template.is_symlink():
+                        new_template = directory / f"{old_template.stem}-legacy{old_template.suffix}"
+                        if new_template.exists() or new_template.is_symlink():
+                            continue
+                    shutil.copy2(old_template, new_template)
+
+    if directory_created:
+        sample_path = directory / "Atemnot.bp"
+        if sample_path.is_symlink():
+            raise OSError(f"Die Beispieldatei darf kein Symlink sein: {sample_path}")
+        if not sample_path.exists():
+            sample_path.write_text(
+                json.dumps(DEFAULT_CASE_TEMPLATE, ensure_ascii=False, indent=2) + "\n",
+                encoding="utf-8",
+            )
+    return directory_created
+
+
+ensure_case_template_directory()
 
 
 # =========================================
@@ -164,7 +523,17 @@ def pager_timeout(session_id, alert_id):
 
 @app.route("/")
 def index():
-    return render_template("index.html")
+    return render_template(
+        "index.html",
+        can_manage_blueprints=is_local_request(),
+    )
+
+
+@app.route("/vorlagen/neu")
+def create_case_template_page():
+    if not is_local_request():
+        return "Fallvorlagen können nur auf dem TAVIQ-Rechner erstellt werden.", 403
+    return render_template("vorlage_erstellen.html")
 
 
 @app.route("/impressum")
@@ -202,6 +571,35 @@ def get_lan_ip():
         return "Nicht ermittelbar"
     finally:
         probe.close()
+
+
+def is_local_request():
+    remote_address = request.remote_addr
+    if not remote_address:
+        return False
+    try:
+        address = ip_address(remote_address)
+    except ValueError:
+        return False
+
+    mapped_address = getattr(address, "ipv4_mapped", None)
+    if address.is_loopback or (mapped_address and mapped_address.is_loopback):
+        return True
+    return address.version == 4 and remote_address == get_lan_ip()
+
+
+def _case_template_filename(name):
+    filename = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "-", name)
+    filename = re.sub(r"\s+", "-", filename.strip()).strip(" .-_")
+    if not filename:
+        filename = "Fallvorlage"
+    if filename.split(".", 1)[0].upper() in {
+        "CON", "PRN", "AUX", "NUL",
+        *(f"COM{index}" for index in range(1, 10)),
+        *(f"LPT{index}" for index in range(1, 10)),
+    }:
+        filename = f"Fallvorlage-{filename}"
+    return f"{filename[:60].rstrip(' .-_')}.bp"
 
 
 @app.route("/api/server-info")
@@ -255,6 +653,186 @@ def get_sessions():
     return jsonify(result)
 
 
+@app.route("/api/case-templates", methods=["GET"])
+def get_case_templates():
+    directory = Path(app.config["CASE_TEMPLATE_DIR"])
+    if not directory.exists():
+        return jsonify({"templates": [], "errors": []})
+    if not directory.is_dir():
+        return jsonify({"error": "Der Fallvorlagen-Pfad ist kein Ordner."}), 500
+
+    templates = []
+    errors = []
+    try:
+        paths = sorted(
+            (
+                path for path in directory.iterdir()
+                if path.suffix.lower() == ".bp" and not path.name.startswith(".")
+            ),
+            key=lambda path: path.name.casefold(),
+        )
+    except OSError:
+        app.logger.exception("Fallvorlagen-Ordner konnte nicht gelesen werden.")
+        return jsonify({"error": "Der Fallvorlagen-Ordner konnte nicht gelesen werden."}), 500
+
+    for path in paths:
+        try:
+            template = _read_case_template(path)
+            templates.append({
+                key: template[key]
+                for key in ("id", "name", "description")
+            })
+            templates[-1]["has_cover"] = template["cover_mime_type"] is not None
+        except CaseTemplateError as exc:
+            errors.append({"file": path.name, "error": str(exc)})
+
+    return jsonify({"templates": templates, "errors": errors})
+
+
+@app.route("/api/case-templates/<template_id>/cover")
+def get_case_template_cover(template_id):
+    try:
+        path = _case_template_path(template_id)
+    except CaseTemplateError as exc:
+        return jsonify({"error": str(exc)}), 400
+
+    try:
+        template = _read_case_template(path)
+    except CaseTemplateError as exc:
+        if not path.exists():
+            return jsonify({"error": "Die Fallvorlage wurde nicht gefunden."}), 404
+        return jsonify({"error": str(exc)}), 400
+
+    cover = _decode_case_template_cover(template["cover_image"])
+    if not cover:
+        return jsonify({"error": "Für diese Fallvorlage ist kein Albumfoto gespeichert."}), 404
+
+    mime_type, image_bytes = cover
+    response = send_file(BytesIO(image_bytes), mimetype=f"image/{mime_type}", max_age=0)
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    return response
+
+
+@app.route("/api/case-templates", methods=["POST"])
+def save_case_template():
+    if not is_local_request():
+        return jsonify({"error": "Fallvorlagen können nur auf dem TAVIQ-Rechner erstellt werden."}), 403
+    if request.content_length and request.content_length > CASE_TEMPLATE_MAX_BYTES:
+        return jsonify({"error": "Die Fallvorlage ist zu groß (maximal 2 MB)."}), 413
+
+    template_data = request.get_json(silent=True)
+    if not isinstance(template_data, dict):
+        return jsonify({"error": "Die Vorlagendaten müssen ein JSON-Objekt sein."}), 400
+    try:
+        template = _normalize_case_template(template_data, "")
+    except CaseTemplateError as exc:
+        return jsonify({"error": str(exc)}), 400
+
+    filename = _case_template_filename(template["name"])
+    try:
+        content = (
+            json.dumps(template_data, ensure_ascii=False, indent=2) + "\n"
+        ).encode("utf-8")
+    except UnicodeEncodeError:
+        return jsonify({"error": "Die Vorlagendaten enthalten ungültige Textzeichen."}), 400
+    if len(content) > CASE_TEMPLATE_MAX_BYTES:
+        return jsonify({"error": "Die Fallvorlage ist zu groß (maximal 2 MB)."}), 413
+
+    directory = Path(app.config["CASE_TEMPLATE_DIR"])
+    try:
+        ensure_case_template_directory(directory)
+        with (directory / filename).open("xb") as template_file:
+            template_file.write(content)
+    except FileExistsError:
+        return jsonify({"error": "Eine Vorlage mit diesem Dateinamen existiert bereits."}), 409
+    except OSError:
+        app.logger.exception("Fallvorlage konnte nicht gespeichert werden.")
+        return jsonify({"error": "Die Fallvorlage konnte nicht gespeichert werden."}), 500
+
+    return jsonify({
+        "template": {
+            "id": filename,
+            "name": template["name"],
+            "description": template["description"],
+        }
+    }), 201
+
+
+@app.route("/api/case-templates/<template_id>", methods=["GET", "PUT", "DELETE"])
+def manage_case_template(template_id):
+    if not is_local_request():
+        return jsonify({"error": "Fallvorlagen können nur auf dem TAVIQ-Rechner verwaltet werden."}), 403
+    try:
+        path = _case_template_path(template_id)
+    except CaseTemplateError as exc:
+        return jsonify({"error": str(exc)}), 400
+
+    if request.method == "GET":
+        try:
+            template_data = _read_case_template_source(path)
+            _normalize_case_template(template_data, path.name)
+        except CaseTemplateError as exc:
+            if not path.exists():
+                return jsonify({"error": "Die Fallvorlage wurde nicht gefunden."}), 404
+            return jsonify({"error": str(exc)}), 400
+        return jsonify({"template": template_data})
+
+    if request.method == "DELETE":
+        if path.is_symlink() or not path.is_file():
+            return jsonify({"error": "Die Fallvorlage wurde nicht gefunden."}), 404
+        try:
+            path.unlink()
+        except OSError:
+            app.logger.exception("Fallvorlage konnte nicht gelöscht werden.")
+            return jsonify({"error": "Die Fallvorlage konnte nicht gelöscht werden."}), 500
+        return jsonify({"success": True, "deleted": template_id})
+
+    if request.content_length and request.content_length > CASE_TEMPLATE_MAX_BYTES:
+        return jsonify({"error": "Die Fallvorlage ist zu groß (maximal 2 MB)."}), 413
+
+    template_data = request.get_json(silent=True)
+    if not isinstance(template_data, dict):
+        return jsonify({"error": "Die Vorlagendaten müssen ein JSON-Objekt sein."}), 400
+    try:
+        template = _normalize_case_template(template_data, template_id)
+    except CaseTemplateError as exc:
+        return jsonify({"error": str(exc)}), 400
+    try:
+        content = (
+            json.dumps(template_data, ensure_ascii=False, indent=2) + "\n"
+        ).encode("utf-8")
+    except UnicodeEncodeError:
+        return jsonify({"error": "Die Vorlagendaten enthalten ungültige Textzeichen."}), 400
+    if len(content) > CASE_TEMPLATE_MAX_BYTES:
+        return jsonify({"error": "Die Fallvorlage ist zu groß (maximal 2 MB)."}), 413
+    if path.is_symlink() or not path.is_file():
+        return jsonify({"error": "Die Fallvorlage wurde nicht gefunden."}), 404
+
+    temporary_path = path.with_name(f".{path.name}.{uuid4().hex}.tmp")
+    try:
+        with temporary_path.open("xb") as temporary_file:
+            temporary_file.write(content)
+        os.replace(temporary_path, path)
+    except OSError:
+        app.logger.exception("Fallvorlage konnte nicht aktualisiert werden.")
+        return jsonify({"error": "Die Fallvorlage konnte nicht aktualisiert werden."}), 500
+    finally:
+        if temporary_path.exists():
+            try:
+                temporary_path.unlink()
+            except OSError:
+                app.logger.exception("Temporäre Fallvorlage konnte nicht entfernt werden.")
+
+    return jsonify({
+        "template": {
+            "id": template_id,
+            "name": template["name"],
+            "description": template["description"],
+        }
+    })
+
+
 # =========================================
 # API: SITZUNG ERSTELLEN
 # =========================================
@@ -265,6 +843,14 @@ def create_session():
 
     name = str(data.get("name", "")).strip()
     description = str(data.get("description", "")).strip()
+    initial_state = {}
+    template_id = data.get("template_id")
+
+    if template_id not in (None, ""):
+        try:
+            initial_state = get_case_template_by_id(template_id)["initial_state"]
+        except CaseTemplateError as exc:
+            return jsonify({"error": str(exc)}), 400
 
     if not name:
         return jsonify({
@@ -301,7 +887,7 @@ def create_session():
 
         # GESPEICHERTER SIMULATIONSSTAND
         # Enthält unter anderem Kurven- und Vitalwertsichtbarkeit.
-        "simulation_state": {},
+        "simulation_state": initial_state,
 
         # EKG-AUFZEICHNUNGEN
         "ecg_records": [],

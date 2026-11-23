@@ -1,10 +1,21 @@
 """Integrationstests für Flask-Routen und die Sitzungsverwaltung."""
 
+import base64
+from io import BytesIO
 import re
+
+from PIL import Image
 
 
 def test_main_pages_render_successfully(client):
-    for path in ("/", "/impressum", "/versionsverlauf", "/steuern", "/simulieren/lp15"):
+    for path in (
+        "/",
+        "/vorlagen/neu",
+        "/impressum",
+        "/versionsverlauf",
+        "/steuern",
+        "/simulieren/lp15",
+    ):
         response = client.get(path)
         assert response.status_code == 200, path
         assert response.data
@@ -42,6 +53,265 @@ def test_create_session_and_list_sessions(client):
     listed = client.get("/api/sessions")
     assert listed.status_code == 200
     assert listed.get_json() == [created]
+
+
+def test_case_template_loads_initial_values_when_creating_session(
+    client, taviq_module, monkeypatch, tmp_path
+):
+    template = tmp_path / "Atemnot.bp"
+    template.write_text(
+        """{
+          "name": "Atemnot",
+          "beschreibung": "Zunehmende Atemnot.",
+          "startwerte": {
+            "puls": 118,
+            "blutdruck": "145/85",
+            "spo2": 88
+          },
+          "ekg": {
+            "ableitung": 12,
+            "pathologien": ["af"],
+            "reanimationsrhythmus": "NONE"
+          },
+          "alarm": {
+            "stichwort": "Atemnot",
+            "kurzinformation": "Patient ansprechbar.",
+            "einsatzadresse": "Musterstraße 1"
+          }
+        }""",
+        encoding="utf-8",
+    )
+    monkeypatch.setitem(taviq_module.app.config, "CASE_TEMPLATE_DIR", str(tmp_path))
+
+    listed = client.get("/api/case-templates")
+    assert listed.status_code == 200
+    available = listed.get_json()["templates"]
+    assert len(available) == 1
+    assert available[0]["id"] == "Atemnot.bp"
+    assert available[0]["name"] == "Atemnot"
+    assert "initial_state" not in available[0]
+
+    created = client.post(
+        "/api/sessions",
+        json={
+            "name": "Atemnot · Gruppe 1",
+            "description": "Eigene Sitzungsbeschreibung",
+            "template_id": "Atemnot.bp",
+        },
+    )
+    assert created.status_code == 201
+    assert created.get_json()["name"] == "Atemnot · Gruppe 1"
+    assert created.get_json()["description"] == "Eigene Sitzungsbeschreibung"
+    stored = taviq_module.sessions[created.get_json()["id"]]["simulation_state"]
+    assert stored["vitals"]["hr"] == {
+        "current": 118,
+        "target": 118,
+        "enabled": False,
+    }
+    assert stored["vitals"]["bp"]["targetDiastolic"] == 85
+    assert stored["ecgMode"] == 12
+    assert stored["ecgPathologies"]["selected"] == ["af"]
+    assert stored["alarm"]["address"] == "Musterstraße 1"
+
+
+def test_invalid_case_templates_are_reported_and_cannot_create_sessions(
+    client, taviq_module, monkeypatch, tmp_path
+):
+    (tmp_path / "Ungültig.bp").write_text("{ ungültig", encoding="utf-8")
+    monkeypatch.setitem(taviq_module.app.config, "CASE_TEMPLATE_DIR", str(tmp_path))
+
+    listed = client.get("/api/case-templates")
+    assert listed.status_code == 200
+    assert listed.get_json()["templates"] == []
+    assert listed.get_json()["errors"][0]["file"] == "Ungültig.bp"
+
+    created = client.post(
+        "/api/sessions",
+        json={"name": "Atemnot", "template_id": "Ungültig.bp"},
+    )
+    assert created.status_code == 400
+    assert "JSON" in created.get_json()["error"]
+
+
+def test_case_template_directory_is_created_with_example_and_migrates_legacy_files(
+    taviq_module, tmp_path
+):
+    legacy_directory = tmp_path / "fallvorlagen"
+    legacy_directory.mkdir()
+    legacy_template = legacy_directory / "EigenerFall.bp"
+    legacy_template.write_text('{"name": "Eigener Fall"}', encoding="utf-8")
+    blueprint_directory = tmp_path / "Blueprints"
+
+    created = taviq_module.ensure_case_template_directory(
+        blueprint_directory,
+        legacy_directory,
+    )
+
+    assert created is True
+    assert taviq_module._read_case_template(blueprint_directory / "Atemnot.bp")["name"] == "Atemnot"
+    migrated = blueprint_directory / "EigenerFall.bp"
+    assert migrated.read_text(encoding="utf-8") == legacy_template.read_text(encoding="utf-8")
+    assert taviq_module.ensure_case_template_directory(
+        blueprint_directory,
+        legacy_directory,
+    ) is False
+
+    custom_sample = legacy_directory / "Atemnot.bp"
+    custom_sample.write_text('{"name": "Individuelle Atemnot"}', encoding="utf-8")
+    taviq_module.ensure_case_template_directory(blueprint_directory, legacy_directory)
+    assert taviq_module._read_case_template(blueprint_directory / "Atemnot.bp")["name"] == "Atemnot"
+    assert taviq_module._read_case_template(
+        blueprint_directory / "Atemnot-legacy.bp"
+    )["name"] == "Individuelle Atemnot"
+    taviq_module.ensure_case_template_directory(blueprint_directory, legacy_directory)
+    assert not (blueprint_directory / "Atemnot-legacy-legacy.bp").exists()
+
+
+def test_case_template_can_be_created_updated_and_deleted(
+    client, taviq_module, monkeypatch, tmp_path
+):
+    blueprint_directory = tmp_path / "Blueprints"
+    monkeypatch.setitem(
+        taviq_module.app.config,
+        "CASE_TEMPLATE_DIR",
+        str(blueprint_directory),
+    )
+    template = {
+        "name": "Sepsis",
+        "beschreibung": "Fieber und reduzierter Allgemeinzustand.",
+        "startwerte": {"puls": 110, "spo2": 94},
+        "ekg": {"ableitung": 12, "pathologien": ["af"]},
+    }
+
+    created = client.post("/api/case-templates", json=template)
+    assert created.status_code == 201
+    template_id = created.get_json()["template"]["id"]
+    template_path = blueprint_directory / template_id
+    assert template_path.exists()
+
+    duplicate = client.post("/api/case-templates", json=template)
+    assert duplicate.status_code == 409
+    assert template_path.exists()
+
+    loaded = client.get(f"/api/case-templates/{template_id}")
+    assert loaded.status_code == 200
+    assert loaded.get_json()["template"] == template
+
+    updated_data = {
+        **template,
+        "name": "Sepsis – Verlauf",
+        "startwerte": {"puls": 125, "blutdruck": "100/60"},
+    }
+    updated = client.put(
+        f"/api/case-templates/{template_id}",
+        json=updated_data,
+    )
+    assert updated.status_code == 200
+    assert updated.get_json()["template"]["name"] == "Sepsis – Verlauf"
+    assert template_path.exists()
+    assert client.get(f"/api/case-templates/{template_id}").get_json()["template"] == updated_data
+
+    deleted = client.delete(f"/api/case-templates/{template_id}")
+    assert deleted.status_code == 200
+    assert not template_path.exists()
+
+    missing = client.get(f"/api/case-templates/{template_id}")
+    assert missing.status_code == 404
+
+
+def test_case_template_cover_is_embedded_listed_and_served(
+    client, taviq_module, monkeypatch, tmp_path
+):
+    blueprint_directory = tmp_path / "Blueprints"
+    monkeypatch.setitem(
+        taviq_module.app.config,
+        "CASE_TEMPLATE_DIR",
+        str(blueprint_directory),
+    )
+    image_buffer = BytesIO()
+    Image.new("RGB", (4, 4), (42, 105, 132)).save(image_buffer, format="PNG")
+    image_bytes = image_buffer.getvalue()
+    cover_image = f"data:image/png;base64,{base64.b64encode(image_bytes).decode('ascii')}"
+    template = {"name": "Schock", "cover_image": cover_image}
+
+    created = client.post("/api/case-templates", json=template)
+    assert created.status_code == 201
+    template_id = created.get_json()["template"]["id"]
+    stored = (blueprint_directory / template_id).read_text(encoding="utf-8")
+    assert cover_image in stored
+
+    listed = client.get("/api/case-templates").get_json()["templates"]
+    listed_by_id = {template["id"]: template for template in listed}
+    assert listed_by_id[template_id]["has_cover"] is True
+    cover = client.get(f"/api/case-templates/{template_id}/cover")
+    assert cover.status_code == 200
+    assert cover.mimetype == "image/png"
+    assert cover.data == image_bytes
+
+    loaded = client.get(f"/api/case-templates/{template_id}").get_json()["template"]
+    assert loaded["cover_image"] == cover_image
+    removed = client.put(
+        f"/api/case-templates/{template_id}",
+        json={"name": "Schock"},
+    )
+    assert removed.status_code == 200
+    assert client.get(f"/api/case-templates/{template_id}/cover").status_code == 404
+    listed_after_removal = client.get("/api/case-templates").get_json()["templates"]
+    listed_after_removal_by_id = {
+        template["id"]: template for template in listed_after_removal
+    }
+    assert listed_after_removal_by_id[template_id]["has_cover"] is False
+
+
+def test_case_template_rejects_invalid_cover_images(client):
+    invalid_covers = (
+        "https://example.com/image.jpg",
+        "data:image/png;base64,not-base64!",
+        "data:image/png;base64," + base64.b64encode(b"not a PNG").decode("ascii"),
+        "data:image/png;base64,"
+        + base64.b64encode(b"\x89PNG\r\n\x1a\nnot a real png").decode("ascii"),
+    )
+    for cover_image in invalid_covers:
+        response = client.post(
+            "/api/case-templates",
+            json={"name": "Ungültiges Foto", "cover_image": cover_image},
+        )
+        assert response.status_code == 400
+
+
+def test_case_template_editor_and_mutations_are_local_only(
+    client, taviq_module, monkeypatch, tmp_path
+):
+    monkeypatch.setattr(taviq_module, "get_lan_ip", lambda: "192.168.1.10")
+    blueprint_directory = tmp_path / "Blueprints"
+    blueprint_directory.mkdir()
+    template_path = blueprint_directory / "Local.bp"
+    template_path.write_text('{"name": "Local"}', encoding="utf-8")
+    monkeypatch.setitem(
+        taviq_module.app.config,
+        "CASE_TEMPLATE_DIR",
+        str(blueprint_directory),
+    )
+    remote = {"REMOTE_ADDR": "192.168.1.20"}
+
+    assert client.get("/vorlagen/neu", environ_base=remote).status_code == 403
+    assert b"Fallvorlagen verwalten" not in client.get("/", environ_base=remote).data
+    assert client.post(
+        "/api/case-templates",
+        json={"name": "Remote"},
+        environ_base=remote,
+    ).status_code == 403
+    assert client.get("/api/case-templates/Local.bp", environ_base=remote).status_code == 403
+    assert client.put(
+        "/api/case-templates/Local.bp",
+        json={"name": "Remote"},
+        environ_base=remote,
+    ).status_code == 403
+    assert client.delete(
+        "/api/case-templates/Local.bp",
+        environ_base=remote,
+    ).status_code == 403
+    assert template_path.exists()
 
 
 def test_join_session_validates_role_session_and_duplicate_reservation(
