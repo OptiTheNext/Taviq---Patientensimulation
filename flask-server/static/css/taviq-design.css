@@ -2298,6 +2298,10 @@ textarea:disabled {
     border-bottom: 0;
 }
 
+.simulation-container > .resus-control-card > .section-heading {
+    border-bottom: 0;
+}
+
 .simulation-container .timeline-value {
     display: flex;
     align-items: baseline;
