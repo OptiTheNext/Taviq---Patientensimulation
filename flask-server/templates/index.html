@@ -33,7 +33,7 @@
                     aria-haspopup="menu"
                     aria-expanded="false"
                     aria-controls="language-select-menu">
-                    <span class="language-select-current" id="language-select-current">🇩🇪 Deutsch</span>
+                    <span class="language-select-current" id="language-select-current">Deutsch (DE)</span>
                     <span class="language-select-chevron" aria-hidden="true"></span>
                 </button>
                 <div
@@ -82,8 +82,8 @@
     <section class="statistics-grid">
 
         <div class="stat-card">
-            <div class="stat-icon">
-                🖥️
+            <div class="stat-icon" aria-hidden="true">
+                <i data-lucide="activity"></i>
             </div>
 
             <div>
@@ -93,8 +93,8 @@
         </div>
 
         <div class="stat-card">
-            <div class="stat-icon">
-                📡
+            <div class="stat-icon" aria-hidden="true">
+                <i data-lucide="radio"></i>
             </div>
 
             <div>
@@ -128,8 +128,8 @@
 
         <!-- LEERER ZUSTAND -->
         <div class="empty-state" id="empty-state">
-            <div class="empty-icon">
-                🩺
+            <div class="empty-icon" aria-hidden="true">
+                <i data-lucide="clipboard-plus"></i>
             </div>
 
             <h4>Noch keine Simulationen vorhanden</h4>
@@ -147,8 +147,8 @@
     <section class="create-section">
 
         <div class="create-content">
-            <div class="create-icon">
-                ➕
+            <div class="create-icon" aria-hidden="true">
+                <i data-lucide="plus"></i>
             </div>
 
             <div>
@@ -161,7 +161,7 @@
         </div>
 
         <button class="btn-create" id="create-session-btn">
-            <i class="bi bi-plus-lg"></i>
+            <i data-lucide="plus" aria-hidden="true"></i>
             Simulation erstellen
         </button>
 
@@ -228,7 +228,7 @@
             </div>
 
             <button class="modal-close" type="button" data-close="create-modal" aria-label="Schließen">
-                <i class="bi bi-x-lg"></i>
+                <i data-lucide="x" aria-hidden="true"></i>
             </button>
         </div>
 
@@ -311,8 +311,8 @@
 
             <button class="role-card" id="join-instructor">
 
-                <div class="role-icon">
-                    👨‍🏫
+                <div class="role-icon" aria-hidden="true">
+                    <i data-lucide="user-round"></i>
                 </div>
 
                 <h4>Dozent</h4>
@@ -331,8 +331,8 @@
 
             <button class="role-card" id="join-monitor">
 
-                <div class="role-icon">
-                    📟
+                <div class="role-icon" aria-hidden="true">
+                    <i data-lucide="monitor"></i>
                 </div>
 
                 <h4>Monitor</h4>
@@ -364,5 +364,7 @@
 
 
 {% block scripts %}
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>window.lucide?.createIcons();</script>
 <script src="{{ url_for('static', filename='js/index.js') }}"></script>
 {% endblock %}

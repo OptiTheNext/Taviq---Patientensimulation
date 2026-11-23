@@ -42,7 +42,7 @@
                 <div class="version-feature-list">
                     <section class="version-feature">
                         <div class="version-feature-icon" aria-hidden="true">
-                            🗣️
+                            <i data-lucide="languages"></i>
                         </div>
                         <div class="version-feature-content">
                             <h3>Flexible Sprachauswahl</h3>
@@ -56,7 +56,7 @@
 
                     <section class="version-feature">
                         <div class="version-feature-icon" aria-hidden="true">
-                            🌍
+                            <i data-lucide="globe"></i>
                         </div>
                         <div class="version-feature-content">
                             <h3>Erweiterbare Sprachverwaltung</h3>
@@ -70,7 +70,7 @@
 
                     <section class="version-feature">
                         <div class="version-feature-icon" aria-hidden="true">
-                            🔒
+                            <i data-lucide="lock-keyhole"></i>
                         </div>
                         <div class="version-feature-content">
                             <h3>Sprachsperre während der Simulation</h3>
@@ -115,7 +115,7 @@
                 <div class="version-feature-list">
                     <section class="version-feature">
                         <div class="version-feature-icon" aria-hidden="true">
-                            🛡️
+                            <i data-lucide="shield-check"></i>
                         </div>
                         <div class="version-feature-content">
                             <h3>Sitzungsverwaltung</h3>
@@ -129,7 +129,7 @@
 
                     <section class="version-feature">
                         <div class="version-feature-icon" aria-hidden="true">
-                            ⏸️
+                            <i data-lucide="pause"></i>
                         </div>
                         <div class="version-feature-content">
                             <h3>Simulation pausieren</h3>
@@ -143,7 +143,7 @@
 
                     <section class="version-feature">
                         <div class="version-feature-icon" aria-hidden="true">
-                            📟
+                            <i data-lucide="monitor"></i>
                         </div>
                         <div class="version-feature-content">
                             <h3>Monitor und Gerätefunktionen</h3>
@@ -156,7 +156,7 @@
 
                     <section class="version-feature">
                         <div class="version-feature-icon" aria-hidden="true">
-                            🔄
+                            <i data-lucide="refresh-cw"></i>
                         </div>
                         <div class="version-feature-content">
                             <h3>Verbindung und Synchronisierung</h3>
@@ -170,7 +170,7 @@
 
                     <section class="version-feature">
                         <div class="version-feature-icon" aria-hidden="true">
-                            🎛️
+                            <i data-lucide="sliders-horizontal"></i>
                         </div>
                         <div class="version-feature-content">
                             <h3>Einstellungen und Eingaben</h3>
@@ -212,7 +212,7 @@
                 <div class="version-feature-list">
                     <section class="version-feature">
                         <div class="version-feature-icon" aria-hidden="true">
-                            🎨
+                            <i data-lucide="palette"></i>
                         </div>
                         <div class="version-feature-content">
                             <h3>Dozentenseite</h3>
@@ -224,7 +224,7 @@
 
                     <section class="version-feature">
                         <div class="version-feature-icon" aria-hidden="true">
-                            🩸
+                            <i data-lucide="droplet"></i>
                         </div>
                         <div class="version-feature-content">
                             <h3>SpO₂-Sensor</h3>
@@ -236,7 +236,7 @@
 
                     <section class="version-feature">
                         <div class="version-feature-icon" aria-hidden="true">
-                            🌬️
+                            <i data-lucide="wind"></i>
                         </div>
                         <div class="version-feature-content">
                             <h3>etCO₂</h3>
@@ -280,7 +280,7 @@
                 <div class="version-feature-list">
                     <section class="version-feature">
                         <div class="version-feature-icon" aria-hidden="true">
-                            🗂️
+                            <i data-lucide="folder-kanban"></i>
                         </div>
                         <div class="version-feature-content">
                             <h3>Startseite &amp; Sitzungsverwaltung</h3>
@@ -294,7 +294,7 @@
 
                     <section class="version-feature">
                         <div class="version-feature-icon" aria-hidden="true">
-                            🎛️
+                            <i data-lucide="sliders-horizontal"></i>
                         </div>
                         <div class="version-feature-content">
                             <h3>Dozentenansicht</h3>
@@ -310,7 +310,7 @@
 
                     <section class="version-feature">
                         <div class="version-feature-icon" aria-hidden="true">
-                            🖥️
+                            <i data-lucide="monitor"></i>
                         </div>
                         <div class="version-feature-content">
                             <h3>LIFEPAK-15-Monitorsimulation</h3>
@@ -325,7 +325,7 @@
 
                     <section class="version-feature">
                         <div class="version-feature-icon" aria-hidden="true">
-                            📊
+                            <i data-lucide="chart-no-axes-column-increasing"></i>
                         </div>
                         <div class="version-feature-content">
                             <h3>Simulationsauswertung</h3>
@@ -351,4 +351,9 @@
         <a href="{{ url_for('index') }}">Taviq &ndash; Startseite</a>
     </footer>
 </section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>window.lucide?.createIcons();</script>
 {% endblock %}

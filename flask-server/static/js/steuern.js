@@ -1317,17 +1317,12 @@ function updateDuration() {
     const percentage =
         ((value - min) / (max - min)) * 100;
 
-    durationSlider.style.background = `
-        linear-gradient(
-            to right,
-            #398dcc 0%,
-            #398dcc ${percentage}%,
-            #dddddd ${percentage}%,
-            #dddddd 100%
-        )
-    `;
+    durationSlider.style.removeProperty("background");
+    durationSlider.style.setProperty("--timeline-progress", `${percentage}%`);
 
-    durationDisplay.textContent = formatDuration(value);
+    const formattedDuration = formatDuration(value);
+    durationDisplay.textContent = formattedDuration;
+    durationSlider.setAttribute("aria-valuetext", formattedDuration);
 }
 
 

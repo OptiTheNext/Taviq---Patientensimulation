@@ -1,38 +1,38 @@
 /*
  * TAVIQ Design System
- * Behutsame Verfeinerung des bestehenden klinischen Blau-/Petrol-Auftritts.
+ * Eigenständiger klinischer Leitstand-Auftritt in Mineralblau.
  * Wird ausschließlich auf Nicht-LP15-Seiten geladen.
  */
 
 :root {
     color-scheme: light;
 
-    --taviq-page: #f4f6f9; /* ursprüngliche globale TAVIQ-Hintergrundfarbe */
+    --taviq-page: #ffffff;
     --taviq-surface: #ffffff;
-    --taviq-surface-soft: #f5f8fa;
-    --taviq-surface-tint: #edf4f7;
-    --taviq-text: #243b49;       /* 11.7:1 auf Weiß */
-    --taviq-muted: #526a78;      /* 5.7:1 auf Weiß */
-    --taviq-muted-soft: #617783; /* 4.7:1 auf Weiß */
-    --taviq-border: #dce6eb;
-    --taviq-border-strong: #c6d5dd;
-    --taviq-accent: #286f8b;        /* 5.6:1 auf Weiß */
-    --taviq-accent-strong: #205b73; /* 7.5:1 auf Weiß */
-    --taviq-accent-wash: #e8f2f6;
-    --taviq-success: #256a4d;
-    --taviq-success-wash: #e8f6ef;
-    --taviq-warning: #7a4b00;
+    --taviq-surface-soft: #f7f9fa;
+    --taviq-surface-tint: #eef4f7;
+    --taviq-text: #1d3040;
+    --taviq-muted: #4f6371;
+    --taviq-muted-soft: #5c6e7b;
+    --taviq-border: #d7dfe3;
+    --taviq-border-strong: #b9c9d1;
+    --taviq-accent: #236a91;
+    --taviq-accent-strong: #174e70;
+    --taviq-accent-wash: #e7f0f5;
+    --taviq-success: #216548;
+    --taviq-success-wash: #e5efe8;
+    --taviq-warning: #76500f;
     --taviq-warning-wash: #fff3d8;
-    --taviq-danger: #9f2d2d;
-    --taviq-danger-wash: #fff0f0;
-    --taviq-focus: #176b91;
+    --taviq-danger: #96372e;
+    --taviq-danger-wash: #f9eae6;
+    --taviq-focus: #1c6285;
 
-    --taviq-radius-sm: 9px;
-    --taviq-radius-md: 13px;
-    --taviq-radius-lg: 17px;
+    --taviq-radius-sm: 3px;
+    --taviq-radius-md: 5px;
+    --taviq-radius-lg: 7px;
 
-    --taviq-shadow-card: 0 8px 26px rgba(27, 57, 74, .055);
-    --taviq-shadow-modal: 0 22px 64px rgba(15, 35, 49, .20);
+    --taviq-shadow-card: none;
+    --taviq-shadow-modal: 0 12px 36px rgba(19, 34, 45, .16);
 
     --border-color: var(--taviq-border);
     --card-background: var(--taviq-surface);
@@ -48,7 +48,7 @@
 body {
     background: var(--taviq-page) !important;
     color: var(--taviq-text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: 15px;
     line-height: 1.5;
     text-rendering: optimizeLegibility;
@@ -109,19 +109,21 @@ textarea:disabled {
 }
 
 .server-address-btn {
-    min-height: 36px;
-    padding: 6px 12px;
-    border: 1px solid #d2e2e9;
+    min-height: 34px;
+    padding: 6px 10px;
+    border: 1px solid transparent;
     border-radius: var(--taviq-radius-sm);
-    background: var(--taviq-accent-wash);
-    color: var(--taviq-accent-strong);
-    font-size: 13px;
+    background: transparent;
+    color: var(--taviq-muted);
+    font-size: 12px;
+    font-weight: 600;
+    transition: background-color .16s ease, color .16s ease, border-color .16s ease;
 }
 
 .server-address-btn:hover {
-    border-color: #a9c9d7;
-    background: #dcecf2;
-    color: #174d64;
+    border-color: var(--taviq-border);
+    background: var(--taviq-surface-soft);
+    color: var(--taviq-text);
 }
 
 .welcome-label {
@@ -1198,7 +1200,7 @@ textarea:disabled {
     }
 }
 
-/* Die Oberfläche bleibt bewusst in der ursprünglichen hellen Darstellung. */
+/* Die Oberfläche bleibt bewusst hell und kontrastreich. */
 
 @media (forced-colors: active) {
     :where(a, button, input, select, textarea, [tabindex]):focus-visible {
@@ -1316,10 +1318,10 @@ textarea:disabled {
 }
 
 @media (hover: hover) and (pointer: fine) {
-    .stat-card:hover {
-        transform: translateY(-2px);
-        border-color: var(--taviq-border-strong);
-        box-shadow: 0 10px 26px rgba(27, 57, 74, .075);
+    .home-page .statistics-grid > .stat-card:hover {
+        transform: none;
+        border-color: var(--taviq-border);
+        box-shadow: none;
     }
 
     .vital-card:hover {
@@ -1357,8 +1359,8 @@ textarea:disabled {
 .ecg-pathology-modal input[type="range"],
 .resus-modal input[type="range"] {
     width: 100%;
-    height: 28px;
-    margin: 3px 0;
+    height: 36px;
+    margin: 0;
     padding: 0;
     appearance: none;
     -webkit-appearance: none;
@@ -1372,18 +1374,18 @@ textarea:disabled {
 .ecg-pathology-modal input[type="range"]::-webkit-slider-runnable-track,
 .resus-modal input[type="range"]::-webkit-slider-runnable-track {
     height: 7px;
-    border: 1px solid #d5e1e7;
+    border: 1px solid #7f939d;
     border-radius: 999px;
-    background: linear-gradient(90deg, #dceaf0 0%, #e9f0f3 100%);
+    background: var(--taviq-surface-tint);
 }
 
 .simulation-container input[type="range"]::-moz-range-track,
 .ecg-pathology-modal input[type="range"]::-moz-range-track,
 .resus-modal input[type="range"]::-moz-range-track {
     height: 7px;
-    border: 1px solid #d5e1e7;
+    border: 1px solid #7f939d;
     border-radius: 999px;
-    background: linear-gradient(90deg, #dceaf0 0%, #e9f0f3 100%);
+    background: var(--taviq-surface-tint);
 }
 
 .simulation-container input[type="range"]::-moz-range-progress,
@@ -1391,15 +1393,15 @@ textarea:disabled {
 .resus-modal input[type="range"]::-moz-range-progress {
     height: 7px;
     border-radius: 999px;
-    background: #8eb9ca;
+    background: var(--taviq-accent);
 }
 
 .simulation-container input[type="range"]::-webkit-slider-thumb,
 .ecg-pathology-modal input[type="range"]::-webkit-slider-thumb,
 .resus-modal input[type="range"]::-webkit-slider-thumb {
-    width: 21px;
-    height: 21px;
-    margin-top: -8px;
+    width: 20px;
+    height: 20px;
+    margin-top: -7px;
     appearance: none;
     -webkit-appearance: none;
     border: 3px solid #ffffff;
@@ -1412,8 +1414,8 @@ textarea:disabled {
 .simulation-container input[type="range"]::-moz-range-thumb,
 .ecg-pathology-modal input[type="range"]::-moz-range-thumb,
 .resus-modal input[type="range"]::-moz-range-thumb {
-    width: 16px;
-    height: 16px;
+    width: 18px;
+    height: 18px;
     border: 3px solid #ffffff;
     border-radius: 50%;
     background: var(--taviq-accent);
@@ -1449,7 +1451,7 @@ textarea:disabled {
 .simulation-container input[type="range"]:focus-visible,
 .ecg-pathology-modal input[type="range"]:focus-visible,
 .resus-modal input[type="range"]:focus-visible {
-    outline: 3px solid rgba(23, 107, 145, .35);
+    outline: 3px solid var(--taviq-focus);
     outline-offset: 4px;
     border-radius: 999px;
 }
@@ -1513,5 +1515,917 @@ textarea:disabled {
     .version-page button:active:not(:disabled),
     .impressum-page button:active:not(:disabled) {
         transform: none !important;
+    }
+}
+
+/* TAVIQ-Leitstand: Papierlicht, klare Linien und Mineralblau als Markenakzent. */
+.home-header {
+    align-items: end;
+    padding-bottom: 27px;
+    border-bottom: 2px solid var(--taviq-text);
+}
+
+.brand-logo { width: min(270px, 44vw); max-height: 72px; }
+
+.welcome-label,
+.version-eyebrow,
+.version-number-label,
+.panel-label,
+.card-header {
+    color: var(--taviq-accent);
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    letter-spacing: .1em;
+}
+
+.stat-card,
+.session-card,
+.version-card,
+.impressum-card,
+.license-card,
+.vital-card,
+.control-panel,
+.resus-control-card,
+.monitor-connection-panel {
+    border-color: var(--taviq-border);
+    border-radius: var(--taviq-radius-md);
+    box-shadow: none;
+}
+
+.stat-card,
+.session-card,
+.version-card,
+.impressum-card,
+.license-card {
+    background: var(--taviq-surface);
+}
+
+.stat-card:first-child { border-left: 3px solid var(--taviq-accent); }
+.stat-card:nth-child(2) { border-left: 3px solid var(--taviq-success); }
+
+.stat-icon,
+.session-role-icon,
+.create-icon,
+.role-icon {
+    border-radius: var(--taviq-radius-sm);
+    background: var(--taviq-surface-tint);
+    color: var(--taviq-accent-strong);
+}
+
+.section-heading {
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--taviq-border);
+}
+
+.session-card { transition: border-color .16s ease; }
+.session-card:hover { transform: none; box-shadow: none; }
+
+.create-section {
+    border-color: var(--taviq-border-strong);
+    border-left: 4px solid var(--taviq-accent);
+    border-radius: var(--taviq-radius-md);
+    background: var(--taviq-surface-tint);
+}
+
+.btn-join,
+.btn-create {
+    border-color: var(--taviq-accent);
+    border-radius: var(--taviq-radius-sm);
+    background: var(--taviq-accent);
+}
+
+.btn-join:hover,
+.btn-create:hover {
+    border-color: var(--taviq-accent-strong);
+    background: var(--taviq-accent-strong);
+}
+
+.session-badge,
+.session-count,
+.role-status,
+.version-tag,
+.version-release-mark,
+.modal-close,
+.btn-cancel,
+.server-address-btn,
+.language-select,
+.language-select-menu,
+.language-option,
+.form-group input,
+.form-group textarea {
+    border-radius: var(--taviq-radius-sm);
+}
+
+.version-timeline::before { background: var(--taviq-border-strong); }
+.version-marker { background: var(--taviq-accent); }
+.version-feature-icon,
+.version-release-mark {
+    border-color: var(--taviq-border);
+    background: var(--taviq-accent-wash);
+    color: var(--taviq-accent-strong);
+}
+
+.licenses-page .license-card,
+.licenses-page .licenses-status {
+    border-color: var(--taviq-border);
+    background: var(--taviq-surface);
+}
+
+.licenses-page .license-text {
+    border: 1px solid var(--taviq-border);
+    border-radius: var(--taviq-radius-sm);
+    background: var(--taviq-surface-soft);
+    color: var(--taviq-text);
+}
+
+.simulation-container {
+    border-color: var(--taviq-border-strong);
+    border-radius: var(--taviq-radius-md);
+    box-shadow: none;
+}
+
+.runtime-panel,
+.vital-card,
+.control-panel,
+.resus-control-card,
+.monitor-connection-panel,
+.alarm-open-button,
+.pager-skip-button {
+    border-radius: var(--taviq-radius-sm);
+}
+
+.runtime-panel,
+.control-panel,
+.monitor-connection-panel { background: var(--taviq-surface-soft); }
+.runtime-panel strong,
+.vital-value span { color: var(--taviq-accent-strong); }
+
+.menu-button,
+.back-button {
+    border-radius: var(--taviq-radius-md);
+    box-shadow: none;
+}
+
+.menu-button:hover { border-color: var(--taviq-accent); box-shadow: none; }
+.back-button:hover { border-color: var(--taviq-accent); }
+
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline-color: var(--taviq-focus);
+}
+
+@media (max-width: 600px) {
+    .home-header { padding-bottom: 20px; }
+    .brand-logo { width: min(230px, 62vw); max-height: 64px; }
+}
+
+/* White, typography-led layout: group information with spacing and rules, not cards. */
+.home-header {
+    border-bottom: 1px solid var(--taviq-border);
+}
+
+.statistics-grid {
+    gap: 0;
+    margin-bottom: 30px;
+    border-block: 1px solid var(--taviq-border);
+}
+
+.stat-card {
+    min-height: 0;
+    padding: 16px 18px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.stat-card:first-child,
+.stat-card:nth-child(2) {
+    border-left: 0;
+}
+
+.stat-card + .stat-card {
+    border-left: 1px solid var(--taviq-border);
+}
+
+.stat-icon,
+.create-icon,
+.empty-icon,
+.session-role-icon,
+.role-icon,
+.version-feature-icon {
+    width: 26px;
+    height: 26px;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--taviq-accent);
+}
+
+.home-page svg.lucide,
+.version-page svg.lucide,
+.simulation-container svg.lucide {
+    width: 20px;
+    height: 20px;
+    stroke-width: 1.8;
+}
+
+.sessions-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+}
+
+.session-card {
+    padding: 18px 0;
+    border: 0;
+    border-bottom: 1px solid var(--taviq-border);
+    border-radius: 0;
+    background: transparent;
+}
+
+.session-card:hover {
+    border-color: var(--taviq-border);
+    background: var(--taviq-surface-soft);
+}
+
+.session-card .session-top {
+    padding-right: 38px;
+}
+
+.session-delete-btn {
+    top: 16px;
+    right: 0;
+    border-radius: 0;
+}
+
+.session-divider {
+    display: none;
+}
+
+.role-status-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 24px;
+    margin-top: 14px;
+}
+
+.session-role {
+    gap: 8px;
+}
+
+.session-role-icon {
+    display: flex;
+    flex: 0 0 26px;
+    align-items: center;
+    justify-content: center;
+}
+
+.session-badge,
+.session-count {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
+
+.session-badge {
+    font-size: 11px;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.role-status,
+.version-tag {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
+
+.version-tag {
+    color: var(--taviq-accent-strong);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+.btn-join {
+    width: auto;
+    min-width: 210px;
+    min-height: 42px;
+    margin-top: 16px;
+    border-radius: var(--taviq-radius-sm);
+}
+
+.empty-state {
+    padding: 24px 0;
+    border: 0;
+    border-top: 1px solid var(--taviq-border);
+    border-radius: 0;
+    background: transparent;
+    text-align: left;
+}
+
+.empty-icon {
+    margin-bottom: 8px;
+}
+
+.empty-state p {
+    margin: 0;
+}
+
+.create-section {
+    padding: 22px 0 0;
+    border: 0;
+    border-top: 1px solid var(--taviq-border);
+    border-radius: 0;
+    background: transparent;
+}
+
+.create-content {
+    gap: 12px;
+}
+
+.create-icon {
+    display: flex;
+    flex: 0 0 26px;
+    align-items: center;
+    justify-content: center;
+}
+
+.home-footer {
+    border-top: 1px solid var(--taviq-border);
+}
+
+.session-count {
+    color: var(--taviq-muted);
+    font-weight: 600;
+}
+
+.version-timeline {
+    padding-left: 0;
+}
+
+.version-timeline::before,
+.version-marker {
+    display: none;
+}
+
+.version-entry {
+    margin-bottom: 30px;
+}
+
+.version-card,
+.impressum-card,
+.license-card {
+    padding: 22px 0;
+    border: 0;
+    border-top: 1px solid var(--taviq-border);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.version-release-mark {
+    width: auto;
+    height: auto;
+    flex-basis: auto;
+    padding-left: 14px;
+    border: 0;
+    border-left: 1px solid var(--taviq-border-strong);
+    border-radius: 0;
+    background: transparent;
+    color: var(--taviq-accent-strong);
+    font-size: 16px;
+}
+
+.version-feature-icon {
+    width: 24px;
+    height: 24px;
+}
+
+.version-feature-icon svg.lucide {
+    width: 21px;
+    height: 21px;
+}
+
+.version-footnote {
+    padding: 12px 0 0;
+    border: 0;
+    border-top: 1px solid var(--taviq-border);
+    border-radius: 0;
+    background: transparent;
+}
+
+.licenses-page .license-card,
+.licenses-page .licenses-status {
+    padding: 16px 0;
+    border-right: 0;
+    border-bottom: 1px solid var(--taviq-border);
+    background: transparent;
+}
+
+.impressum-card {
+    padding: 0;
+}
+
+.menu-button {
+    height: 120px;
+    border: 0;
+    border-top: 1px solid var(--taviq-border-strong);
+    background: transparent;
+}
+
+.menu-button + .menu-button {
+    border-left: 1px solid var(--taviq-border);
+}
+
+.back-button {
+    position: static;
+    width: fit-content;
+    margin: 20px auto 0;
+}
+
+.custom-modal,
+.role-card {
+    border-color: var(--taviq-border);
+    border-radius: var(--taviq-radius-md);
+    box-shadow: none;
+}
+
+.language-select,
+.language-select-menu {
+    background: var(--taviq-surface);
+    box-shadow: none;
+}
+
+@media (max-width: 600px) {
+    .role-status-list {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .session-card .btn-join {
+        width: 100%;
+    }
+
+    .create-section {
+        align-items: flex-start;
+        gap: 18px;
+    }
+}
+
+@media (max-width: 420px) {
+    .stat-card + .stat-card {
+        border-top: 1px solid var(--taviq-border);
+        border-left: 0;
+    }
+
+    .menu-button + .menu-button {
+        border-top: 1px solid var(--taviq-border);
+        border-left: 0;
+    }
+}
+
+/* Dozentenleitstand: aufgeräumte Gruppen statt verschachtelter Karten. */
+.simulation-container {
+    max-width: 1100px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 18px clamp(14px, 2.4vw, 32px) 24px;
+    border: 0;
+    border-radius: 0;
+    background: #ffffff;
+    box-shadow: none;
+    gap: 0;
+}
+
+.simulation-header {
+    align-items: center;
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--taviq-border);
+}
+
+.simulation-header h1 {
+    font-size: clamp(20px, 2vw, 25px);
+    letter-spacing: -.025em;
+}
+
+.simulation-header p {
+    color: var(--taviq-muted);
+}
+
+.simulation-container .panel-label,
+.simulation-container .card-header {
+    color: var(--taviq-text);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 650;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.simulation-container .panel-label {
+    color: var(--taviq-muted);
+}
+
+.simulation-container .simulation-status {
+    min-height: 36px;
+    padding: 5px 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
+
+.simulation-container .simulation-status.is-disconnected {
+    border: 0;
+    background: transparent;
+    color: var(--taviq-danger);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.simulation-container .status-dot.disconnected {
+    background: var(--taviq-danger);
+}
+
+.runtime-panel {
+    margin-bottom: 20px;
+    padding: 13px 0;
+    border: 0;
+    border-block: 1px solid var(--taviq-border);
+    border-radius: 0;
+    background: transparent;
+}
+
+.runtime-panel strong {
+    color: var(--taviq-text);
+    font-size: 24px;
+}
+
+.vitals-section {
+    min-width: 0;
+    margin-bottom: 8px;
+}
+
+.vitals-section > .section-heading {
+    margin-bottom: 6px;
+    padding-bottom: 9px;
+}
+
+.simulation-container .section-heading h2 {
+    font-size: 18px;
+    font-weight: 650;
+    letter-spacing: -.01em;
+    text-transform: none;
+}
+
+.vitals-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.simulation-container .vital-card {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    background: var(--taviq-surface-soft);
+    box-shadow: none;
+}
+
+.simulation-container .card-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+        "label actions"
+        "value value";
+    align-items: start;
+    gap: 7px 8px;
+    min-height: 0;
+    padding: 0 0 8px;
+    border-bottom: 1px solid var(--taviq-border);
+}
+
+.simulation-container .card-header > span {
+    grid-area: label;
+    min-width: 0;
+    align-self: center;
+    line-height: 1.3;
+}
+
+.simulation-container .card-header .vital-value {
+    grid-area: value;
+    justify-self: start;
+}
+
+.simulation-container .card-header .card-actions {
+    grid-area: actions;
+    justify-self: end;
+    gap: 4px;
+}
+
+.simulation-container .card-actions button {
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+}
+
+.simulation-container .vital-value {
+    gap: 5px;
+    margin: 0;
+    white-space: nowrap;
+}
+
+.simulation-container .vital-value span {
+    color: var(--taviq-accent-strong);
+    font-size: clamp(24px, 2vw, 29px);
+    line-height: 1;
+}
+
+.simulation-container .vital-value small {
+    color: var(--taviq-muted);
+    font-size: 12px;
+}
+
+.simulation-container .vital-card > input[type="range"] {
+    margin: 0;
+}
+
+.simulation-container .vital-card > .range-labels {
+    margin-top: -3px;
+}
+
+.simulation-container .vital-card > .bp-sliders {
+    gap: 10px;
+}
+
+.simulation-container .vital-card > .ecg-controls,
+.simulation-container .vital-card > .etco2-pathology-control {
+    margin-top: 0;
+    padding-top: 8px;
+    border-top: 1px solid var(--taviq-border);
+}
+
+.simulation-container .ecg-controls {
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.simulation-container .ecg-controls > span {
+    flex: 1 1 100%;
+    color: var(--taviq-muted);
+    font-size: 12px;
+}
+
+.simulation-container .vital-card .card-footer {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+.simulation-container .ecg-controls {
+    flex-wrap: wrap;
+    margin-top: 0;
+}
+
+.simulation-container .etco2-pathology-control {
+    max-width: none;
+    margin: 0;
+}
+
+.simulation-container .etco2-pathology-control > button {
+    min-height: 40px;
+}
+
+.simulation-container .vitals-grid > .general-documentation-card {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 7px;
+    min-width: 0;
+    margin: 0;
+    padding: 14px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    background: var(--taviq-surface-soft);
+    box-shadow: none;
+}
+
+.simulation-container .general-documentation-card > .section-heading {
+    display: block;
+    margin: 0 0 2px;
+    padding: 0;
+    border: 0;
+}
+
+.simulation-container .general-documentation-card .section-heading h2 {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.3;
+}
+
+.simulation-container .general-documentation-card .documentation-hint {
+    display: block;
+    margin-top: 3px;
+    font-size: 11px;
+    line-height: 1.35;
+}
+
+.simulation-container .general-documentation-card label {
+    margin: 0;
+    color: var(--taviq-muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.simulation-container .general-documentation-card textarea {
+    min-height: 82px;
+    margin: 0;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--taviq-surface);
+}
+
+.simulation-container .general-documentation-card > .standard-action-button {
+    width: 100%;
+    min-height: 38px;
+    margin-top: 0;
+    padding: 8px 10px;
+    font-size: 12px;
+}
+
+.simulation-container .general-documentation-card .documentation-footnote {
+    margin: 0;
+    font-size: 11px;
+}
+
+.simulation-container .vitals-grid > .vital-card,
+.simulation-container .vitals-grid > .general-documentation-card {
+    animation: none;
+}
+
+.simulation-container .vital-card:hover {
+    border-color: transparent;
+    box-shadow: none;
+}
+
+.control-panel,
+.resus-control-card {
+    grid-column: 1 / -1;
+    padding: 17px 0;
+    border: 0;
+    border-top: 1px solid var(--taviq-border);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.simulation-container .timeline-control {
+    display: grid;
+    gap: 0;
+}
+
+.simulation-container > .control-panel[aria-labelledby="timeControlSectionTitle"] > .section-heading {
+    border-bottom: 0;
+}
+
+.simulation-container > .resus-control-card > .section-heading {
+    border-bottom: 0;
+}
+
+.simulation-container .timeline-value {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 5px;
+}
+
+.simulation-container .timeline-value strong {
+    color: var(--taviq-accent-strong);
+    font-size: 20px;
+    font-variant-numeric: tabular-nums;
+}
+
+.simulation-container .timeline-step-note {
+    color: var(--taviq-muted);
+    font-size: 12px;
+}
+
+#durationSlider {
+    --timeline-progress: 0%;
+    margin: 0;
+}
+
+#durationSlider::-webkit-slider-runnable-track {
+    background: linear-gradient(
+        to right,
+        var(--taviq-accent) 0%,
+        var(--taviq-accent) var(--timeline-progress),
+        var(--taviq-surface-tint) var(--timeline-progress),
+        var(--taviq-surface-tint) 100%
+    );
+}
+
+#durationSlider::-moz-range-track {
+    background: var(--taviq-surface-tint);
+}
+
+#durationSlider::-moz-range-progress {
+    background: var(--taviq-accent);
+}
+
+.simulation-container .timeline-scale {
+    display: flex;
+    margin: 0 12px;
+}
+
+.simulation-container .timeline-scale span {
+    position: relative;
+    flex: 1;
+    padding-top: 9px;
+    color: var(--taviq-muted);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.simulation-container .timeline-scale span::before {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 1px;
+    height: 6px;
+    background: #7f939d;
+    content: "";
+}
+
+.simulation-container .timeline-scale span:first-child {
+    text-align: left;
+}
+
+.simulation-container .timeline-scale span:first-child::before {
+    left: 0;
+}
+
+.simulation-container .timeline-scale span:last-child {
+    text-align: right;
+}
+
+.simulation-container .timeline-scale span:last-child::before {
+    left: 100%;
+}
+
+.monitor-connection-panel {
+    padding: 14px 0 14px 14px;
+    border: 0;
+    border-left: 3px solid var(--taviq-accent);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.simulation-footer {
+    padding-top: 14px;
+    border-top: 1px solid var(--taviq-border);
+}
+
+@media (max-width: 800px) {
+    .simulation-container {
+        display: flex;
+        flex-direction: column;
+        padding: 14px 16px 20px;
+    }
+
+    .vitals-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+}
+
+@media (max-width: 500px) {
+    .simulation-container {
+        padding: 12px;
+    }
+
+    .simulation-header {
+        padding-bottom: 13px;
+    }
+
+    .vitals-grid {
+        grid-template-columns: 1fr;
+        column-gap: 0;
     }
 }
