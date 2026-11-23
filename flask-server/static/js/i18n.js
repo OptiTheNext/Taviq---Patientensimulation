@@ -18,8 +18,8 @@
     // Neue Sprachen zentral hier registrieren. Die Anzeige im Dropdown
     // und die Sprachvalidierung greifen automatisch auf diese Liste zu.
     const AVAILABLE_LANGUAGES = [
-        { code: "de", label: "🇩🇪 Deutsch", locale: "de-DE" },
-        { code: "en", label: "🇬🇧 English", locale: "en-GB" }
+        { code: "de", label: "Deutsch (DE)", locale: "de-DE" },
+        { code: "en", label: "English (EN)", locale: "en-GB" }
     ];
 
     const EN = {

@@ -1437,10 +1437,10 @@ body:has(.simulation-container) {
 
     border-bottom: 1px solid #e5ebf0;
     color: #40566b;
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 0.65px;
-    text-transform: uppercase;
+    font-size: 14px;
+    font-weight: 650;
+    letter-spacing: 0;
+    text-transform: none;
 }
 
 .ecg-tab-content h3:not(:first-child) { margin-top: 13px; }
@@ -1760,7 +1760,7 @@ body:has(.simulation-container) {
 .general-documentation-card .secondary-button{width:100%;font-size:12px;padding:8px}
 .general-documentation-card .documentation-footnote{font-size:11px;color:#78838a;margin-top:7px}
 .general-documentation-card .documentation-hint{font-size:11px;color:#78838a}
-.resus-control-card{background:#fff!important;color:#27343b!important;border:1px solid #d8dfe4!important}
+.resus-control-card{background:transparent;color:#27343b;border:0;border-top:1px solid #d7dfe3;border-radius:0;box-shadow:none}
 .resus-control-card .section-heading{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e6eaed;padding-bottom:8px}
 .resus-control-card .section-heading h2{margin:0;color:#27343b}
 .resus-control-card #resusStatus{color:#65737c}

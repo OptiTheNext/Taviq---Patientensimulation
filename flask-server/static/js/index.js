@@ -437,19 +437,23 @@ function updateSessionCard(card, session) {
         <div class="session-divider"></div>
         <div class="role-status-list">
             <div class="session-role">
-                <div class="session-role-icon">👨‍🏫</div>
+                <div class="session-role-icon" aria-hidden="true">
+                    <i data-lucide="user-round"></i>
+                </div>
                 <span class="session-role-name">Dozentensteuerung</span>
                 ${instructorBadge}
             </div>
             <div class="session-role">
-                <div class="session-role-icon">📟</div>
+                <div class="session-role-icon" aria-hidden="true">
+                    <i data-lucide="monitor"></i>
+                </div>
                 <span class="session-role-name">Patientenmonitor</span>
                 ${monitorBadge}
             </div>
         </div>
         <button class="btn-join" data-session-id="${escapeHTML(session.id)}">
             Simulation beitreten
-            <i class="bi bi-arrow-right ms-2"></i>
+            <i data-lucide="arrow-right" class="ms-2" aria-hidden="true"></i>
         </button>
     `;
 
@@ -495,6 +499,7 @@ function renderSessions() {
         if (!currentIds.has(card.dataset.sessionCardId)) card.remove();
     });
 
+    if (window.lucide) window.lucide.createIcons();
     updateStatistics();
 }
 
