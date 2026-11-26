@@ -5212,6 +5212,45 @@ const leadRows = hasChestLeads
        BEDIENTASTEN
     ===================================== */
 
+    async function leaveMonitorSession() {
+        const sessionConfig = window.SIMULATION_SESSION;
+        if (!sessionConfig?.id || !sessionConfig.role) {
+            window.location.replace("/");
+            return;
+        }
+
+        const storageKey = `simulation:${sessionConfig.id}:token`;
+        const token = sessionStorage.getItem(storageKey);
+        if (!token) {
+            alert("Sitzungstoken nicht gefunden. Die Sitzung konnte nicht regulär verlassen werden.");
+            return;
+        }
+
+        try {
+            const response = await fetch(
+                `/api/sessions/${encodeURIComponent(sessionConfig.id)}/leave`,
+                {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    credentials: "same-origin",
+                    body: JSON.stringify({
+                        role: sessionConfig.role,
+                        token
+                    })
+                }
+            );
+            if (!response.ok) {
+                throw new Error("Abmeldung fehlgeschlagen.");
+            }
+
+            sessionStorage.removeItem(storageKey);
+            window.location.replace("/");
+        } catch (error) {
+            console.error("Sitzung konnte nicht verlassen werden:", error);
+            alert("Die Sitzung konnte nicht verlassen werden. Bitte versuche es erneut.");
+        }
+    }
+
     document.querySelectorAll(
         '.lp15-button[data-action]:not(.side-button):not([data-action="Schock"])'
     ).forEach(button => {
@@ -5289,7 +5328,7 @@ const leadRows = hasChestLeads
                 }
 
                 if (!monitorIsOn) {
-                    window.location.href = "/";
+                    void leaveMonitorSession();
                     return;
                 }
 

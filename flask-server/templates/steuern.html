@@ -45,9 +45,13 @@
 
     <!-- SIMULATIONSZEIT -->
     <div class="runtime-panel">
-        <div>
+        <div class="runtime-metric">
             <span class="panel-label">Simulationszeit</span>
             <strong id="runtime">00:00</strong>
+        </div>
+        <div class="runtime-metric">
+            <span class="panel-label">Lokale Uhrzeit</span>
+            <strong id="localTime">--:--:--</strong>
         </div>
     </div>
 
@@ -105,7 +109,17 @@
 
             <div class="ecg-controls">
                 <span>EKG-Ableitung</span>
-                <button id="ecgModeButton" type="button">6-Kanal</button>
+                <label class="ecg-mode-switch">
+                    <input id="ecgModeButton"
+                           type="checkbox"
+                           role="switch"
+                           aria-label="EKG-Ableitung">
+                    <span class="ecg-mode-switch-track" aria-hidden="true">
+                        <span>6-Kanal</span>
+                        <span>12-Kanal</span>
+                        <span class="ecg-mode-switch-thumb"></span>
+                    </span>
+                </label>
                 <button id="ecgPathologyOpenButton" type="button">
                     Pathologien ⋮
     </button>

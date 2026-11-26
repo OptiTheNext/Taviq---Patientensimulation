@@ -7,7 +7,8 @@ from __future__ import annotations
 
 import json
 import logging
-from logging.handlers import RotatingFileHandler
+from logging.handlers import QueueHandler, QueueListener, RotatingFileHandler
+import multiprocessing
 import os
 import socket
 import sys
@@ -319,6 +320,47 @@ def start_server(app, socketio, port: int) -> None:
     )
 
 
+def run_server_process(port: int, log_queue) -> None:
+    """Startet Flask in einem eigenen, beim App-Ende beendbaren Prozess."""
+    root_logger = logging.getLogger()
+    root_logger.handlers.clear()
+    root_logger.addHandler(QueueHandler(log_queue))
+    root_logger.setLevel(logging.INFO)
+    for logger_name in ("werkzeug", "engineio", "socketio", "flask.app"):
+        logging.getLogger(logger_name).setLevel(logging.INFO)
+
+    sys.stdout = StreamToLogger(logging.getLogger("taviq.stdout"), logging.INFO)
+    sys.stderr = StreamToLogger(logging.getLogger("taviq.stderr"), logging.ERROR)
+
+    server_dir = resource_root() / "flask-server"
+    sys.path.insert(0, str(server_dir))
+    from main import app, socketio
+
+    app.config.update(DEBUG=False, TESTING=False, PROPAGATE_EXCEPTIONS=False)
+    app.logger.handlers.clear()
+    app.logger.propagate = True
+    app.logger.setLevel(logging.INFO)
+    start_server(app, socketio, port)
+
+
+def stop_server_process(process, logger: logging.Logger) -> None:
+    """Beendet den Serverprozess explizit und erzwingt das Ende bei Bedarf."""
+    if process.pid is None:
+        return
+
+    if process.is_alive():
+        logger.info("TAVIQ-Serverprozess wird beendet.")
+        process.terminate()
+        process.join(timeout=10)
+
+    if process.is_alive():
+        logger.error("TAVIQ-Serverprozess reagiert nicht; Prozess wird erzwungen beendet.")
+        process.kill()
+        process.join()
+
+    process.close()
+
+
 def wait_until_ready(port: int, timeout: float = 40.0) -> bool:
     deadline = time.monotonic() + timeout
     url = f"http://127.0.0.1:{port}/"
@@ -387,43 +429,35 @@ def main() -> int:
     logger.info("Konfigurationsdatei: %s", config_path)
     logger.info("Verwendeter TCP-Port: %s", port)
 
-    try:
-        from main import app, socketio
-        app.config.update(DEBUG=False, TESTING=False, PROPAGATE_EXCEPTIONS=False)
-        # Flask-eigene Meldungen sollen in denselben rotierenden Logstrom laufen.
-        app.logger.handlers.clear()
-        app.logger.propagate = True
-        app.logger.setLevel(logging.INFO)
-    except Exception:
-        logger.exception("TAVIQ-Server konnte nicht importiert werden.")
-        show_error(
-            "TAVIQ konnte nicht gestartet werden.\n\n"
-            "Details stehen in Logs\\taviq.log."
-        )
-        return 1
-
-    server_thread = threading.Thread(
-        target=start_server,
-        args=(app, socketio, port),
-        name="TAVIQ-Server",
-        daemon=True,
+    log_queue = multiprocessing.get_context("spawn").Queue()
+    log_listener = QueueListener(
+        log_queue,
+        *logging.getLogger().handlers,
+        respect_handler_level=True,
     )
-    server_thread.start()
-
-    if not wait_until_ready(port):
-        logger.error("Server antwortet nicht auf Port %s.", port)
-        show_error(
-            "Der TAVIQ-Server konnte nicht gestartet werden.\n\n"
-            f"Bitte prüfe, ob Port {port} bereits verwendet wird.\n"
-            "Weitere Details stehen in der TAVIQ-Logdatei."
-        )
-        return 1
-
-    lan_ip = get_lan_ip()
-    logger.info("TAVIQ ist bereit: http://127.0.0.1:%s/", port)
-    logger.info("LAN-Adresse für iPads: http://%s:%s/", lan_ip, port)
-
+    log_listener.start()
+    server_process = multiprocessing.get_context("spawn").Process(
+        target=run_server_process,
+        args=(port, log_queue),
+        name="TAVIQ-Server",
+    )
+    failure_stage = "TAVIQ-Serverprozess"
     try:
+        server_process.start()
+        if not wait_until_ready(port):
+            logger.error("Server antwortet nicht auf Port %s.", port)
+            show_error(
+                "Der TAVIQ-Server konnte nicht gestartet werden.\n\n"
+                f"Bitte prüfe, ob Port {port} bereits verwendet wird.\n"
+                "Weitere Details stehen in der TAVIQ-Logdatei."
+            )
+            return 1
+
+        failure_stage = "Desktopfenster"
+        lan_ip = get_lan_ip()
+        logger.info("TAVIQ ist bereit: http://127.0.0.1:%s/", port)
+        logger.info("LAN-Adresse für iPads: http://%s:%s/", lan_ip, port)
+
         import webview
         main_window = webview.create_window(
             APP_TITLE,
@@ -461,17 +495,29 @@ def main() -> int:
         main_window.events.closing += on_window_closing
         webview.start(debug=False)
     except Exception:
-        logger.exception("Desktopfenster konnte nicht geöffnet werden.")
-        show_error(
-            "Das TAVIQ-Fenster konnte nicht geöffnet werden.\n\n"
-            "Prüfe, ob Microsoft Edge WebView2 auf diesem Windows-PC verfügbar ist.\n"
-            "Details stehen in Logs\\taviq.log."
-        )
+        logger.exception("%s konnte nicht gestartet werden.", failure_stage)
+        if failure_stage == "TAVIQ-Serverprozess":
+            show_error(
+                "Der TAVIQ-Serverprozess konnte nicht gestartet werden.\n\n"
+                "Details stehen in Logs\\taviq.log."
+            )
+        else:
+            show_error(
+                "Das TAVIQ-Fenster konnte nicht geöffnet werden.\n\n"
+                "Prüfe, ob Microsoft Edge WebView2 auf diesem Windows-PC verfügbar ist.\n"
+                "Details stehen in Logs\\taviq.log."
+            )
         return 1
+    finally:
+        stop_server_process(server_process, logger)
+        log_listener.stop()
+        log_queue.close()
+        log_queue.join_thread()
 
     logger.info("TAVIQ wurde regulär beendet.")
     return 0
 
 
 if __name__ == "__main__":
+    multiprocessing.freeze_support()
     raise SystemExit(main())
