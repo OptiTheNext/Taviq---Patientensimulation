@@ -2128,8 +2128,9 @@ body:has(.simulation-container) {
 
 /* Optionsbuttons sitzen einheitlich in der Kopfzeile der Vitalwertkarten. */
 .card-actions .vital-options {
-    position: static;
-    display: contents;
+    position: relative;
+    display: flex;
+    align-items: center;
     margin: 0;
     padding: 0;
     border: 0;
@@ -2161,9 +2162,18 @@ body:has(.simulation-container) {
 }
 
 .card-actions .vital-options .options-menu {
-    top: 35px;
+    top: calc(100% + 6px);
     right: 0;
     bottom: auto;
+}
+
+.card-actions .vital-options .options-menu button {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    min-height: 38px;
+    text-align: left;
 }
 
 
