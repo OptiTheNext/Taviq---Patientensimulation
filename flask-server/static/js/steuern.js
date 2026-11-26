@@ -142,6 +142,7 @@ let vitalTransitionInterval = null;
 const pagerSkipButton = document.getElementById("pagerSkipButton");
 
 const runtimeDisplay = document.getElementById("runtime");
+const localTimeDisplay = document.getElementById("localTime");
 
 const durationSlider = document.getElementById("durationSlider");
 const durationDisplay = document.getElementById("durationDisplay");
@@ -655,7 +656,9 @@ function applyPersistedSimulationState(state) {
 
     if (state.ecgMode === 6 || state.ecgMode === 12) {
         ecgMode = state.ecgMode;
-        if (ecgModeButton) ecgModeButton.textContent = `${ecgMode}-Kanal`;
+        if (ecgModeButton) {
+            ecgModeButton.checked = ecgMode === 12;
+        }
     }
 
     if (state.ecgPathologies && typeof state.ecgPathologies === "object") {
@@ -1274,6 +1277,18 @@ function updateRuntime() {
 updateRuntime();
 
 setInterval(updateRuntime, 1000);
+
+function updateLocalTime() {
+    if (!localTimeDisplay) return;
+
+    localTimeDisplay.textContent = new Date().toLocaleTimeString(
+        window.TaviqI18n?.locale?.() || "de-DE",
+        { hour: "2-digit", minute: "2-digit" }
+    );
+}
+
+updateLocalTime();
+setInterval(updateLocalTime, 1000);
 
 
 // =========================================
@@ -2109,11 +2124,9 @@ document.querySelectorAll(".options-menu button").forEach(button => {
 
 if (ecgModeButton) {
 
-    ecgModeButton.addEventListener("click", () => {
+    ecgModeButton.addEventListener("change", () => {
 
-        ecgMode = ecgMode === 6 ? 12 : 6;
-
-        ecgModeButton.textContent = `${ecgMode}-Kanal`;
+        ecgMode = ecgModeButton.checked ? 12 : 6;
 
         showToast(`EKG-Ableitung auf ${ecgMode}-Kanal gestellt.`);
 
@@ -2278,10 +2291,17 @@ function startResuscitation() {
 // =========================================
 
 function endResuscitation() {
+    ecgPathologyConfig.rhythm = null;
+    const noRhythmOption = document.querySelector(
+        'input[name="resusRhythm"][value="NONE"]'
+    );
+    if (noRhythmOption) noRhythmOption.checked = true;
 
     if (!resuscitationActive) {
 
         closeResusModal();
+
+        sendSimulationData("Reanimationsrhythmus zurückgesetzt.");
 
         showToast(
             "Die Reanimation ist bereits beendet."
@@ -2297,7 +2317,7 @@ function endResuscitation() {
     closeResusModal();
 
     sendSimulationData(
-        "Reanimation beendet."
+        "Reanimation beendet; Reanimationsrhythmus zurückgesetzt."
     );
 
     submitInstructorEvent(
