@@ -48,25 +48,25 @@
 :root[data-theme="dark"] {
     color-scheme: dark;
 
-    --taviq-page: #101a1a;
-    --taviq-surface: #192625;
-    --taviq-surface-soft: #223431;
-    --taviq-surface-tint: #2b403c;
-    --taviq-text: #eff5f4;
-    --taviq-muted: #b2c2bf;
-    --taviq-muted-soft: #98aaa6;
-    --taviq-border: #3b514d;
-    --taviq-border-strong: #58716c;
-    --taviq-accent: #82b7b0;
-    --taviq-accent-strong: #b3dbd5;
-    --taviq-accent-wash: #29413d;
+    --taviq-page: #151719;
+    --taviq-surface: #202327;
+    --taviq-surface-soft: #292d31;
+    --taviq-surface-tint: #32373b;
+    --taviq-text: #f1f3f4;
+    --taviq-muted: #b4bbc0;
+    --taviq-muted-soft: #9da5aa;
+    --taviq-border: #3b4145;
+    --taviq-border-strong: #565f64;
+    --taviq-accent: #79a3b9;
+    --taviq-accent-strong: #a8c8d8;
+    --taviq-accent-wash: #293a42;
     --taviq-success: #73c59a;
     --taviq-success-wash: #1d382d;
     --taviq-warning: #dfb975;
     --taviq-warning-wash: #453927;
     --taviq-danger: #ee9e93;
     --taviq-danger-wash: #46302d;
-    --taviq-focus: #a4d5ce;
+    --taviq-focus: #94bbcf;
     --taviq-shadow-modal: 0 18px 50px rgba(0, 0, 0, .42);
 }
 
