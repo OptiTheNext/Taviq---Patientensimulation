@@ -46,6 +46,19 @@
             </div>
             <p id="chart-scale-note" class="chart-scale-note">Einzelner Vitalparameter mit automatisch angepasster Skala.</p>
             <canvas id="chart-combined" aria-label="Zeitlicher Verlauf des ausgewählten Vitalparameters"></canvas>
+            <div class="playback-controls" aria-label="Wiedergabe der Auswertung">
+                <button type="button" id="playback-toggle" class="playback-toggle">Wiedergabe</button>
+                <button type="button" id="playback-restart" class="playback-secondary" aria-label="Wiedergabe am Anfang starten">Zurücksetzen</button>
+                <input id="playback-position" class="playback-position" type="range" min="0" max="1" value="0" step="1" aria-label="Position auf der Zeitachse">
+                <strong id="playback-time">00:00</strong>
+                <label for="playback-speed">Tempo</label>
+                <select id="playback-speed" aria-label="Wiedergabetempo">
+                    <option value="0.5">0,5×</option>
+                    <option value="1" selected>1×</option>
+                    <option value="2">2×</option>
+                    <option value="4">4×</option>
+                </select>
+            </div>
         </div>
     </section>
 

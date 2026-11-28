@@ -230,6 +230,9 @@
     const chartUnit = el("chart-parameter-unit");
     const chartLegend = el("chart-current-legend");
     const chartNote = el("chart-scale-note");
+    let playbackCursorSeconds = 0;
+    let playbackTimer = null;
+    let playbackPlaying = false;
 
     function runtimeSeconds(value) {
         const match = String(value || "").match(/^(\d+):(\d{2})(?::(\d{2}))?$/);
@@ -398,6 +401,40 @@
             previous = item;
         });
 
+        events.forEach(event => {
+            const time = runtimeSeconds(event.runtime);
+            if (time === null || time < minTime || time > maxTime) return;
+            const mx = x(time);
+            ctx.save();
+            ctx.fillStyle = getEventStyle(event)?.color || "#ff7f50";
+            ctx.beginPath();
+            ctx.moveTo(mx - 5, p.t);
+            ctx.lineTo(mx + 5, p.t);
+            ctx.lineTo(mx, p.t + 9);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        });
+
+        if (playbackCursorSeconds >= minTime && playbackCursorSeconds <= maxTime) {
+            const cx = x(playbackCursorSeconds);
+            ctx.save();
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(cx, p.t);
+            ctx.lineTo(cx, p.t + ph);
+            ctx.stroke();
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.moveTo(cx - 6, p.t);
+            ctx.lineTo(cx + 6, p.t);
+            ctx.lineTo(cx, p.t + 7);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
         if (chartNote) {
             chartNote.textContent = `Dargestellt: ${def.label} in ${def.unit} · Y-Achse automatisch skaliert (${range.min}–${range.max} ${def.unit}) · Zeitachse ab Simulationsbeginn`;
             if (def.key === "hr" && capture) chartNote.textContent += " · Gelb kennzeichnet eine HF-Erhöhung nach Capture.";
@@ -408,6 +445,89 @@
     window.addEventListener("resize", draw);
     if (el("chart-empty")) el("chart-empty").hidden = timeline.length > 0;
     draw();
+
+    // =====================================
+    // WIEDERGABE UND AUSWERTUNGSMARKEN
+    // =====================================
+
+    function formatRuntime(seconds) {
+        const total = Math.max(0, Math.floor(seconds));
+        const hours = Math.floor(total / 3600);
+        const minutes = Math.floor((total % 3600) / 60);
+        const secs = total % 60;
+        return hours > 0
+            ? `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(secs).padStart(2, "0")}`
+            : `${String(minutes).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
+    const playbackPosition = el("playback-position");
+    const playbackTime = el("playback-time");
+    const playbackToggle = el("playback-toggle");
+    const playbackRestart = el("playback-restart");
+    const playbackSpeed = el("playback-speed");
+    const timelineTimes = timeline.map(point => runtimeSeconds(point.runtime)).filter(time => time !== null);
+    const playbackStart = timelineTimes.length ? Math.min(...timelineTimes) : 0;
+    const playbackEnd = timelineTimes.length ? Math.max(...timelineTimes) : 0;
+
+    playbackCursorSeconds = playbackStart;
+    if (playbackPosition) {
+        playbackPosition.min = String(playbackStart);
+        playbackPosition.max = String(Math.max(playbackStart + 1, playbackEnd));
+        playbackPosition.value = String(playbackStart);
+    }
+    if (playbackTime) playbackTime.textContent = formatRuntime(playbackStart);
+
+    function stopPlayback() {
+        playbackPlaying = false;
+        if (playbackTimer) {
+            window.clearInterval(playbackTimer);
+            playbackTimer = null;
+        }
+        if (playbackToggle) playbackToggle.textContent = "Wiedergabe";
+    }
+
+    function startPlayback() {
+        if (playbackEnd <= playbackStart) return;
+        if (playbackCursorSeconds >= playbackEnd) playbackCursorSeconds = playbackStart;
+        playbackPlaying = true;
+        if (playbackToggle) playbackToggle.textContent = "Pause";
+        if (playbackTimer) window.clearInterval(playbackTimer);
+        playbackTimer = window.setInterval(() => {
+            const speed = Number(playbackSpeed?.value || 1);
+            playbackCursorSeconds = Math.min(playbackEnd, playbackCursorSeconds + speed);
+            if (playbackPosition) playbackPosition.value = String(playbackCursorSeconds);
+            if (playbackTime) playbackTime.textContent = formatRuntime(playbackCursorSeconds);
+            draw();
+            if (playbackCursorSeconds >= playbackEnd) stopPlayback();
+        }, 1000);
+    }
+
+    playbackToggle?.addEventListener("click", () => {
+        playbackPlaying ? stopPlayback() : startPlayback();
+    });
+    playbackRestart?.addEventListener("click", () => {
+        stopPlayback();
+        playbackCursorSeconds = playbackStart;
+        if (playbackPosition) playbackPosition.value = String(playbackStart);
+        if (playbackTime) playbackTime.textContent = formatRuntime(playbackStart);
+        draw();
+    });
+    playbackPosition?.addEventListener("input", () => {
+        stopPlayback();
+        playbackCursorSeconds = Number(playbackPosition.value);
+        if (playbackTime) playbackTime.textContent = formatRuntime(playbackCursorSeconds);
+        draw();
+    });
+    chart?.addEventListener("click", event => {
+        if (!chart || !timelineTimes.length) return;
+        const rect = chart.getBoundingClientRect();
+        const relative = (event.clientX - rect.left - 58) / Math.max(1, rect.width - 80);
+        playbackCursorSeconds = Math.round(playbackStart + Math.max(0, Math.min(1, relative)) * (playbackEnd - playbackStart));
+        if (playbackPosition) playbackPosition.value = String(playbackCursorSeconds);
+        if (playbackTime) playbackTime.textContent = formatRuntime(playbackCursorSeconds);
+        stopPlayback();
+        draw();
+    });
 
     // =====================================
     // DOZENTENPROTOKOLL

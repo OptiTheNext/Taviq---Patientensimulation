@@ -18,7 +18,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const alarmBanner = document.getElementById("monitor-alarm-banner");
     const alarmMessage = document.getElementById("alarm-message");
-    let lp15Spo2SensorConnected = true;
+    let lp15Spo2SensorConnected = false;
 
     const functionOverlay = document.getElementById("function-overlay");
 
@@ -5782,7 +5782,8 @@ const leadRows = hasChestLeads
                 <p>Der Dozent hat die Patientensimulation beendet. Bitte bestätige das Simulationsende. Sobald auch der Dozent bestätigt hat, wirst du zur Startseite zurückgeleitet.</p>
                 <button type="button" id="openSimulationReport">Simulation abschließen</button>
             </div>`;
-        document.body.appendChild(endConfirmationOverlay);
+        const lp15Page = document.getElementById("lp15-page");
+        (lp15Page || document.body).appendChild(endConfirmationOverlay);
         document.getElementById("openSimulationReport").addEventListener("click", () => {
             const button = document.getElementById("openSimulationReport");
             button.disabled = true;

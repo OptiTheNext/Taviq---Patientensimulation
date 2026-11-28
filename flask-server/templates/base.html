@@ -5,6 +5,29 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <title>{% block title %}Taviq – Patientensimulation{% endblock %}</title>
+    <script>
+        (() => {
+            let theme = "light";
+            try {
+                const stored = localStorage.getItem("taviq.theme");
+                theme = stored === "dark" ? "dark" : "light";
+            } catch (_) {}
+            document.documentElement.dataset.theme = theme;
+            window.TaviqTheme = {
+                get: () => document.documentElement.dataset.theme === "dark" ? "dark" : "light",
+                set: nextTheme => {
+                    const theme = nextTheme === "dark" ? "dark" : "light";
+                    document.documentElement.dataset.theme = theme;
+                    try { localStorage.setItem("taviq.theme", theme); } catch (_) {}
+                    window.dispatchEvent(new CustomEvent("taviq:theme", { detail: { theme } }));
+                },
+                toggle: () => {
+                    const currentTheme = document.documentElement.dataset.theme;
+                    window.TaviqTheme.set(currentTheme === "dark" ? "light" : "dark");
+                }
+            };
+        })();
+    </script>
 
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/taviq-icon.png') }}">
     <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/taviq-icon.png') }}">
@@ -40,6 +63,32 @@
 
     <!-- Zentrale Sprachverwaltung (Deutsch als Rückfallsprache) -->
     <script src="{{ url_for('static', filename='js/i18n.js') }}"></script>
+    <script>
+        (() => {
+            const syncThemeControls = () => {
+                const dark = window.TaviqTheme?.get() === "dark";
+                document.querySelectorAll("[data-theme-toggle]").forEach(button => {
+                    button.setAttribute("aria-pressed", String(dark));
+                    button.setAttribute(
+                        "aria-label",
+                        dark ? "Hellen Modus aktivieren" : "Dunkelmodus aktivieren"
+                    );
+                    button.title = dark ? "Heller Modus" : "Dunkelmodus";
+                    const icon = document.createElement("i");
+                    icon.setAttribute("data-lucide", dark ? "sun" : "moon");
+                    icon.setAttribute("aria-hidden", "true");
+                    button.replaceChildren(icon);
+                });
+                if (window.lucide) window.lucide.createIcons();
+            };
+
+            document.querySelectorAll("[data-theme-toggle]").forEach(button => {
+                button.addEventListener("click", () => window.TaviqTheme?.toggle());
+            });
+            window.addEventListener("taviq:theme", syncThemeControls);
+            syncThemeControls();
+        })();
+    </script>
 
     <!-- Seitenspezifisches JavaScript -->
     {% block scripts %}{% endblock %}

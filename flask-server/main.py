@@ -851,6 +851,7 @@ def create_session():
             initial_state = get_case_template_by_id(template_id)["initial_state"]
         except CaseTemplateError as exc:
             return jsonify({"error": str(exc)}), 400
+    initial_state["spo2SensorConnected"] = False
 
     if not name:
         return jsonify({
@@ -868,6 +869,7 @@ def create_session():
         "id": session_id,
         "name": name,
         "description": description,
+        "template_id": template_id if template_id not in (None, "") else None,
         "created_at": datetime.now(timezone.utc).isoformat(),
 
         "roles": {
