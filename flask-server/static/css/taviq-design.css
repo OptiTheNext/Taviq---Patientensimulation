@@ -45,6 +45,31 @@
     --button-text: #ffffff;
 }
 
+:root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --taviq-page: #151719;
+    --taviq-surface: #202327;
+    --taviq-surface-soft: #292d31;
+    --taviq-surface-tint: #32373b;
+    --taviq-text: #f1f3f4;
+    --taviq-muted: #b4bbc0;
+    --taviq-muted-soft: #9da5aa;
+    --taviq-border: #3b4145;
+    --taviq-border-strong: #565f64;
+    --taviq-accent: #79a3b9;
+    --taviq-accent-strong: #a8c8d8;
+    --taviq-accent-wash: #293a42;
+    --taviq-success: #73c59a;
+    --taviq-success-wash: #1d382d;
+    --taviq-warning: #dfb975;
+    --taviq-warning-wash: #453927;
+    --taviq-danger: #ee9e93;
+    --taviq-danger-wash: #46302d;
+    --taviq-focus: #94bbcf;
+    --taviq-shadow-modal: 0 18px 50px rgba(0, 0, 0, .42);
+}
+
 body {
     background: var(--taviq-page) !important;
     color: var(--taviq-text);
@@ -403,6 +428,240 @@ textarea:disabled {
 
 .btn-cancel:hover {
     border-color: #aebfc8;
+}
+
+/* Optionaler Dark Mode – Startseite und Dozentensteuerung */
+.theme-toggle {
+    width: 38px;
+    height: 38px;
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 38px;
+    border: 1px solid var(--taviq-border);
+    border-radius: 50%;
+    background: var(--taviq-surface);
+    color: var(--taviq-muted);
+    cursor: pointer;
+}
+.theme-toggle:hover {
+    border-color: var(--taviq-accent);
+    background: var(--taviq-accent-wash);
+    color: var(--taviq-accent-strong);
+}
+.theme-toggle svg { width: 18px; height: 18px; }
+
+:root[data-theme="dark"] .create-section {
+    border-color: var(--taviq-border);
+    background: var(--taviq-surface-soft);
+}
+:root[data-theme="dark"] .empty-state h4,
+:root[data-theme="dark"] .empty-state p,
+:root[data-theme="dark"] .case-template-picker-status,
+:root[data-theme="dark"] .case-template-empty,
+:root[data-theme="dark"] .case-template-album-title,
+:root[data-theme="dark"] .case-template-selection-copy strong,
+:root[data-theme="dark"] .role-intro,
+:root[data-theme="dark"] .role-card h4,
+:root[data-theme="dark"] .role-card p {
+    color: var(--taviq-text);
+}
+:root[data-theme="dark"] .case-template-empty {
+    border-color: var(--taviq-border);
+    background: var(--taviq-surface-soft);
+}
+:root[data-theme="dark"] .language-select,
+:root[data-theme="dark"] .language-select-menu,
+:root[data-theme="dark"] .language-option,
+:root[data-theme="dark"] .role-card,
+:root[data-theme="dark"] .role-notice {
+    border-color: var(--taviq-border);
+    background: var(--taviq-surface);
+    color: var(--taviq-text);
+}
+:root[data-theme="dark"] .language-select-menu {
+    box-shadow: var(--taviq-shadow-modal);
+}
+:root[data-theme="dark"] .language-option:hover,
+:root[data-theme="dark"] .role-card:hover {
+    background: var(--taviq-surface-soft);
+}
+:root[data-theme="dark"] .btn-create.btn-template-manage {
+    color: var(--taviq-text);
+}
+:root[data-theme="dark"] .btn-join {
+    color: #101719;
+}
+:root[data-theme="dark"] .btn-join:hover {
+    color: #101719;
+}
+:root[data-theme="dark"] .btn-create {
+    color: #101719;
+}
+:root[data-theme="dark"] .btn-create:hover {
+    color: #101719;
+}
+:root[data-theme="dark"] .session-card:hover {
+    box-shadow: 0 14px 32px rgba(0, 0, 0, .24);
+}
+:root[data-theme="dark"] .badge-waiting {
+    background: var(--taviq-surface-tint);
+    color: var(--taviq-muted);
+}
+:root[data-theme="dark"] .custom-modal,
+:root[data-theme="dark"] .case-template-picker-panel,
+:root[data-theme="dark"] .role-modal {
+    border-color: var(--taviq-border);
+    background: var(--taviq-surface);
+}
+:root[data-theme="dark"] .modal-overlay,
+:root[data-theme="dark"] .case-template-picker-dialog::backdrop {
+    background: rgba(3, 8, 10, .78);
+}
+:root[data-theme="dark"] .form-group input,
+:root[data-theme="dark"] .form-group textarea,
+:root[data-theme="dark"] .case-template-selection,
+:root[data-theme="dark"] .case-template-album-card {
+    border-color: var(--taviq-border);
+    background: var(--taviq-surface-soft);
+    color: var(--taviq-text);
+}
+:root[data-theme="dark"] .case-template-album-card[aria-pressed="true"] {
+    border-color: var(--taviq-accent);
+    background: var(--taviq-accent-wash);
+}
+:root[data-theme="dark"] .case-template-album-description,
+:root[data-theme="dark"] .case-template-selection-copy p,
+:root[data-theme="dark"] .case-template-status,
+:root[data-theme="dark"] .case-template-help,
+:root[data-theme="dark"] .language-switch-label,
+:root[data-theme="dark"] .language-lock-note {
+    color: var(--taviq-muted);
+}
+:root[data-theme="dark"] .btn-create.btn-template-manage {
+    border-color: var(--taviq-border-strong);
+    background: var(--taviq-surface);
+}
+:root[data-theme="dark"] .btn-create.btn-template-manage:hover {
+    border-color: var(--taviq-accent);
+    background: var(--taviq-accent-wash);
+}
+
+/* Dark Mode – Dozentensteuerung */
+:root[data-theme="dark"] body:has(.simulation-container),
+:root[data-theme="dark"] .simulation-container {
+    background: var(--taviq-page) !important;
+    color: var(--taviq-text);
+}
+:root[data-theme="dark"] .simulation-header {
+    border-color: var(--taviq-border);
+}
+:root[data-theme="dark"] .simulation-header h1,
+:root[data-theme="dark"] .card-header,
+:root[data-theme="dark"] .section-heading h2,
+:root[data-theme="dark"] .vital-card,
+:root[data-theme="dark"] .resus-control-card,
+:root[data-theme="dark"] .resus-control-card .section-heading h2 {
+    color: var(--taviq-text);
+}
+:root[data-theme="dark"] .simulation-header p,
+:root[data-theme="dark"] .panel-label,
+:root[data-theme="dark"] .section-heading span,
+:root[data-theme="dark"] .documentation-footnote,
+:root[data-theme="dark"] .documentation-hint {
+    color: var(--taviq-muted);
+}
+:root[data-theme="dark"] .runtime-panel,
+:root[data-theme="dark"] .vital-card,
+:root[data-theme="dark"] .instructor-log-panel,
+:root[data-theme="dark"] .general-documentation-card,
+:root[data-theme="dark"] .resus-control-card {
+    border-color: var(--taviq-border);
+    background: var(--taviq-surface);
+}
+:root[data-theme="dark"] .runtime-panel strong {
+    color: var(--taviq-accent-strong);
+}
+:root[data-theme="dark"] .card-header,
+:root[data-theme="dark"] .resus-control-card .section-heading {
+    border-color: var(--taviq-border);
+}
+:root[data-theme="dark"] .card-actions button,
+:root[data-theme="dark"] .ecg-controls button,
+:root[data-theme="dark"] .sensor-control button,
+:root[data-theme="dark"] .standard-action-button,
+:root[data-theme="dark"] .secondary-button,
+:root[data-theme="dark"] .pager-skip-button,
+:root[data-theme="dark"] .alarm-open-button,
+:root[data-theme="dark"] .pause-simulation-button,
+:root[data-theme="dark"] .vital-options > .options-button,
+:root[data-theme="dark"] .modal-close-button {
+    border-color: var(--taviq-border);
+    background: var(--taviq-surface-soft);
+    color: var(--taviq-text);
+}
+:root[data-theme="dark"] .card-actions button:hover,
+:root[data-theme="dark"] .ecg-controls button:hover,
+:root[data-theme="dark"] .sensor-control button:hover,
+:root[data-theme="dark"] .standard-action-button:hover,
+:root[data-theme="dark"] .secondary-button:hover,
+:root[data-theme="dark"] .pager-skip-button:hover:not(:disabled),
+:root[data-theme="dark"] .alarm-open-button:hover,
+:root[data-theme="dark"] .pause-simulation-button:hover,
+:root[data-theme="dark"] .vital-options > .options-button:hover {
+    border-color: var(--taviq-accent);
+    background: var(--taviq-accent-wash);
+    color: var(--taviq-accent-strong);
+}
+:root[data-theme="dark"] .options-menu {
+    border-color: var(--taviq-border);
+    background: var(--taviq-surface);
+}
+:root[data-theme="dark"] .options-menu button,
+:root[data-theme="dark"] .quick-documentation-modal-content,
+:root[data-theme="dark"] .alarm-modal-content,
+:root[data-theme="dark"] .ecg-pathology-modal-content {
+    color: var(--taviq-text);
+}
+:root[data-theme="dark"] .options-menu button:hover {
+    background: var(--taviq-accent-wash);
+}
+:root[data-theme="dark"] .simulation-status {
+    border-color: #315443;
+    background: var(--taviq-success-wash);
+    color: var(--taviq-success);
+}
+:root[data-theme="dark"] .simulation-status.is-disconnected {
+    border-color: #65413c;
+    background: var(--taviq-danger-wash);
+    color: var(--taviq-danger);
+}
+:root[data-theme="dark"] .alarm-modal,
+:root[data-theme="dark"] .ecg-pathology-modal,
+:root[data-theme="dark"] .quick-documentation-modal,
+:root[data-theme="dark"] .resus-modal {
+    background: rgba(3, 8, 10, .78);
+}
+:root[data-theme="dark"] .alarm-modal-content,
+:root[data-theme="dark"] .ecg-pathology-modal-content,
+:root[data-theme="dark"] .quick-documentation-modal-content,
+:root[data-theme="dark"] .resus-modal-content {
+    border-color: var(--taviq-border) !important;
+    background: var(--taviq-surface) !important;
+    color: var(--taviq-text) !important;
+}
+:root[data-theme="dark"] .resus-modal-content h2,
+:root[data-theme="dark"] .resus-modal-content h3,
+:root[data-theme="dark"] .resus-modal-content p,
+:root[data-theme="dark"] .resus-modal-content label {
+    color: var(--taviq-text) !important;
+}
+:root[data-theme="dark"] .resus-modal-content .resus-rhythm-options label,
+:root[data-theme="dark"] .resus-modal-content .resus-action-grid button,
+:root[data-theme="dark"] .resus-modal-content .resus-custom-event button,
+:root[data-theme="dark"] .resus-modal-content input[type=text] {
+    border-color: var(--taviq-border) !important;
+    background: var(--taviq-surface-soft) !important;
+    color: var(--taviq-text) !important;
     background: var(--taviq-surface-soft);
     color: var(--taviq-text);
 }

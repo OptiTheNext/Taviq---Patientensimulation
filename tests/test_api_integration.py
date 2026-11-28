@@ -36,7 +36,7 @@ def test_create_session_validates_required_and_maximum_lengths(client):
     assert long_description.status_code == 400
 
 
-def test_create_session_and_list_sessions(client):
+def test_create_session_and_list_sessions(client, taviq_module):
     response = client.post(
         "/api/sessions",
         json={"name": "  Reanimation  ", "description": "  Kammerflimmern  "},
@@ -49,6 +49,7 @@ def test_create_session_and_list_sessions(client):
     assert created["description"] == "Kammerflimmern"
     assert created["instructor"] is False
     assert created["monitor"] is False
+    assert taviq_module.sessions[created["id"]]["simulation_state"]["spo2SensorConnected"] is False
 
     listed = client.get("/api/sessions")
     assert listed.status_code == 200

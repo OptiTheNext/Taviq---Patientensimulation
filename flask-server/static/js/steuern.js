@@ -93,7 +93,7 @@ let resuscitationActive = false;
 let ecgMode = 6;
 let ecgPatchesConnected = false;
 let defibPadsConnected = false;
-let spo2SensorConnected = true;
+let spo2SensorConnected = false;
 
 
 

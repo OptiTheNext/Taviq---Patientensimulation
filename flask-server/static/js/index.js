@@ -23,6 +23,10 @@ let caseTemplateById = new Map();
 let selectedCaseTemplateId = null;
 let pendingCaseTemplateId = null;
 let caseTemplateCatalogReady = false;
+const FAVORITE_CASE_TEMPLATES_KEY = "taviq.favoriteCaseTemplates";
+const RECENT_CASE_TEMPLATES_KEY = "taviq.recentCaseTemplates";
+const FAVORITE_CASE_TEMPLATES_LIMIT = 20;
+const RECENT_CASE_TEMPLATES_LIMIT = 8;
 
 // =========================================
 // HTML-ELEMENTE
@@ -558,15 +562,78 @@ function translateCaseTemplateMessage(message) {
     return window.TaviqI18n?.translateString?.(message) || message;
 }
 
+function readCaseTemplateIdList(key) {
+    try {
+        const value = JSON.parse(localStorage.getItem(key) || "[]");
+        return Array.isArray(value) ? value.filter(id => typeof id === "string") : [];
+    } catch (_) {
+        return [];
+    }
+}
+
+function writeCaseTemplateIdList(key, ids) {
+    try {
+        localStorage.setItem(key, JSON.stringify(ids.slice(0,
+            key === RECENT_CASE_TEMPLATES_KEY
+                ? RECENT_CASE_TEMPLATES_LIMIT
+                : FAVORITE_CASE_TEMPLATES_LIMIT
+        )));
+    } catch (_) {}
+}
+
+function getFavoriteCaseTemplateIds() {
+    return new Set(readCaseTemplateIdList(FAVORITE_CASE_TEMPLATES_KEY));
+}
+
+function toggleFavoriteCaseTemplate(templateId) {
+    const favorites = getFavoriteCaseTemplateIds();
+    if (favorites.has(templateId)) favorites.delete(templateId);
+    else favorites.add(templateId);
+    writeCaseTemplateIdList(FAVORITE_CASE_TEMPLATES_KEY, Array.from(favorites));
+    renderCaseTemplateCards(pendingCaseTemplateId);
+}
+
+function rememberRecentCaseTemplate(templateId) {
+    const recent = readCaseTemplateIdList(RECENT_CASE_TEMPLATES_KEY)
+        .filter(id => id !== templateId);
+    writeCaseTemplateIdList(RECENT_CASE_TEMPLATES_KEY, [templateId, ...recent]);
+}
+
 function renderCaseTemplateCards(selectedId) {
     caseTemplateAlbumGrid.replaceChildren();
 
-    Array.from(caseTemplateById.values()).forEach((template, index) => {
-        const card = document.createElement("button");
-        card.type = "button";
+    const favorites = getFavoriteCaseTemplateIds();
+    const recent = readCaseTemplateIdList(RECENT_CASE_TEMPLATES_KEY);
+    const templates = Array.from(caseTemplateById.values()).sort((a, b) => {
+        const favoriteDiff = Number(favorites.has(b.id)) - Number(favorites.has(a.id));
+        if (favoriteDiff !== 0) return favoriteDiff;
+        const recentDiff = recent.indexOf(a.id) - recent.indexOf(b.id);
+        if (recentDiff !== 0 && recentDiff > -8 && recent.indexOf(b.id) > -1) return recentDiff;
+        return a.name.localeCompare(b.name);
+    });
+
+    templates.forEach((template, index) => {
+        const card = document.createElement("div");
         card.className = "case-template-album-card";
         card.dataset.caseTemplateId = template.id;
         card.setAttribute("aria-pressed", String(template.id === selectedId));
+        card.setAttribute("role", "button");
+        card.setAttribute("tabindex", "0");
+
+        const favoriteButton = document.createElement("button");
+        favoriteButton.type = "button";
+        favoriteButton.className = "case-template-favorite";
+        favoriteButton.setAttribute("aria-label",
+            favorites.has(template.id)
+                ? translateCaseTemplateMessage("Aus Favoriten entfernen")
+                : translateCaseTemplateMessage("Als Favorit speichern"));
+        favoriteButton.setAttribute("aria-pressed", String(favorites.has(template.id)));
+        favoriteButton.textContent = favorites.has(template.id) ? "★" : "☆";
+        favoriteButton.addEventListener("click", event => {
+            event.stopPropagation();
+            toggleFavoriteCaseTemplate(template.id);
+        });
+        card.appendChild(favoriteButton);
 
         const cover = document.createElement("span");
         cover.className = "case-template-cover";
@@ -714,6 +781,16 @@ caseTemplateOpenButton.addEventListener("click", () => {
 caseTemplateAlbumGrid.addEventListener("click", event => {
     const card = event.target.closest("[data-case-template-id]");
     if (!card || !caseTemplateAlbumGrid.contains(card)) return;
+    if (event.target.closest(".case-template-favorite")) return;
+    pendingCaseTemplateId = card.dataset.caseTemplateId;
+    renderCaseTemplateCards(pendingCaseTemplateId);
+});
+
+caseTemplateAlbumGrid.addEventListener("keydown", event => {
+    if (!["Enter", " "].includes(event.key)) return;
+    const card = event.target.closest("[data-case-template-id]");
+    if (!card || event.target.closest(".case-template-favorite")) return;
+    event.preventDefault();
     pendingCaseTemplateId = card.dataset.caseTemplateId;
     renderCaseTemplateCards(pendingCaseTemplateId);
 });
@@ -723,6 +800,7 @@ document.getElementById("case-template-picker-apply").addEventListener("click", 
     if (!template) return;
 
     selectedCaseTemplateId = template.id;
+    rememberRecentCaseTemplate(template.id);
     createRequestKey = generateIdempotencyKey();
     updateCaseTemplateSelection();
     caseTemplateStatus.textContent = translateCaseTemplateMessage(

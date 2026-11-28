@@ -5,7 +5,7 @@
     // KONFIGURATION
     // ==========================================
 
-    let spo2SensorConnected = true;
+    let spo2SensorConnected = false;
     window.addEventListener("lp15:spo2-sensor", event => {
         spo2SensorConnected = event.detail?.connected !== false;
     });
