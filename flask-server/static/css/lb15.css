@@ -7,7 +7,7 @@
    GRUNDLAYOUT
 ===================================== */
 
-.lp15-page {
+.lb15-page {
     width: 100%;
     height: calc(100vh - 20px);
     height: calc(100dvh - 20px);
@@ -19,7 +19,7 @@
     margin: 0;
 }
 
-.lp15-device {
+.lb15-device {
     position: relative;
     width: min(100vw, 133.333dvh);
     height: min(75vw, 100dvh);
@@ -41,7 +41,7 @@
    KOPFZEILE
 ===================================== */
 
-.lp15-header {
+.lb15-header {
     grid-column: 1 / 4;
     grid-row: 1;
     display: flex;
@@ -64,7 +64,7 @@
    ALLGEMEINE TASTEN
 ===================================== */
 
-.lp15-button {
+.lb15-button {
     position: relative;
     border: none;
     outline: none;
@@ -87,8 +87,8 @@
     touch-action: manipulation;
 }
 
-.lp15-button:active,
-.lp15-button.button-pressed {
+.lb15-button:active,
+.lb15-button.button-pressed {
     transform: translateY(1px);
     background: #555b5e;
     box-shadow: inset 0 2px 3px rgba(0,0,0,0.35);
@@ -98,7 +98,7 @@
    LINKES BEDIENFELD
 ===================================== */
 
-.lp15-left-panel {
+.lb15-left-panel {
     grid-column: 1;
     grid-row: 2;
     display: flex;
@@ -111,7 +111,7 @@
     border-radius: 9px;
 }
 
-.lp15-left-panel .lp15-button {
+.lb15-left-panel .lb15-button {
     width: 90%;
     margin: 0 auto;
 }
@@ -135,7 +135,7 @@
    MONITOR-DISPLAY
 ===================================== */
 
-.lp15-display {
+.lb15-display {
     position: relative;
     grid-column: 2;
     grid-row: 2;
@@ -376,13 +376,13 @@
 
 /* DISPLAY AUSGESCHALTET */
 
-.lp15-display.display-off {
+.lb15-display.display-off {
     background: #080909;
 }
 
-.lp15-display.display-off .display-content,
-.lp15-display.display-off .display-header,
-.lp15-display.display-off .display-footer {
+.lb15-display.display-off .display-content,
+.lb15-display.display-off .display-header,
+.lb15-display.display-off .display-footer {
     visibility: hidden;
 }
 
@@ -390,7 +390,7 @@
    RECHTES BEDIENFELD
 ===================================== */
 
-.lp15-control-panel {
+.lb15-control-panel {
     grid-column: 3;
     grid-row: 2;
     display: grid;
@@ -407,7 +407,7 @@
     align-self: start;
 }
 
-.lp15-control-panel .control-column {
+.lb15-control-panel .control-column {
     width: 100%;
     min-width: 0;
     display: flex;
@@ -417,17 +417,17 @@
     gap: 6px;
 }
 
-.lp15-control-panel > .control-column:first-child {
+.lb15-control-panel > .control-column:first-child {
     grid-column: 1;
     grid-row: 1;
 }
 
-.lp15-control-panel > .control-column:last-child {
+.lb15-control-panel > .control-column:last-child {
     grid-column: 2;
     grid-row: 1;
 }
 
-.lp15-control-panel .control-column > .lp15-button {
+.lb15-control-panel .control-column > .lb15-button {
     width: 90%;
     height: 31px;
     min-height: 31px;
@@ -472,7 +472,7 @@
     flex: 0 0 auto;
 }
 
-.defib-control-row .lp15-button {
+.defib-control-row .lb15-button {
     width: 100%;
     height: 31px;
     min-height: 31px;
@@ -533,7 +533,7 @@
         0 2px 3px rgba(0,0,0,0.18);
 }
 
-.pacer-control-row .lp15-button {
+.pacer-control-row .lb15-button {
     width: 100%;
     height: 31px;
     min-height: 31px;
@@ -579,7 +579,7 @@
    DREHRAD
 ===================================== */
 
-.lp15-dial-area {
+.lb15-dial-area {
     position: absolute;
     right: 18px;
     bottom: 10px;
@@ -591,7 +591,7 @@
     z-index: 5;
 }
 
-.lp15-dial {
+.lb15-dial {
     position: relative;
     width: 140px;
     height: 140px;
@@ -610,15 +610,15 @@
     transition: box-shadow 0.1s ease;
 }
 
-.lp15-dial:active,
-.lp15-dial.dial-dragging {
+.lb15-dial:active,
+.lb15-dial.dial-dragging {
     cursor: grabbing;
     box-shadow:
         inset 0 3px 6px rgba(0,0,0,0.45),
         0 1px 2px rgba(0,0,0,0.3);
 }
 
-.lp15-dial .dial-indicator {
+.lb15-dial .dial-indicator {
     position: absolute;
     width: 6px;
     height: 23px;
@@ -630,7 +630,7 @@
     pointer-events: none;
 }
 
-.lp15-dial .dial-center {
+.lb15-dial .dial-center {
     position: absolute;
     width: 47px;
     height: 47px;
@@ -656,7 +656,7 @@
    EKG-DRUCKER UND ARCHIV
 ===================================== */
 
-.lp15-printer-area {
+.lb15-printer-area {
     grid-column: 2;
     grid-row: 3;
     width: 100%;
@@ -670,7 +670,7 @@
     padding: 0;
 }
 
-.lp15-printer {
+.lb15-printer {
     position: relative;
     width: 66.666%;
     height: 32px;
@@ -703,7 +703,7 @@
     z-index: 2;
 }
 
-.lp15-ecg-archive {
+.lb15-ecg-archive {
     display: flex;
     justify-content: center;
     align-items: center;
@@ -711,9 +711,9 @@
     margin-top: 7px;
 }
 
-.lp15-printer-area .lp15-ecg-archive .archive-button,
-.lp15-printer-area > .archive-button,
-.lp15-printer-area .ecg-archive-button {
+.lb15-printer-area .lb15-ecg-archive .archive-button,
+.lb15-printer-area > .archive-button,
+.lb15-printer-area .ecg-archive-button {
     display: inline-flex !important;
     align-self: center !important;
     justify-content: center;
@@ -965,11 +965,11 @@
    ANALYSE-KONTROLLLEUCHTE
 ===================================== */
 
-.lp15-button[data-action="Analyse"] {
+.lb15-button[data-action="Analyse"] {
     position: relative;
 }
 
-.lp15-button[data-action="Analyse"]::after {
+.lb15-button[data-action="Analyse"]::after {
     content: "";
     position: absolute;
     top: 5px;
@@ -982,7 +982,7 @@
     box-shadow: inset 0 0 3px #000;
 }
 
-.lp15-button[data-action="Analyse"].analyze-active::after {
+.lb15-button[data-action="Analyse"].analyze-active::after {
     background: #ff9900;
     border-color: #ffd080;
     box-shadow:
@@ -1241,21 +1241,21 @@
 
 @media (max-width: 700px) {
 
-    .lp15-page button,
-    .lp15-page button *,
-    .lp15-page [role="button"],
-    .lp15-page [role="button"] * {
+    .lb15-page button,
+    .lb15-page button *,
+    .lb15-page [role="button"],
+    .lb15-page [role="button"] * {
         user-select: none;
         -webkit-user-select: none;
         -webkit-touch-callout: none;
         -webkit-tap-highlight-color: transparent;
     }
 
-    .lp15-page {
+    .lb15-page {
         height: 100dvh;
     }
 
-    .lp15-device {
+    .lb15-device {
         width: min(100vw, 133.333dvh);
         height: min(75vw, 100dvh);
         grid-template-columns: 62px minmax(0, 1fr);
@@ -1266,12 +1266,12 @@
         border-radius: 10px;
     }
 
-    .lp15-header {
+    .lb15-header {
         grid-column: 1 / 3;
         font-size: 12px;
     }
 
-    .lp15-left-panel {
+    .lb15-left-panel {
         grid-column: 1;
         grid-row: 2;
         padding: 5px 3px;
@@ -1284,7 +1284,7 @@
         font-size: 8px;
     }
 
-    .lp15-display {
+    .lb15-display {
         grid-column: 2;
         grid-row: 2;
         padding: 3px;
@@ -1317,7 +1317,7 @@
         width: calc(100% - 28px);
     }
 
-    .lp15-control-panel {
+    .lb15-control-panel {
         grid-column: 1 / 3;
         grid-row: 3;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1330,17 +1330,17 @@
         align-self: stretch;
     }
 
-    .lp15-control-panel > .control-column:first-child {
+    .lb15-control-panel > .control-column:first-child {
         grid-column: 1;
         grid-row: 1;
     }
 
-    .lp15-control-panel > .control-column:last-child {
+    .lb15-control-panel > .control-column:last-child {
         grid-column: 2;
         grid-row: 1;
     }
 
-    .lp15-control-panel .control-column {
+    .lb15-control-panel .control-column {
         display: flex;
         flex-direction: column;
         justify-content: flex-start;
@@ -1351,7 +1351,7 @@
         scrollbar-width: thin;
     }
 
-    .lp15-control-panel .control-column .lp15-button {
+    .lb15-control-panel .control-column .lb15-button {
         width: 94%;
         height: 20px;
         min-height: 20px;
@@ -1360,14 +1360,14 @@
         padding: 2px 1px;
     }
 
-    .lp15-control-panel .control-column .defib-control-row {
+    .lb15-control-panel .control-column .defib-control-row {
         width: 94%;
         flex: 0 0 auto;
         gap: 3px;
         padding: 4px 3px;
     }
 
-    .lp15-control-panel .control-column .defib-control-row .lp15-button {
+    .lb15-control-panel .control-column .defib-control-row .lb15-button {
         width: 100%;
         height: 20px;
         min-height: 20px;
@@ -1375,7 +1375,7 @@
         padding: 2px 1px;
     }
 
-    .lp15-control-panel .control-column .defib-control-row .shock-button {
+    .lb15-control-panel .control-column .defib-control-row .shock-button {
         width: 28px;
         height: 28px;
         min-height: 28px;
@@ -1383,14 +1383,14 @@
         padding: 0;
     }
 
-    .lp15-control-panel .control-column .pacer-control-row {
+    .lb15-control-panel .control-column .pacer-control-row {
         width: 94%;
         flex: 0 0 auto;
         gap: 3px;
         padding: 4px 3px;
     }
 
-    .lp15-control-panel .control-column .pacer-control-row .lp15-button {
+    .lb15-control-panel .control-column .pacer-control-row .lb15-button {
         width: 100%;
         height: 20px;
         min-height: 20px;
@@ -1405,11 +1405,11 @@
         height: 6px;
     }
 
-    .lp15-dial-area {
+    .lb15-dial-area {
         display: none;
     }
 
-    .lp15-printer-area {
+    .lb15-printer-area {
         grid-column: 2;
         grid-row: 3;
         height: 25px;
@@ -1417,7 +1417,7 @@
         align-items: center;
     }
 
-    .lp15-printer {
+    .lb15-printer {
         width: 66.666%;
         height: 25px;
     }
@@ -1432,7 +1432,7 @@
         width: 96%;
     }
 
-    .lp15-ecg-archive {
+    .lb15-ecg-archive {
         width: 66.666%;
         margin-top: 4px;
     }
@@ -2254,7 +2254,7 @@
 }
 .twelve-lead-timestamp { font-size: 9px; color: #6b5d5d; }
 .twelve-lead-actions { display: flex; gap: 7px; align-items: center; padding: 0 10px 9px; }
-.twelve-lead-actions .lp15-button { padding: 7px 12px; }
+.twelve-lead-actions .lb15-button { padding: 7px 12px; }
 
 .ecg-archive-overlay {
     position: absolute;
@@ -2480,15 +2480,15 @@
    RESPONSIVE CPR-FENSTER & VOLLBILD
 ===================================== */
 
-/* Das LP15-Simulationsgerät nutzt auf seiner Seite den verfügbaren Viewport. */
-body:has(.lp15-page) main.container {
+/* Das LB15-Simulationsgerät nutzt auf seiner Seite den verfügbaren Viewport. */
+body:has(.lb15-page) main.container {
     width: 100%;
     max-width: none;
     padding: 0 !important;
     margin: 0;
 }
 
-.lp15-fullscreen-toggle {
+.lb15-fullscreen-toggle {
     position: fixed;
     right: 12px;
     bottom: 12px;
@@ -2508,14 +2508,14 @@ body:has(.lp15-page) main.container {
     transition: opacity .18s ease, background .18s ease, border-color .18s ease;
     -webkit-tap-highlight-color: transparent;
 }
-.lp15-fullscreen-toggle:hover,
-.lp15-fullscreen-toggle:focus-visible {
+.lb15-fullscreen-toggle:hover,
+.lb15-fullscreen-toggle:focus-visible {
     opacity: 1;
     background: rgba(20, 27, 31, .9);
     border-color: rgba(255, 255, 255, .55);
     outline: none;
 }
-.lp15-page.is-fullscreen {
+.lb15-page.is-fullscreen {
     position: fixed;
     inset: 0;
     z-index: 15000;
@@ -2525,19 +2525,19 @@ body:has(.lp15-page) main.container {
     padding: 0;
     background: #202426;
 }
-.lp15-page.is-fullscreen .lp15-device {
+.lb15-page.is-fullscreen .lb15-device {
     width: 100%;
     height: 100%;
     max-width: none;
     max-height: none;
     border-radius: 0;
 }
-.lp15-page:fullscreen {
+.lb15-page:fullscreen {
     width: 100vw;
     height: 100dvh;
     background: #202426;
 }
-.lp15-page:fullscreen .lp15-device {
+.lb15-page:fullscreen .lb15-device {
     width: 100%;
     height: 100%;
     max-width: none;
@@ -2590,14 +2590,14 @@ body:has(.lp15-page) main.container {
 }
 
 @media (max-width: 700px) {
-    .lp15-page {
+    .lb15-page {
         width: 100%;
         height: 100dvh;
         min-height: 100dvh;
         overflow: hidden;
         align-items: stretch;
     }
-    .lp15-device {
+    .lb15-device {
         width: 100%;
         height: 100%;
         min-height: 0;
@@ -2667,7 +2667,7 @@ body:has(.lp15-page) main.container {
         padding: 6px 8px;
         font-size: 9px;
     }
-    .lp15-fullscreen-toggle {
+    .lb15-fullscreen-toggle {
         z-index: 10002;
         right: 7px;
         bottom: 7px;
@@ -2686,7 +2686,7 @@ body:has(.lp15-page) main.container {
     }
 }
 
-.lp15-page.is-fullscreen .lp15-fullscreen-toggle { z-index: 20000; }
+.lb15-page.is-fullscreen .lb15-fullscreen-toggle { z-index: 20000; }
 
 /* CPR/AED: Reanimationsübersicht als eigener, kompakter Bereich statt als
    überlagerndes Geschwisterelement im Funktionsfenster darstellen. */

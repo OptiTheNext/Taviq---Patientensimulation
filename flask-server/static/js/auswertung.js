@@ -180,7 +180,7 @@
             subtitle.textContent = session.description;
         } else {
             subtitle.removeAttribute("data-no-translate");
-            subtitle.textContent = "Abgeschlossene LP15-Patientensimulation";
+            subtitle.textContent = "Abgeschlossene Taviq LB15-Patientensimulation";
         }
     }
 
@@ -190,7 +190,7 @@
         metaContainer.replaceChildren();
 
         [
-            ["Sitzung", session.name || session.id || "LP15-Simulation"],
+            ["Sitzung", session.name || session.id || "Taviq LB15-Simulation"],
             ["Beginn", fmt(session.created_at)],
             ["Beendet", fmt(session.ended_at)]
         ].forEach(([label, value]) => {

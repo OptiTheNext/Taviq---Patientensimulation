@@ -6,7 +6,7 @@
     // ==========================================
 
     let spo2SensorConnected = false;
-    window.addEventListener("lp15:spo2-sensor", event => {
+    window.addEventListener("lb15:spo2-sensor", event => {
         spo2SensorConnected = event.detail?.connected !== false;
     });
 
@@ -467,7 +467,7 @@
         return result;
     }
 
-    window.setLP15ECGPathologies = function (input) {
+    window.setLB15ECGPathologies = function (input) {
 
         ecgPathologies = normalizePathologies(input);
 
@@ -475,20 +475,20 @@
         currentHeartRate = getNextSimulatedHeartRate();
         pendingPlethEvents.length = 0;
         updateAtrialRateForRhythm();
-        if (lp15PacerState.active && lp15PacerState.capture) {
-            heartRate = lp15PacerState.rate;
-            currentHeartRate = lp15PacerState.rate;
+        if (lb15PacerState.active && lb15PacerState.capture) {
+            heartRate = lb15PacerState.rate;
+            currentHeartRate = lb15PacerState.rate;
         }
 
         updateAllPaths();
 
         console.log(
-            "LP15: EKG-Pathologien gesetzt:",
+            "LB15: EKG-Pathologien gesetzt:",
             ecgPathologies
         );
     };
 
-    window.addLP15ECGPathologies = function (input) {
+    window.addLB15ECGPathologies = function (input) {
 
         const merged = {
             ...ecgPathologies,
@@ -535,7 +535,7 @@
         updateAllPaths();
     };
 
-    window.clearLP15ECGPathologies = function () {
+    window.clearLB15ECGPathologies = function () {
 
         ecgPathologies = normalizePathologies({});
 
@@ -546,10 +546,10 @@
 
         updateAllPaths();
 
-        console.log("LP15: Alle EKG-Pathologien entfernt.");
+        console.log("LB15: Alle EKG-Pathologien entfernt.");
     };
 
-    window.getLP15ECGPathologies = function () {
+    window.getLB15ECGPathologies = function () {
 
         return JSON.parse(
             JSON.stringify(ecgPathologies)
@@ -560,13 +560,13 @@
     // ABLEITUNG AUSWÄHLEN
     // ==========================================
 
-    window.setLP15ECGLead = function (lead) {
+    window.setLB15ECGLead = function (lead) {
 
         const normalized = String(lead).toUpperCase();
 
         if (!LEAD_NAMES.includes(normalized)) {
             console.error(
-                "LP15: Unbekannte EKG-Ableitung:",
+                "LB15: Unbekannte EKG-Ableitung:",
                 lead
             );
 
@@ -578,13 +578,13 @@
         updateAllPaths();
 
         console.log(
-            "LP15: Monitor-EKG auf Ableitung",
+            "LB15: Monitor-EKG auf Ableitung",
             selectedECGLead,
             "gestellt."
         );
     };
 
-    window.getLP15ECGLead = function () {
+    window.getLB15ECGLead = function () {
         return selectedECGLead;
     };
 
@@ -598,23 +598,23 @@
     let heartRate = 73;
     let currentHeartRate = 73;
     let respiratoryRate = CONFIG.respiratoryRate;
-    let lp15PacerState = { active: false, sync: false, current: 0, rate: 70, capture: false };
+    let lb15PacerState = { active: false, sync: false, current: 0, rate: 70, capture: false };
     let heartRateBeforePacing = null;
 
-    window.setLP15ECGPacerState = function (state = {}) {
-        const wasActive = !!lp15PacerState.active;
-        const wasCapturing = wasActive && !!lp15PacerState.capture;
-        lp15PacerState = {
+    window.setLB15ECGPacerState = function (state = {}) {
+        const wasActive = !!lb15PacerState.active;
+        const wasCapturing = wasActive && !!lb15PacerState.capture;
+        lb15PacerState = {
             active: !!state.active,
             sync: !!state.sync,
             current: clamp(Number(state.current) || 0, 0, 200),
             rate: clamp(Number(state.rate) || 70, 30, 180),
             capture: !!state.capture
         };
-        if (lp15PacerState.active && lp15PacerState.capture) {
+        if (lb15PacerState.active && lb15PacerState.capture) {
             if (!wasCapturing) heartRateBeforePacing = heartRate;
-            heartRate = lp15PacerState.rate;
-            currentHeartRate = lp15PacerState.rate;
+            heartRate = lb15PacerState.rate;
+            currentHeartRate = lb15PacerState.rate;
             updateAtrialRateForRhythm();
         } else if (wasActive && heartRateBeforePacing !== null) {
             heartRate = heartRateBeforePacing;
@@ -634,10 +634,10 @@
     let simulationPaused = false;
     let lastQrsEventTime = null;
 
-    // Wird von der Dozenten-Pausensteuerung über lp15.js aufgerufen.
+    // Wird von der Dozenten-Pausensteuerung über lb15.js aufgerufen.
     // Der Animationsloop bleibt registriert, die EKG-Zeit schreitet aber
     // während einer Pause nicht weiter.
-    window.setLP15ECGPaused = function (paused) {
+    window.setLB15ECGPaused = function (paused) {
         simulationPaused = !!paused;
         lastTimestamp = null;
     };
@@ -651,7 +651,7 @@
 
         lastQrsEventTime = null;
 
-        window.dispatchEvent(new CustomEvent("lp15:heart-rate", {
+        window.dispatchEvent(new CustomEvent("lb15:heart-rate", {
             detail: { irregular: false }
         }));
     }
@@ -683,7 +683,7 @@
     // Kapnografie-Pathologie: reine Kurvenmorphologie, keine Änderung
     // des numerischen ETCO2-Wertes oder der Atemfrequenz.
     let capnographyPathology = "normal";
-    window.setLP15CapnographyPathology = function (pathology) {
+    window.setLB15CapnographyPathology = function (pathology) {
         const allowed = ["normal", "obstruction", "cuff_leak", "patient_effort"];
         if (allowed.includes(pathology)) {
             capnographyPathology = pathology;
@@ -722,7 +722,7 @@
         // Bei erfolgreichem Capture erzeugt jeder Pacing-Impuls einen QRS.
         // AV-Überleitungsstörungen dürfen die stimulierten Kammerkomplexe
         // deshalb nicht mehr auslassen.
-        if (lp15PacerState.active && lp15PacerState.capture) {
+        if (lb15PacerState.active && lb15PacerState.capture) {
             return {
                 beatNumber,
                 hasQRS: true,
@@ -766,8 +766,8 @@
 
         // Bei Capture bestimmt die eingestellte Pacing-Frequenz den tatsächlichen
         // Abstand der stimulierten QRS-Komplexe – unabhängig von der Grundpathologie.
-        if (lp15PacerState.active && lp15PacerState.capture) {
-            return clamp(lp15PacerState.rate, 20, 300);
+        if (lb15PacerState.active && lb15PacerState.capture) {
+            return clamp(lb15PacerState.rate, 20, 300);
         }
 
         const selected = ecgPathologies.selected || [];
@@ -1046,7 +1046,7 @@
         const spo2 = readNumber(spo2Element, 98);
 
         window.dispatchEvent(
-            new CustomEvent(`lp15:${name}`, {
+            new CustomEvent(`lb15:${name}`, {
                 detail: {
                     spo2,
                     simulationTime: eventTime
@@ -1106,7 +1106,7 @@
                             clamp(60 / rrInterval, 20, 300);
 
                         window.dispatchEvent(
-                            new CustomEvent("lp15:heart-rate", {
+                            new CustomEvent("lb15:heart-rate", {
                                 detail: {
                                     rate: Math.round(measuredRate),
                                     irregular: isIrregularRhythm(),
@@ -1600,7 +1600,7 @@
 
         // Transkutanes ventrikuläres Pacing: schmaler Stimulationsspike,
         // anschließend bei Capture ein verbreiterter ventrikulärer Komplex.
-        if (lp15PacerState.active && lp15PacerState.capture) {
+        if (lb15PacerState.active && lb15PacerState.capture) {
             const p = modulo(absolutePhase, 1);
             const scale = lead === "II" || lead === "II-long" ? 1 : 0.78;
             const spike = gaussian(p, 0.185, 0.0022, 1.35 * scale);
@@ -2005,7 +2005,7 @@
             signal += atrialActivity * atrialVisibility;
         }
 
-        if (lp15PacerState.active) {
+        if (lb15PacerState.active) {
             signal += gaussian(
                 modulo(absolutePhase, 1),
                 0.185,
@@ -2041,7 +2041,7 @@
     // EKG-AUSDRUCK
     // ==========================================
 
-    window.getLP15ECGRecordLeadPaths = function (options = {}) {
+    window.getLB15ECGRecordLeadPaths = function (options = {}) {
 
         const mode = Number(options.mode) === 12 ? 12 : 6;
 
@@ -2143,7 +2143,7 @@
         ) {
 
             console.error(
-                "LP15: EKG-Kurven überschreiten die Speichergrenzen.",
+                "LB15: EKG-Kurven überschreiten die Speichergrenzen.",
                 {
                     pathLengths,
                     totalLength
@@ -2154,7 +2154,7 @@
         }
 
         console.debug(
-            "LP15: EKG-Kurven erfolgreich vorbereitet.",
+            "LB15: EKG-Kurven erfolgreich vorbereitet.",
             {
                 leadCount: Object.keys(paths).length,
                 maxPathLength: Math.max(...pathLengths),
@@ -2343,7 +2343,7 @@
      * Herzphasen oder Rhythmusdaten verändert.
      */
 
-    window.startLP15ShockAnimation = function (options = {}) {
+    window.startLB15ShockAnimation = function (options = {}) {
 
         const energy = Number(options.energy) || 200;
 
@@ -2356,7 +2356,7 @@
         );
 
         console.log(
-            "LP15: Schockanimation gestartet.",
+            "LB15: Schockanimation gestartet.",
             {
                 energy,
                 simulationTime
@@ -2608,7 +2608,7 @@
         if (!channel || !channel.svg) return;
 
         let cursor = channel.svg.querySelector(
-            ".lp15-sweep-cursor"
+            ".lb15-sweep-cursor"
         );
 
         if (!cursor) {
@@ -2620,7 +2620,7 @@
 
             cursor.setAttribute(
                 "class",
-                "lp15-sweep-cursor"
+                "lb15-sweep-cursor"
             );
 
             cursor.setAttribute("x1", "0");
@@ -2931,7 +2931,7 @@
         });
     }
 
-    window.setLP15CurveVisibility = function (visibility = {}) {
+    window.setLB15CurveVisibility = function (visibility = {}) {
 
         const mapping = {
             ecg: "ecg",
@@ -2980,7 +2980,7 @@
     // SIMULATIONSEINSTELLUNGEN
     // ==========================================
 
-    window.setLP15TargetHeartRate = function (value) {
+    window.setLB15TargetHeartRate = function (value) {
 
         const nextRate = Number(value);
 

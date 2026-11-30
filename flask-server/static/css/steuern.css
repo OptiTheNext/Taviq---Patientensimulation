@@ -57,6 +57,14 @@ body:has(.simulation-container) {
     color: #777777;
 }
 
+.active-session-label {
+    display: block;
+    margin-top: 5px;
+    color: #4b5c68;
+    font-size: 12px;
+    font-weight: 650;
+}
+
 .simulation-status {
     display: inline-flex;
     align-items: center;
@@ -1848,16 +1856,16 @@ body:has(.simulation-container) {
 /* MONITOR-VERBINDUNGSSTATUS / SICHERE ROLLENRESERVIERUNG */
 .monitor-connection-panel {
     display: flex; align-items: center; justify-content: space-between; gap: 16px;
-    margin: 14px 0 18px; padding: 12px 16px; background: #fff;
-    border: 1px solid #d9e0e7; border-left: 4px solid #269b58; border-radius: 6px;
+    margin: 14px 0 18px; padding: 12px 16px; background: #f5faf6;
+    border: 1px solid #d9e0e7; border-radius: 6px;
 }
 .monitor-connection-copy { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .monitor-connection-copy strong { font-size: 14px; color: #263442; }
 .monitor-connection-copy span { font-size: 14px; font-weight: 650; color: #269b58; }
 .monitor-connection-copy small { font-size: 12px; color: #707b86; }
-.monitor-connection-panel.is-disconnected { border-left-color: #d58a16; }
+.monitor-connection-panel.is-disconnected { background: #fff8ed; }
 .monitor-connection-panel.is-disconnected .monitor-connection-copy span { color: #a96700; }
-.monitor-connection-panel.is-reserved { border-left-color: #64748b; }
+.monitor-connection-panel.is-reserved { background: #f8fafc; }
 .monitor-connection-panel.is-reserved .monitor-connection-copy span { color: #475569; }
 #releaseMonitorButton { border: 1px solid #b45309; border-radius: 5px; padding: 9px 12px;
     background: #fff; color: #9a3412; font-weight: 650; cursor: pointer; }

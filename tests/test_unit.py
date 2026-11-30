@@ -41,6 +41,7 @@ def test_session_to_dict_exposes_role_status_but_not_tokens(taviq_module):
         "id": "SIM-12345678",
         "name": "Reanimation",
         "description": "Testfall",
+        "monitor_type": "lb15",
         "created_at": "2026-11-10T12:00:00+00:00",
         "roles": {
             "instructor": {"token": "secret-instructor-token"},
@@ -54,9 +55,12 @@ def test_session_to_dict_exposes_role_status_but_not_tokens(taviq_module):
         "id": "SIM-12345678",
         "name": "Reanimation",
         "description": "Testfall",
+        "monitor_type": "lb15",
         "created_at": "2026-11-10T12:00:00+00:00",
         "instructor": True,
         "monitor": False,
+        "instructor_connected": False,
+        "monitor_connected": False,
     }
     assert "token" not in result
     assert "secret-instructor-token" not in repr(result)

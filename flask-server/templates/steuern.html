@@ -15,6 +15,11 @@
         <div>
             <h1>Patientensimulation</h1>
             <p>Simulation konfigurieren und steuern</p>
+            {% if session_name %}
+            <small class="active-session-label" data-no-translate>
+                Sitzung: {{ session_name }} · {{ session_id }}
+            </small>
+            {% endif %}
         </div>
 
         <div class="header-actions">
@@ -57,6 +62,18 @@
             <strong id="localTime">--:--:--</strong>
         </div>
     </div>
+
+    <section class="monitor-connection-panel" id="monitorConnectionPanel"
+             aria-label="Verbindungsstatus des Patientenmonitors" aria-live="polite">
+        <div class="monitor-connection-copy">
+            <strong>Patientenmonitor</strong>
+            <button type="button" class="monitor-status-action"
+                    id="releaseMonitorButton" disabled>
+                Verbindungsstatus wird geladen
+            </button>
+            <small id="monitorConnectionDetail">Status der Sitzung wird abgerufen.</small>
+        </div>
+    </section>
 
     <!-- VITALWERTE -->
     <section class="vitals-section" aria-labelledby="vitalsSectionTitle">

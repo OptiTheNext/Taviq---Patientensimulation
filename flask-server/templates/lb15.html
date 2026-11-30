@@ -1,14 +1,14 @@
 
 {% extends "base.html" %}
 
-{% block title %}LIFEPAK 15 | Patientensimulation{% endblock %}
+{% block title %}Taviq LB15 | Patientensimulation{% endblock %}
 
 {% block content %}
 
-<link rel="stylesheet" href="{{ url_for('static', filename='css/lp15.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/lb15.css') }}">
 
-<div class="lp15-page" id="lp15-page">
-    <button class="lp15-fullscreen-toggle" id="lp15-fullscreen-toggle"
+<div class="lb15-page" id="lb15-page">
+    <button class="lb15-fullscreen-toggle" id="lb15-fullscreen-toggle"
             type="button" aria-label="Vollbild aktivieren"
             aria-pressed="false" title="Vollbild">
         <span aria-hidden="true">⛶</span>
@@ -133,31 +133,31 @@
     </div>
 
     <!-- =====================================
-         LIFEPAK 15
+         Taviq LB15
     ===================================== -->
 
-    <div class="lp15-device" id="lp15-device">
+    <div class="lb15-device" id="lb15-device">
 
         <!-- KOPFZEILE -->
 
-        <div class="lp15-header">
-            <span>LIFEPAK 15</span>
+        <div class="lb15-header">
+            <span>Taviq LB15</span>
             <span class="simulation-label">PATIENTENSIMULATION</span>
         </div>
 
         <!-- LINKES BEDIENFELD -->
 
-        <div class="lp15-left-panel">
+        <div class="lb15-left-panel">
 
-            <button class="lp15-button side-button" data-action="12-Kanal">
+            <button class="lb15-button side-button" data-action="12-Kanal">
                 12-Kanal
             </button>
 
-            <button class="lp15-button side-button" data-action="Transmitter">
+            <button class="lb15-button side-button" data-action="Transmitter">
                 Transmitter
             </button>
 
-            <button class="lp15-button side-button" data-action="Drucken">
+            <button class="lb15-button side-button" data-action="Drucken">
                 Drucken
             </button>
 
@@ -165,7 +165,7 @@
 
         <!-- MONITOR-DISPLAY -->
 
-        <div class="lp15-display" id="lp15-display">
+        <div class="lb15-display" id="lb15-display">
 
             <div class="monitor-alarm-banner"
                  id="monitor-alarm-banner"
@@ -180,7 +180,7 @@
             <!-- DISPLAY-KOPFZEILE -->
 
             <div class="display-header">
-                <span>LIFEPAK 15 MONITOR</span>
+                <span>Taviq LB15 MONITOR</span>
                 <span id="monitor-clock">14:49:14</span>
             </div>
 
@@ -630,9 +630,9 @@
 
         <!-- DRUCKER UND EKG-ARCHIV -->
 
-        <div class="lp15-printer-area" id="lp15-printer-area">
+        <div class="lb15-printer-area" id="lb15-printer-area">
 
-            <div class="lp15-printer">
+            <div class="lb15-printer">
                 <div class="printer-slot"></div>
 
                 <div class="ecg-paper" id="ecg-paper">
@@ -642,7 +642,7 @@
                 </div>
             </div>
 
-            <button class="lp15-button ecg-archive-button archive-button"
+            <button class="lb15-button ecg-archive-button archive-button"
                     type="button"
                     data-action="EKGArchiv">
                 EKG-ARCHIV
@@ -652,31 +652,31 @@
 
         <!-- RECHTES BEDIENFELD -->
 
-        <div class="lp15-control-panel">
+        <div class="lb15-control-panel">
 
             <div class="control-column">
 
-                <button class="lp15-button" data-action="CPR">CPR</button>
+                <button class="lb15-button" data-action="CPR">CPR</button>
 
-                <button class="lp15-button" data-action="Analyse">
+                <button class="lb15-button" data-action="Analyse">
                     ANALYZE
                 </button>
 
-                <button class="lp15-button" data-action="Synchronisation">
+                <button class="lb15-button" data-action="Synchronisation">
                     SYNC
                 </button>
 
-                <button class="lp15-button" data-action="NIBP">NIBP</button>
+                <button class="lb15-button" data-action="NIBP">NIBP</button>
 
-                <button class="lp15-button alarm-button" data-action="Alarm">
+                <button class="lb15-button alarm-button" data-action="Alarm">
                     ALARMS
                 </button>
 
-                <button class="lp15-button" data-action="Optionen">
+                <button class="lb15-button" data-action="Optionen">
                     OPTIONS
                 </button>
 
-                <button class="lp15-button" data-action="Beenden">
+                <button class="lb15-button" data-action="Beenden">
                     EXIT
                 </button>
 
@@ -684,29 +684,29 @@
 
             <div class="control-column">
 
-                <button class="lp15-button power-button power-active"
+                <button class="lb15-button power-button power-active"
                         id="power-button">
                     ON
                 </button>
 
                 <div class="defib-control-row">
 
-                    <button class="lp15-button energy-button"
+                    <button class="lb15-button energy-button"
                             data-action="EnergiePlus">
                         ENERGY +
                     </button>
 
-                    <button class="lp15-button energy-button"
+                    <button class="lb15-button energy-button"
                             data-action="EnergieMinus">
                         ENERGY −
                     </button>
 
-                    <button class="lp15-button charge-button"
+                    <button class="lb15-button charge-button"
                             data-action="Laden">
                         CHARGE
                     </button>
 
-                    <button class="lp15-button shock-button"
+                    <button class="lb15-button shock-button"
                             data-action="Schock"
                             aria-label="Schock">
                         ⚡
@@ -716,22 +716,22 @@
 
                 <div class="pacer-control-row">
 
-                    <button class="lp15-button pacer-button"
+                    <button class="lb15-button pacer-button"
                             data-action="Pacer"
                             id="pacer-button"
                             aria-pressed="false">
                         PACER
                     </button>
 
-                    <button class="lp15-button" data-action="Frequenz">
+                    <button class="lb15-button" data-action="Frequenz">
                         RATE
                     </button>
 
-                    <button class="lp15-button" data-action="Strom">
+                    <button class="lb15-button" data-action="Strom">
                         CURRENT
                     </button>
 
-                    <button class="lp15-button" data-action="Pause">
+                    <button class="lb15-button" data-action="Pause">
                         START
                     </button>
 
@@ -743,9 +743,9 @@
 
         <!-- DREHRAD UNTEN RECHTS -->
 
-        <div class="lp15-dial-area">
+        <div class="lb15-dial-area">
 
-            <button class="lp15-dial"
+            <button class="lb15-dial"
                     id="dial-button"
                     type="button"
                     aria-label="Drehrad: drehen zum Auswählen, drücken zum Bestätigen und Bearbeiten">
@@ -905,5 +905,5 @@ document.addEventListener("DOMContentLoaded", function () {
 <script src="{{ url_for('static', filename='js/ecg.js') }}"></script>
 
 <!-- MONITOR-JAVASCRIPT ZULETZT -->
-<script src="{{ url_for('static', filename='js/lp15.js') }}"></script>
+<script src="{{ url_for('static', filename='js/lb15.js') }}"></script>
 {% endblock %}

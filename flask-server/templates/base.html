@@ -44,8 +44,8 @@
     {% block styles %}{% endblock %}
 
     {# Gemeinsame Designverfeinerungen für TAVIQ-Seiten.
-       Monitoransicht und LP15-Auswertung bleiben bewusst ausgenommen. #}
-    {% if request.endpoint not in ['lp15', 'lp15_session', 'simulation_report'] %}
+       Monitoransicht und Taviq LB15-Auswertung bleiben bewusst ausgenommen. #}
+    {% if request.endpoint not in ['lb15', 'lb15_session', 'k3', 'k3_session', 'simulation_report'] %}
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/taviq-design.css') }}">
     {% endif %}

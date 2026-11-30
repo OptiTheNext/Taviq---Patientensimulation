@@ -1,10 +1,10 @@
-document.addEventListener("DOMContentLoaded", function () {
+function initializeLB15() {
 
     /* =====================================
        HTML-ELEMENTE
     ===================================== */
 
-    const display = document.getElementById("lp15-display");
+    const display = document.getElementById("lb15-display");
     const displayMessage = document.getElementById("display-message");
     const simulationPauseOverlay = document.getElementById("simulation-pause-overlay");
     const powerButton = document.getElementById("power-button");
@@ -18,11 +18,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const alarmBanner = document.getElementById("monitor-alarm-banner");
     const alarmMessage = document.getElementById("alarm-message");
-    let lp15Spo2SensorConnected = false;
+    let lb15Spo2SensorConnected = false;
 
     const functionOverlay = document.getElementById("function-overlay");
 
     const cprScreen = document.getElementById("cpr-screen");
+    const nibpFunctionScreen = document.getElementById("nibp-screen");
 
     // AED / Defibrillationselektroden
     const cprElectrodeIcon = document.getElementById("cpr-electrode-icon");
@@ -48,11 +49,11 @@ document.addEventListener("DOMContentLoaded", function () {
     const sideButtons = document.querySelectorAll(".side-button");
 
     const shockButton = document.querySelector(
-        '.lp15-button[data-action="Schock"]'
+        '.lb15-button[data-action="Schock"]'
     );
 
     const analyzeButton = document.querySelector(
-        '.lp15-button[data-action="Analyse"]'
+        '.lb15-button[data-action="Analyse"]'
     );
 
     const pacerButton = document.getElementById("pacer-button");
@@ -84,8 +85,8 @@ document.addEventListener("DOMContentLoaded", function () {
         "pager-ok-button"
     );
 
-    const lp15Device = display
-        ? display.closest(".lp15-device")
+    const lb15Device = display
+        ? display.closest(".lb15-device")
         : null;
 
     const curveNames = [
@@ -238,9 +239,9 @@ function updateResuscitationRhythm(pathologies) {
 
     function updateQRSVolume() {
 
-        if (!window.LP15Audio) return;
+        if (!window.LB15Audio) return;
 
-        window.LP15Audio.setQRSVolume(
+        window.LB15Audio.setQRSVolume(
             settings.HR.qrsVolume
         );
     }
@@ -639,11 +640,11 @@ function updateResuscitationRhythm(pathologies) {
     function stopPagerAudio() {
 
         if (
-            window.LP15Audio &&
-            typeof window.LP15Audio.stopPagerAlarm === "function"
+            window.LB15Audio &&
+            typeof window.LB15Audio.stopPagerAlarm === "function"
         ) {
 
-            window.LP15Audio.stopPagerAlarm();
+            window.LB15Audio.stopPagerAlarm();
         }
     }
 
@@ -655,11 +656,11 @@ function updateResuscitationRhythm(pathologies) {
     function startPagerAudio() {
 
         if (
-            window.LP15Audio &&
-            typeof window.LP15Audio.startPagerAlarm === "function"
+            window.LB15Audio &&
+            typeof window.LB15Audio.startPagerAlarm === "function"
         ) {
 
-            window.LP15Audio.startPagerAlarm();
+            window.LB15Audio.startPagerAlarm();
         }
     }
 
@@ -674,8 +675,8 @@ function updateResuscitationRhythm(pathologies) {
 
 function setPagerPhase(data) {
 
-    if (window.LP15Audio) {
-        window.LP15Audio.setMonitorAudioEnabled(
+    if (window.LB15Audio) {
+        window.LB15Audio.setMonitorAudioEnabled(
             data.phase === "monitor" && !simulationPaused && monitorIsOn
         );
     }
@@ -691,7 +692,7 @@ function setPagerPhase(data) {
 
     stopPagerCountdown();
 
-    if (!pagerScreen || !lp15Device) return;
+    if (!pagerScreen || !lb15Device) return;
 
     // =====================================
     // PHASE 1: BEREITSCHAFT
@@ -715,7 +716,7 @@ function setPagerPhase(data) {
         }
 
         pagerScreen.style.display = "flex";
-        lp15Device.style.display = "none";
+        lb15Device.style.display = "none";
 
         pagerScreen.classList.remove("pager-alerting");
 
@@ -750,7 +751,7 @@ function setPagerPhase(data) {
         }
 
         pagerScreen.style.display = "flex";
-        lp15Device.style.display = "none";
+        lb15Device.style.display = "none";
 
         pagerScreen.classList.add("pager-alerting");
 
@@ -791,7 +792,7 @@ function setPagerPhase(data) {
         }
 
         pagerScreen.style.display = "flex";
-        lp15Device.style.display = "none";
+        lb15Device.style.display = "none";
 
         pagerScreen.classList.remove("pager-alerting");
 
@@ -809,7 +810,7 @@ function setPagerPhase(data) {
     }
 
     // =====================================
-    // PHASE 4: LP15 FREIGEGEBEN
+    // PHASE 4: LB15 FREIGEGEBEN
     // =====================================
 
     if (pagerPhase === "monitor") {
@@ -825,7 +826,7 @@ function setPagerPhase(data) {
         }
 
         pagerScreen.style.display = "none";
-        lp15Device.style.display = "";
+        lb15Device.style.display = "";
 
         pagerScreen.classList.remove("pager-alerting");
 
@@ -879,7 +880,7 @@ function setPagerPhase(data) {
 
 
     /* =====================================
-       PAGER: OK / LP15 FREIGEBEN
+       PAGER: OK / LB15 FREIGEBEN
     ===================================== */
 
     if (pagerOkButton) {
@@ -913,6 +914,7 @@ function setPagerPhase(data) {
 
     let nibpMeasurementActive = false;
     let nibpMeasurementInterval = null;
+    let nibpMeasurementStartedAt = null;
 
     let lastNIBPMeasurement = null;
 
@@ -923,6 +925,64 @@ function setPagerPhase(data) {
 
     const NIBP_INFLATION_DURATION = 3000;
     const NIBP_DEFLATION_DURATION = 30000;
+
+    function finishNIBPMeasurement(cuffPressure, measurementValues) {
+        if (nibpMeasurementInterval !== null) {
+            clearInterval(nibpMeasurementInterval);
+        }
+        nibpMeasurementInterval = null;
+        nibpMeasurementActive = false;
+        nibpMeasurementStartedAt = null;
+
+        const measuredSystolic = measurementValues.systolic;
+        const measuredDiastolic = measurementValues.diastolic;
+        vitalValues.NIBP.systolic = measuredSystolic;
+        vitalValues.NIBP.diastolic = measuredDiastolic;
+
+        const measuredAt = new Date();
+        const timestamp = measuredAt.toLocaleTimeString(
+            (window.TaviqI18n?.locale?.() || "de-DE"),
+            {
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit"
+            }
+        );
+        lastNIBPMeasurement = {
+            systolic: measuredSystolic,
+            diastolic: measuredDiastolic,
+            time: timestamp
+        };
+
+        if (bpCuffPressure) {
+            bpCuffPressure.classList.remove("nibp-cuff-deflating");
+            bpCuffPressure.style.display = "none";
+            bpCuffPressure.textContent = "";
+        }
+
+        updateVitalDisplay();
+        evaluateLimitAlarms();
+        window.dispatchEvent(new CustomEvent("lb15:nibp-completed", {
+            detail: {
+                systolic: measuredSystolic,
+                diastolic: measuredDiastolic,
+                cuffPressure
+            }
+        }));
+
+        if (displayMessage) {
+            displayMessage.textContent = "NIBP-MESSUNG ABGESCHLOSSEN";
+        }
+
+        console.log(
+            "NIBP-Messung abgeschlossen:",
+            measuredSystolic,
+            "/",
+            measuredDiastolic,
+            "mmHg",
+            timestamp
+        );
+    }
 
 
     /* =====================================
@@ -1045,7 +1105,7 @@ function updateNIBDDisplay() {
     function publishVisibility() {
 
         window.dispatchEvent(
-            new CustomEvent("lp15:visibility", {
+            new CustomEvent("lb15:visibility", {
                 detail: {
                     curves: { ...curveVisibility },
                     vitals: { ...vitalVisibility }
@@ -1115,7 +1175,7 @@ function updateNIBDDisplay() {
         updateNIBDDisplay();
 
         window.dispatchEvent(
-            new CustomEvent("lp15:visibility", {
+            new CustomEvent("lb15:visibility", {
                 detail: {
                     curves: { ...curveVisibility },
                     vitals: { ...vitalVisibility }
@@ -1123,9 +1183,9 @@ function updateNIBDDisplay() {
             })
         );
 
-        if (typeof window.setLP15CurveVisibility === "function") {
+        if (typeof window.setLB15CurveVisibility === "function") {
 
-    window.setLP15CurveVisibility(curveVisibility);
+    window.setLB15CurveVisibility(curveVisibility);
 
 } else {
 
@@ -1166,6 +1226,8 @@ function updateNIBDDisplay() {
             applyCurveVisibility(visibility.curves);
         }
     }
+
+    applyCurveVisibility(curveVisibility);
 
 
     /* =====================================
@@ -1273,7 +1335,12 @@ function updateNIBDDisplay() {
         if (!monitorIsOn) return;
         // PACER verwendet dasselbe Funktionsfenster wie CPR, ersetzt dort aber den CPR-Inhalt.
         if (functionMode !== "CPR") openCPROverlay("PACER");
-        else setCPRWindowView("PACER");
+        else {
+            setCPRWindowView("PACER");
+            if (nibpFunctionScreen?.classList.contains("active") || !cprScreen?.classList.contains("active")) {
+                showFunctionScreen(cprScreen);
+            }
+        }
         if (pacerRunning) {
             stopPacing("Pacing pausiert.");
         } else {
@@ -1380,8 +1447,8 @@ function updateNIBDDisplay() {
                 }
             });
         }
-        if (typeof window.setLP15ECGPacerState === "function") {
-            window.setLP15ECGPacerState(state);
+        if (typeof window.setLB15ECGPacerState === "function") {
+            window.setLB15ECGPacerState(state);
         }
     }
 
@@ -1769,8 +1836,8 @@ function updateNIBDDisplay() {
         stopCharging();
         stopShockHold();
 
-        if (window.LP15Audio) {
-            window.LP15Audio.stopChargeReadyAlarm();
+        if (window.LB15Audio) {
+            window.LB15Audio.stopChargeReadyAlarm();
         }
         if ("speechSynthesis" in window) {
             window.speechSynthesis.cancel();
@@ -1875,7 +1942,7 @@ function updateVitalDisplay() {
     }
 
     if (spo2Element) {
-        spo2Element.textContent = lp15Spo2SensorConnected && vitalVisibility.spo2
+        spo2Element.textContent = lb15Spo2SensorConnected && vitalVisibility.spo2
             ? Math.round(vitalValues.SpO2)
             : "--";
     }
@@ -1898,7 +1965,7 @@ function updateVitalDisplay() {
     // Die ECG-Simulation meldet die aus echten RR-Abständen berechnete HF.
 // Die ECG-Simulation meldet die Frequenz aus den tatsächlich
 // dargestellten QRS-Komplexen – unabhängig von der gewählten Pathologie.
-window.addEventListener("lp15:heart-rate", function (event) {
+window.addEventListener("lb15:heart-rate", function (event) {
     const detail = event.detail || {};
 
     measuredECGHeartRate = Number.isFinite(detail.rate)
@@ -2066,7 +2133,7 @@ function showAlarmNotice(message, duration = 3000) {
                 };
 
                 console.warn(
-                    "LP15 ALARM:",
+                    "TAVIQ LB15 ALARM:",
                     check.message,
                     check.value,
                     check.unit
@@ -2089,7 +2156,7 @@ function showAlarmNotice(message, duration = 3000) {
                 delete alarmStates[check.id];
 
                 console.log(
-                    "LP15 ALARM BEENDET:",
+                    "TAVIQ LB15 ALARM BEENDET:",
                     check.id
                 );
             }
@@ -2126,14 +2193,14 @@ if (alarmNoticeActive) {
     // Physiologische Alarme behalten ihren Alarmton
     if (unacknowledgedAlarms.length > 0) {
 
-        if (window.LP15Audio) {
-            window.LP15Audio.startAlarm();
+        if (window.LB15Audio) {
+            window.LB15Audio.startAlarm();
         }
 
     } else {
 
-        if (window.LP15Audio) {
-            window.LP15Audio.stopAlarm();
+        if (window.LB15Audio) {
+            window.LB15Audio.stopAlarm();
         }
 
     }
@@ -2145,8 +2212,8 @@ if (alarmNoticeActive) {
 
             alarmBanner.classList.remove("alarm-visible");
 
-            if (window.LP15Audio) {
-                window.LP15Audio.stopAlarm();
+            if (window.LB15Audio) {
+                window.LB15Audio.stopAlarm();
             }
 
             return;
@@ -2156,8 +2223,8 @@ if (alarmNoticeActive) {
 
             alarmBanner.classList.remove("alarm-visible");
 
-            if (window.LP15Audio) {
-                window.LP15Audio.stopAlarm();
+            if (window.LB15Audio) {
+                window.LB15Audio.stopAlarm();
             }
 
             return;
@@ -2172,8 +2239,8 @@ if (alarmNoticeActive) {
 
         alarmBanner.classList.add("alarm-visible");
 
-        if (window.LP15Audio) {
-            window.LP15Audio.startAlarm();
+        if (window.LB15Audio) {
+            window.LB15Audio.startAlarm();
         }
 
         if (displayMessage) {
@@ -2234,8 +2301,8 @@ if (alarmNoticeActive) {
             alarmMessage.textContent = "";
         }
 
-        if (window.LP15Audio) {
-            window.LP15Audio.stopAlarm();
+        if (window.LB15Audio) {
+            window.LB15Audio.stopAlarm();
         }
     }
 
@@ -2744,8 +2811,21 @@ if (alarmNoticeActive) {
 
         nibpMeasurementActive = true;
 
+        const measurementValues = {
+            systolic: Number(pendingNIBPValues.systolic),
+            diastolic: Number(pendingNIBPValues.diastolic)
+        };
+        if (!Number.isFinite(measurementValues.systolic)) {
+            measurementValues.systolic = vitalValues.NIBP.systolic;
+        }
+        if (!Number.isFinite(measurementValues.diastolic)) {
+            measurementValues.diastolic = vitalValues.NIBP.diastolic;
+        }
+        const stopPressure = Math.max(0, measurementValues.diastolic - 20);
+
         const initialPressure = settings.NIBP.initialPressure;
         const startTime = getSimulationNow();
+        nibpMeasurementStartedAt = startTime;
 
         const totalDuration =
             NIBP_INFLATION_DURATION +
@@ -2843,74 +2923,17 @@ if (alarmNoticeActive) {
 
                     deflationAnimationStarted = true;
                 }
+
+                if (cuffPressure <= stopPressure) {
+                    finishNIBPMeasurement(cuffPressure, measurementValues);
+                    return;
+                }
             }
 
             // PHASE 3: MESSUNG BEENDET
 
             else {
-
-                clearInterval(nibpMeasurementInterval);
-                nibpMeasurementInterval = null;
-
-                nibpMeasurementActive = false;
-
-                const measuredSystolic =
-                    pendingNIBPValues.systolic;
-
-                const measuredDiastolic =
-                    pendingNIBPValues.diastolic;
-
-                vitalValues.NIBP.systolic =
-                    measuredSystolic;
-
-                vitalValues.NIBP.diastolic =
-                    measuredDiastolic;
-
-                const measuredAt = new Date();
-
-                const timestamp = measuredAt.toLocaleTimeString(
-                    (window.TaviqI18n?.locale?.() || "de-DE"),
-                    {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                        second: "2-digit"
-                    }
-                );
-
-                lastNIBPMeasurement = {
-                    systolic: measuredSystolic,
-                    diastolic: measuredDiastolic,
-                    time: timestamp
-                };
-
-                if (bpCuffPressure) {
-
-                    bpCuffPressure.classList.remove(
-                        "nibp-cuff-deflating"
-                    );
-
-                    bpCuffPressure.style.display = "none";
-                    bpCuffPressure.textContent = "";
-                }
-
-                updateVitalDisplay();
-
-                evaluateLimitAlarms();
-
-                if (displayMessage) {
-                    displayMessage.textContent =
-                        "NIBP-MESSUNG ABGESCHLOSSEN";
-                }
-
-                console.log(
-                    "NIBP-Messung abgeschlossen:",
-                    measuredSystolic,
-                    "/",
-                    measuredDiastolic,
-                    "mmHg",
-                    timestamp
-                );
-
+                finishNIBPMeasurement(cuffPressure, measurementValues);
                 return;
             }
 
@@ -2921,6 +2944,19 @@ if (alarmNoticeActive) {
             }
 
         }, 50);
+    }
+
+    function stopNIBPMeasurement() {
+        if (nibpMeasurementInterval !== null) clearInterval(nibpMeasurementInterval);
+        nibpMeasurementInterval = null;
+        nibpMeasurementActive = false;
+        nibpMeasurementStartedAt = null;
+        if (bpCuffPressure) {
+            bpCuffPressure.classList.remove("nibp-cuff-deflating");
+            bpCuffPressure.style.display = "none";
+            bpCuffPressure.textContent = "";
+        }
+        if (displayMessage) displayMessage.textContent = "NIBP-MESSUNG ABGEBROCHEN";
     }
 
 
@@ -2979,7 +3015,8 @@ if (alarmNoticeActive) {
             cprScreen,
             energyScreen,
             chargingScreen,
-            shockScreen
+            shockScreen,
+            nibpFunctionScreen
         ].forEach(element => {
 
             if (element) {
@@ -3000,16 +3037,17 @@ if (alarmNoticeActive) {
 
     function closeFunctionOverlay() {
 
-        if (window.LP15Audio) {
-            window.LP15Audio.stopCharging();
-            window.LP15Audio.stopChargeReadyAlarm();
+        if (window.LB15Audio) {
+            window.LB15Audio.stopCharging();
+            window.LB15Audio.stopChargeReadyAlarm();
         }
 
         [
             cprScreen,
             energyScreen,
             chargingScreen,
-            shockScreen
+            shockScreen,
+            nibpFunctionScreen
         ].forEach(element => {
 
             if (element) {
@@ -3187,8 +3225,8 @@ if (alarmNoticeActive) {
     // =========================================
 
     function playAEDWarningTone() {
-        if (window.LP15Audio?.playStandaloneTone) {
-            window.LP15Audio.playStandaloneTone(880, 0.45, 0.08);
+        if (window.LB15Audio?.playStandaloneTone) {
+            window.LB15Audio.playStandaloneTone(880, 0.45, 0.08);
         }
     }
 
@@ -3405,8 +3443,8 @@ if (alarmNoticeActive) {
 
         stopCharging();
 
-        if (window.LP15Audio) {
-            window.LP15Audio.stopChargeReadyAlarm();
+        if (window.LB15Audio) {
+            window.LB15Audio.stopChargeReadyAlarm();
         }
 
         functionMode = "CHARGING";
@@ -3430,8 +3468,8 @@ if (alarmNoticeActive) {
         chargingDuration = (energy / 300) * 5000;
         chargingStartTime = getSimulationNow();
 
-        if (window.LP15Audio) {
-            window.LP15Audio.startCharging(chargingDuration);
+        if (window.LB15Audio) {
+            window.LB15Audio.startCharging(chargingDuration);
         }
 
         chargingInterval = setInterval(function () {
@@ -3462,8 +3500,8 @@ if (alarmNoticeActive) {
                         "LADEVORGANG ABGESCHLOSSEN";
                 }
 
-                if (window.LP15Audio) {
-                    window.LP15Audio.playChargeComplete();
+                if (window.LB15Audio) {
+                    window.LB15Audio.playChargeComplete();
                 }
 
                 setTimeout(function () {
@@ -3487,8 +3525,8 @@ if (alarmNoticeActive) {
             chargingInterval = null;
         }
 
-        if (window.LP15Audio) {
-            window.LP15Audio.stopCharging();
+        if (window.LB15Audio) {
+            window.LB15Audio.stopCharging();
         }
     }
 
@@ -3524,8 +3562,8 @@ if (alarmNoticeActive) {
             announceAED("Ladevorgang abgeschlossen. Patienten nicht berühren. Schocktaste gedrückt halten.");
         }
 
-        if (window.LP15Audio) {
-            window.LP15Audio.startChargeReadyAlarm();
+        if (window.LB15Audio) {
+            window.LB15Audio.startChargeReadyAlarm();
         }
     }
 
@@ -3574,15 +3612,15 @@ if (alarmNoticeActive) {
 
         stopShockHold();
 
-        if (window.LP15Audio) {
-            window.LP15Audio.stopChargeReadyAlarm();
+        if (window.LB15Audio) {
+            window.LB15Audio.stopChargeReadyAlarm();
         }
 
         shockDelivered = true;
         functionMode = "SHOCK_DELIVERED";
-            if (typeof window.startLP15ShockAnimation === "function") {
+            if (typeof window.startLB15ShockAnimation === "function") {
 
-        window.startLP15ShockAnimation({
+        window.startLB15ShockAnimation({
             energy: energyOptions[selectedEnergyIndex]
         });
 
@@ -3971,14 +4009,14 @@ if (alarmNoticeActive) {
 
     function createECGOverlays() {
 
-        if (!lp15Device) {
-            console.error("LP15-Gerät für EKG-Overlays nicht gefunden.");
+        if (!lb15Device) {
+            console.error("Taviq LB15-Gerät für EKG-Overlays nicht gefunden.");
             return;
         }
 
         // Grundlegende Positionierung des Geräts sicherstellen.
-        if (getComputedStyle(lp15Device).position === "static") {
-            lp15Device.style.position = "relative";
+        if (getComputedStyle(lb15Device).position === "static") {
+            lb15Device.style.position = "relative";
         }
 
         /* AUFZEICHNUNGS-OVERLAY */
@@ -4167,7 +4205,7 @@ if (alarmNoticeActive) {
             </div>
         `;
 
-        lp15Device.appendChild(ecgPaperOverlay);
+        lb15Device.appendChild(ecgPaperOverlay);
 
 
         /* ARCHIV-OVERLAY */
@@ -4229,7 +4267,7 @@ if (alarmNoticeActive) {
             </div>
         `;
 
-        lp15Device.appendChild(ecgArchiveOverlay);
+        lb15Device.appendChild(ecgArchiveOverlay);
 
 
         /* SCHLIESSEN-BUTTONS */
@@ -4570,8 +4608,8 @@ if (alarmNoticeActive) {
 
             // EKG-Pfade aus der tatsächlichen Monitor-Simulation beziehen.
 lead_paths: (
-    typeof window.getLP15ECGRecordLeadPaths === "function"
-        ? window.getLP15ECGRecordLeadPaths({
+    typeof window.getLB15ECGRecordLeadPaths === "function"
+        ? window.getLB15ECGRecordLeadPaths({
             mode: currentECGMode
         })
         : null
@@ -5212,6 +5250,7 @@ const leadRows = hasChestLeads
        BEDIENTASTEN
     ===================================== */
 
+
     async function leaveMonitorSession() {
         const sessionConfig = window.SIMULATION_SESSION;
         if (!sessionConfig?.id || !sessionConfig.role) {
@@ -5252,7 +5291,7 @@ const leadRows = hasChestLeads
     }
 
     document.querySelectorAll(
-        '.lp15-button[data-action]:not(.side-button):not([data-action="Schock"])'
+        '.lb15-button[data-action]:not(.side-button):not([data-action="Schock"])'
     ).forEach(button => {
 
         button.addEventListener("click", function () {
@@ -5272,6 +5311,26 @@ const leadRows = hasChestLeads
             if (action === "Pacer") {
 
                 togglePacer();
+                return;
+            }
+
+            if (action === "K3NIBPStart") {
+                startNIBPMeasurement();
+                return;
+            }
+
+            if (action === "K3NIBPStop") {
+                stopNIBPMeasurement();
+                return;
+            }
+
+            if (action === "K3Back") {
+                if (aedModeActive) {
+                    exitAEDMode();
+                } else {
+                    closeFunctionOverlay();
+                    closeOverlaySilently();
+                }
                 return;
             }
 
@@ -5540,8 +5599,8 @@ const leadRows = hasChestLeads
 
             monitorIsOn = !monitorIsOn;
 
-            if (window.LP15Audio) {
-                window.LP15Audio.setMonitorOn(monitorIsOn);
+            if (window.LB15Audio) {
+                window.LB15Audio.setMonitorOn(monitorIsOn);
             }
 
             if (display) {
@@ -5672,12 +5731,12 @@ const leadRows = hasChestLeads
             );
         }
 
-        if (typeof window.setLP15ECGPaused === "function") {
-            window.setLP15ECGPaused(simulationPaused);
+        if (typeof window.setLB15ECGPaused === "function") {
+            window.setLB15ECGPaused(simulationPaused);
         }
 
-        if (window.LP15Audio && typeof window.LP15Audio.setMonitorAudioEnabled === "function") {
-            window.LP15Audio.setMonitorAudioEnabled(
+        if (window.LB15Audio && typeof window.LB15Audio.setMonitorAudioEnabled === "function") {
+            window.LB15Audio.setMonitorAudioEnabled(
                 !simulationPaused && pagerPhase === "monitor" && monitorIsOn
             );
 
@@ -5687,9 +5746,9 @@ const leadRows = hasChestLeads
                         100,
                         chargingDuration - (getSimulationNow() - chargingStartTime)
                     );
-                    window.LP15Audio.startCharging(remainingChargeMs);
+                    window.LB15Audio.startCharging(remainingChargeMs);
                 } else if (functionMode === "SHOCK_READY" && aedShockSequenceActive) {
-                    window.LP15Audio.startChargeReadyAlarm();
+                    window.LB15Audio.startChargeReadyAlarm();
                 }
             }
         }
@@ -5782,8 +5841,8 @@ const leadRows = hasChestLeads
                 <p>Der Dozent hat die Patientensimulation beendet. Bitte bestätige das Simulationsende. Sobald auch der Dozent bestätigt hat, wirst du zur Startseite zurückgeleitet.</p>
                 <button type="button" id="openSimulationReport">Simulation abschließen</button>
             </div>`;
-        const lp15Page = document.getElementById("lp15-page");
-        (lp15Page || document.body).appendChild(endConfirmationOverlay);
+        const lb15Page = document.getElementById("lb15-page");
+        (lb15Page || document.body).appendChild(endConfirmationOverlay);
         document.getElementById("openSimulationReport").addEventListener("click", () => {
             const button = document.getElementById("openSimulationReport");
             button.disabled = true;
@@ -5837,7 +5896,7 @@ const leadRows = hasChestLeads
             monitorSocket.on("connect", () => {
 
                 console.log(
-                    "LP15 mit Simulationsserver verbunden."
+                    "Taviq LB15 mit Simulationsserver verbunden."
                 );
 
                 // Initialdaten erst nach abgeschlossenem Socket.IO-Connect
@@ -5922,8 +5981,8 @@ const leadRows = hasChestLeads
 
 
             monitorSocket.on("etco2_pathology_update", data => {
-                if (data?.pathology && typeof window.setLP15CapnographyPathology === "function") {
-                    window.setLP15CapnographyPathology(data.pathology);
+                if (data?.pathology && typeof window.setLB15CapnographyPathology === "function") {
+                    window.setLB15CapnographyPathology(data.pathology);
                 }
             });
 
@@ -5943,8 +6002,8 @@ const leadRows = hasChestLeads
                     pacerThreshold = Number(data.ecgPathologies.pacerThreshold);
                 }
                 if (data.pacer && typeof data.pacer === "object") {
-                    if (typeof window.setLP15ECGPacerState === "function") {
-                        window.setLP15ECGPacerState(data.pacer);
+                    if (typeof window.setLB15ECGPacerState === "function") {
+                        window.setLB15ECGPacerState(data.pacer);
                     }
                 }
 
@@ -5958,8 +6017,8 @@ const leadRows = hasChestLeads
                         if (aedShockSequenceActive) {
                             stopCharging();
                             stopShockHold();
-                            if (window.LP15Audio) {
-                                window.LP15Audio.stopChargeReadyAlarm();
+                            if (window.LB15Audio) {
+                                window.LB15Audio.stopChargeReadyAlarm();
                             }
                             aedShockSequenceActive = false;
                             shockDelivered = false;
@@ -6042,15 +6101,15 @@ if (data.ecgPathologies) {
 }
                 if (
                     data.ecgPathologies &&
-                    typeof window.setLP15ECGPathologies === "function"
+                    typeof window.setLB15ECGPathologies === "function"
                 ) {
 
-                    window.setLP15ECGPathologies(
+                    window.setLB15ECGPathologies(
                         data.ecgPathologies
                     );
 
                     console.log(
-                        "LP15: EKG-Pathologien übernommen:",
+                        "LB15: EKG-Pathologien übernommen:",
                         data.ecgPathologies
                     );
                 }
@@ -6063,7 +6122,7 @@ if (data.ecgPathologies) {
                     currentECGMode = data.ecgMode;
 
                     console.log(
-                        "LP15: EKG-Modus übernommen:",
+                        "LB15: EKG-Modus übernommen:",
                         currentECGMode,
                         "- Kanal"
                     );
@@ -6075,12 +6134,12 @@ if (data.ecgPathologies) {
                 ===================================== */
 
                 if (typeof data.spo2SensorConnected === "boolean") {
-                    const wasConnected = lp15Spo2SensorConnected;
-                    lp15Spo2SensorConnected = data.spo2SensorConnected;
-                    window.dispatchEvent(new CustomEvent("lp15:spo2-sensor", {
-                        detail: { connected: lp15Spo2SensorConnected }
+                    const wasConnected = lb15Spo2SensorConnected;
+                    lb15Spo2SensorConnected = data.spo2SensorConnected;
+                    window.dispatchEvent(new CustomEvent("lb15:spo2-sensor", {
+                        detail: { connected: lb15Spo2SensorConnected }
                     }));
-                    if (wasConnected && !lp15Spo2SensorConnected) {
+                    if (wasConnected && !lb15Spo2SensorConnected) {
                         showAlarmNotice("Sensor lose", 5000);
                     }
                     updateVitalDisplay();
@@ -6106,8 +6165,8 @@ if (data.ecgPathologies) {
     vitalValues.HR =
         data.vitals.hr.current;
 
-    if (typeof window.setLP15TargetHeartRate === "function") {
-        window.setLP15TargetHeartRate(vitalValues.HR);
+    if (typeof window.setLB15TargetHeartRate === "function") {
+        window.setLB15TargetHeartRate(vitalValues.HR);
     }
 }
 
@@ -6192,7 +6251,7 @@ if (data.ecgPathologies) {
             monitorSocket.on("disconnect", reason => {
 
                 console.warn(
-                    "LP15-Verbindung getrennt:",
+                    "LB15-Verbindung getrennt:",
                     reason
                 );
             });
@@ -6200,7 +6259,7 @@ if (data.ecgPathologies) {
         } else {
 
             console.error(
-                "Kein Sitzungstoken für den LP15-Monitor gefunden."
+                "Kein Sitzungstoken für den Taviq LB15-Monitor gefunden."
             );
         }
     }
@@ -6223,8 +6282,8 @@ if (data.ecgPathologies) {
 
     updateQRSVolume();
 
-    if (window.LP15Audio) {
-    window.LP15Audio.setMonitorOn(monitorIsOn);
+    if (window.LB15Audio) {
+    window.LB15Audio.setMonitorOn(monitorIsOn);
 }
 
     publishVisibility();
@@ -6236,11 +6295,11 @@ if (data.ecgPathologies) {
         sessionConfig &&
         sessionConfig.role === "monitor" &&
         pagerScreen &&
-        lp15Device
+        lb15Device
     ) {
 
         pagerScreen.style.display = "flex";
-        lp15Device.style.display = "none";
+        lb15Device.style.display = "none";
     }
 
     window.setInterval(updateClock, 1000);
@@ -6248,13 +6307,13 @@ if (data.ecgPathologies) {
     /* =====================================
        VOLLBILD (DESKTOP + MOBILE FALLBACK)
     ===================================== */
-    const fullscreenButton = document.getElementById("lp15-fullscreen-toggle");
-    const lp15Page = document.getElementById("lp15-page");
+    const fullscreenButton = document.getElementById("lb15-fullscreen-toggle");
+    const lb15Page = document.getElementById("lb15-page");
 
-    if (fullscreenButton && lp15Page) {
+    if (fullscreenButton && lb15Page) {
         const syncFullscreenButton = () => {
-            const active = document.fullscreenElement === lp15Page ||
-                lp15Page.classList.contains("is-fullscreen");
+            const active = document.fullscreenElement === lb15Page ||
+                lb15Page.classList.contains("is-fullscreen");
             fullscreenButton.setAttribute("aria-pressed", String(active));
             fullscreenButton.setAttribute(
                 "aria-label",
@@ -6265,19 +6324,19 @@ if (data.ecgPathologies) {
         };
 
         fullscreenButton.addEventListener("click", async () => {
-            const active = lp15Page.classList.contains("is-fullscreen") ||
-                document.fullscreenElement === lp15Page;
+            const active = lb15Page.classList.contains("is-fullscreen") ||
+                document.fullscreenElement === lb15Page;
             if (active) {
-                lp15Page.classList.remove("is-fullscreen");
+                lb15Page.classList.remove("is-fullscreen");
                 if (document.fullscreenElement && document.exitFullscreen) {
                     try { await document.exitFullscreen(); } catch (error) {}
                 }
             } else {
-                lp15Page.classList.add("is-fullscreen");
-                if (lp15Page.requestFullscreen) {
+                lb15Page.classList.add("is-fullscreen");
+                if (lb15Page.requestFullscreen) {
                     try {
-                        await lp15Page.requestFullscreen();
-                        lp15Page.classList.remove("is-fullscreen");
+                        await lb15Page.requestFullscreen();
+                        lb15Page.classList.remove("is-fullscreen");
                     } catch (error) {
                         // CSS-Fallback bleibt aktiv, z. B. in iOS Safari.
                     }
@@ -6289,13 +6348,12 @@ if (data.ecgPathologies) {
         document.addEventListener("fullscreenchange", syncFullscreenButton);
         document.addEventListener("keydown", event => {
             if (event.key === "Escape") {
-                lp15Page.classList.remove("is-fullscreen");
+                lb15Page.classList.remove("is-fullscreen");
                 syncFullscreenButton();
             }
         });
         syncFullscreenButton();
     }
-
 
     /* =====================================
        TESTALARM
@@ -6305,5 +6363,10 @@ if (data.ecgPathologies) {
     // vitalValues.HR = 130;
     // updateVitalDisplay();
     // evaluateLimitAlarms();
+}
 
-});
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initializeLB15, { once: true });
+} else {
+    initializeLB15();
+}
