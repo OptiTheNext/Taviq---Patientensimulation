@@ -1,4 +1,4 @@
-from flask import Flask, render_template, jsonify, request, send_file
+from flask import Flask, render_template, jsonify, request, send_file, redirect
 from flask_socketio import SocketIO, join_room
 from datetime import datetime, timezone
 from threading import Lock
@@ -128,13 +128,25 @@ def cleanup_sessions():
 
 
 def session_to_dict(session):
+    now = current_time()
+
+    def role_connected(role):
+        connection = session["roles"].get(role)
+        if not connection:
+            return False
+        age = max(0, now - connection.get("last_seen", 0))
+        return age <= ROLE_TIMEOUT
+
     return {
         "id": session["id"],
         "name": session["name"],
         "description": session["description"],
+        "monitor_type": session.get("monitor_type", "lb15"),
         "created_at": session["created_at"],
         "instructor": session["roles"]["instructor"] is not None,
-        "monitor": session["roles"]["monitor"] is not None
+        "monitor": session["roles"]["monitor"] is not None,
+        "instructor_connected": role_connected("instructor"),
+        "monitor_connected": role_connected("monitor")
     }
 
 
@@ -843,19 +855,45 @@ def create_session():
 
     name = str(data.get("name", "")).strip()
     description = str(data.get("description", "")).strip()
-    initial_state = {}
+    monitor_type = str(data.get("monitor_type", "lb15")).strip().lower()
+    initial_state = {
+        "spo2SensorConnected": False,
+        "visibility": {
+            "vitals": {
+                "hr": False,
+                "bp": False,
+                "af": False,
+                "co2": False,
+                "spo2": False,
+            },
+            "curves": {
+                "ecg": False,
+                "spo2": False,
+                "co2": False,
+                "art": False,
+                "resp": False,
+            },
+        },
+    }
     template_id = data.get("template_id")
+    state_initialized = False
 
     if template_id not in (None, ""):
         try:
-            initial_state = get_case_template_by_id(template_id)["initial_state"]
+            template_state = get_case_template_by_id(template_id)["initial_state"]
         except CaseTemplateError as exc:
             return jsonify({"error": str(exc)}), 400
-    initial_state["spo2SensorConnected"] = False
+        initial_state = merge_simulation_state(initial_state, template_state)
+        state_initialized = bool(template_state)
 
     if not name:
         return jsonify({
             "error": "Ein Sitzungsname ist erforderlich."
+        }), 400
+
+    if monitor_type not in ("lb15", "k3"):
+        return jsonify({
+            "error": "Bitte wähle Taviq LB15 oder Taviq K3 als Monitor aus."
         }), 400
 
     if len(name) > 60 or len(description) > 250:
@@ -869,6 +907,7 @@ def create_session():
         "id": session_id,
         "name": name,
         "description": description,
+        "monitor_type": monitor_type,
         "template_id": template_id if template_id not in (None, "") else None,
         "created_at": datetime.now(timezone.utc).isoformat(),
 
@@ -890,6 +929,7 @@ def create_session():
         # GESPEICHERTER SIMULATIONSSTAND
         # Enthält unter anderem Kurven- und Vitalwertsichtbarkeit.
         "simulation_state": initial_state,
+        "state_initialized": state_initialized,
 
         # EKG-AUFZEICHNUNGEN
         "ecg_records": [],
@@ -1008,7 +1048,8 @@ def join_session(session_id):
         "success": True,
         "token": token,
         "session_id": session_id,
-        "role": role
+        "role": role,
+        "monitor_type": session.get("monitor_type", "lb15")
     })
 
 
@@ -1195,29 +1236,50 @@ def steuern():
 @app.route("/steuern/<session_id>")
 def steuern_session(session_id):
     with sessions_lock:
-        if session_id not in sessions:
+        session = sessions.get(session_id)
+        if not session:
             return "Simulation nicht gefunden.", 404
+        session_name = session["name"]
 
     return render_template(
         "steuern.html",
         session_id=session_id,
-        session_role="instructor"
+        session_role="instructor",
+        session_name=session_name,
     )
 
 
-@app.route("/simulieren/lp15")
-def lp15():
-    return render_template("lp15.html")
+@app.route("/simulieren/lb15")
+def lb15():
+    return render_template("lb15.html")
 
 
-@app.route("/simulieren/lp15/<session_id>")
-def lp15_session(session_id):
+@app.route("/simulieren/lb15/<session_id>")
+def lb15_session(session_id):
     with sessions_lock:
         if session_id not in sessions:
             return "Simulation nicht gefunden.", 404
 
     return render_template(
-        "lp15.html",
+        "lb15.html",
+        session_id=session_id,
+        session_role="monitor"
+    )
+
+
+@app.route("/simulieren/k3")
+def k3():
+    return render_template("k3.html")
+
+
+@app.route("/simulieren/k3/<session_id>")
+def k3_session(session_id):
+    with sessions_lock:
+        if session_id not in sessions:
+            return "Simulation nicht gefunden.", 404
+
+    return render_template(
+        "k3.html",
         session_id=session_id,
         session_role="monitor"
     )
@@ -1793,6 +1855,9 @@ def send_initial_monitor_state(sid):
         # Ausschließlich jetzt – nach der Client-Anfrage – den aktuellen
         # Sitzungsstand lesen. Keine beim Connect vorab kopierten Snapshots.
         simulation_state = deepcopy(session.get("simulation_state", {}))
+        state_initialized = bool(
+            session.get("state_initialized", session.get("template_id"))
+        )
         pager_state = get_pager_state(session)
         ecg_records = deepcopy(session.get("ecg_records", []))
         end_requested = bool(session.get("end_requested"))
@@ -1806,7 +1871,7 @@ def send_initial_monitor_state(sid):
                 "simulation_state",
                 {
                     "state": simulation_state,
-                    "has_state": bool(simulation_state)
+                    "has_state": state_initialized
                 },
                 to=sid
             )
@@ -1846,7 +1911,7 @@ def send_initial_monitor_state(sid):
     print(f"Initialer Monitorzustand übertragen: {sid}")
     return {
         "success": True,
-        "has_state": bool(simulation_state)
+        "has_state": state_initialized
     }
 
 # =========================================
@@ -1973,6 +2038,7 @@ def handle_simulation_update(data):
             session.get("simulation_state", {}),
             data
         )
+        session["state_initialized"] = True
 
         # Persistierung und Broadcast atomar serialisieren. So kann ein
         # späteres Update nicht vor einem älteren Snapshot ausgesendet werden.
@@ -2395,7 +2461,7 @@ def handle_pager_continue():
 
     broadcast_pager_state(session_id)
 
-    print(f"Teilnehmer startet LP15: {session_id}")
+    print(f"Teilnehmer startet Taviq LB15: {session_id}")
 
     return {"success": True}
 

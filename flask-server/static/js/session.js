@@ -24,7 +24,6 @@
     const sessionBaseUrl = `/api/sessions/${encodeURIComponent(config.id)}`;
     const heartbeatUrl = `${sessionBaseUrl}/heartbeat`;
     const joinUrl = `${sessionBaseUrl}/join`;
-    const leaveUrl = `${sessionBaseUrl}/leave`;
 
     // Monitor-Tablets melden sich bewusst nur alle 60 Sekunden.
     // Der Server hält die Rolle länger reserviert, damit iPadOS/Chrome
@@ -198,48 +197,6 @@
         }
     }
 
-    function notifyServerOfLeave() {
-        if (leaveRequested) return;
-
-        leaveRequested = true;
-        bfcacheRestorePending = false;
-        stopHeartbeat();
-
-        const payload = JSON.stringify({ role: config.role, token: token });
-        const blob = new Blob([payload], { type: "application/json" });
-
-        // sendBeacon darf beim tatsächlichen Schließen/Navigieren noch senden.
-        let queued = false;
-        if (navigator.sendBeacon) {
-            try {
-                queued = navigator.sendBeacon(leaveUrl, blob);
-            } catch (error) {
-                console.warn("Abmeldung per Beacon fehlgeschlagen:", error);
-            }
-        }
-
-        // Fallback für Browser, die Beacon nicht unterstützen/ablehnen.
-        if (!queued) {
-            fetch(leaveUrl, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                credentials: "same-origin",
-                keepalive: true,
-                body: payload
-            }).catch(error => console.warn("Abmeldung fehlgeschlagen:", error));
-        }
-    }
-
-    function handlePageHide(event) {
-        // pagehide tritt auch beim Verschieben in den Back/Forward-Cache auf.
-        // In diesem Fall weder Rolle freigeben noch Heartbeat stoppen.
-        if (event && event.persisted) {
-            return;
-        }
-
-        notifyServerOfLeave();
-    }
-
     function handlePageShow(event) {
         if (event && event.persisted) {
             // Die Seite kommt aus dem bfcache zurück. Die Sitzung blieb aktiv;
@@ -261,7 +218,6 @@
     startHeartbeat();
 
     window.addEventListener("pageshow", handlePageShow);
-    window.addEventListener("pagehide", handlePageHide);
 
     // Nach Rückkehr aus dem iPad-Hintergrund sofort wieder melden.
     document.addEventListener("visibilitychange", () => {

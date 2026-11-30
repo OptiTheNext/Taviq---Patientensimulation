@@ -432,12 +432,17 @@ function updateSessionCard(card, session) {
     const statusBadge = active
         ? '<span class="session-badge badge-active">Aktiv</span>'
         : '<span class="session-badge badge-waiting">Wartend</span>';
-    const instructorBadge = session.instructor
-        ? '<span class="session-badge badge-active">Verbunden</span>'
-        : '<span class="session-badge badge-waiting">Frei</span>';
-    const monitorBadge = session.monitor
-        ? '<span class="session-badge badge-active">Verbunden</span>'
-        : '<span class="session-badge badge-waiting">Frei</span>';
+    const roleBadge = role => {
+        if (!session[role]) {
+            return '<span class="session-badge badge-waiting">Frei</span>';
+        }
+        if (session[`${role}_connected`] === false) {
+            return '<span class="session-badge badge-waiting">Unterbrochen</span>';
+        }
+        return '<span class="session-badge badge-active">Verbunden</span>';
+    };
+    const instructorBadge = roleBadge("instructor");
+    const monitorBadge = roleBadge("monitor");
 
     const content = `
         ${canDelete ? `
@@ -890,7 +895,11 @@ createForm.addEventListener("submit", async event => {
     if (createSubmitButton) createSubmitButton.disabled = true;
 
     try {
-        const payload = { name, description };
+        const payload = {
+            name,
+            description,
+            monitor_type: document.getElementById("monitor-type")?.value || "lb15"
+        };
         if (selectedCaseTemplateId) {
             payload.template_id = selectedCaseTemplateId;
         }
@@ -1028,9 +1037,11 @@ async function joinSession(role) {
             );
         }
 
+        const monitorType = result.monitor_type === "k3" ||
+            selectedSession.monitor_type === "k3" ? "k3" : "lb15";
         const destination = role === "instructor"
             ? `/steuern/${encodeURIComponent(sessionId)}`
-            : `/simulieren/lp15/${encodeURIComponent(sessionId)}`;
+            : `/simulieren/${monitorType}/${encodeURIComponent(sessionId)}`;
 
         closeModal(roleModal);
         window.location.href = destination;

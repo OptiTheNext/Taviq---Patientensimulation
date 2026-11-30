@@ -33,8 +33,8 @@ gemeinsame Nachbesprechung.
 - **Szenarien steuern:** Vitalwerte, Kurven, EKG-Pathologien,
   Reanimationssituationen und Ereignisse gezielt verändern.
 - **Monitor simulieren:** Vitalwerte, 6- und 12-Kanal-EKG, Alarme sowie
-  Defibrillator- und Pacer-Funktionen darstellen. Die Monitoroberfläche ist
-  an den LIFEPAK 15 angelehnt.
+  Defibrillator- und Pacer-Funktionen darstellen. Für Teilnehmende stehen
+  die Monitoransichten Taviq LB15 und Taviq K3 zur Auswahl.
 - **Maßnahmen nachvollziehen:** Reanimations- und AED-Aktionen sowie weitere
   Ereignisse im zeitlichen Verlauf dokumentieren.
 - **Simulationen auswerten:** Kurven, Maßnahmen und Ereignisse gemeinsam
@@ -42,7 +42,8 @@ gemeinsame Nachbesprechung.
 
 ### Ablauf einer Simulation
 
-1. Auf dem Dozenten-PC eine Sitzung erstellen.
+1. Auf dem Dozenten-PC eine Sitzung erstellen und das gewünschte Monitorsystem
+   auswählen.
 2. Dozenten- und Monitoransicht derselben Sitzung öffnen.
 3. Das Szenario durchführen und den Verlauf über die Dozentensteuerung
    beeinflussen.
@@ -187,8 +188,8 @@ TAVIQ ist ausschließlich für Training und Simulation vorgesehen.
 > Gerätefunktionen sind simuliert. TAVIQ darf nicht zur Überwachung, Diagnose
 > oder Behandlung realer Patientinnen und Patienten eingesetzt werden.
 
-TAVIQ ist nicht mit dem Hersteller des LIFEPAK 15 verbunden und wird von
-diesem weder freigegeben noch zertifiziert.
+Die Bezeichnungen Taviq LB15 und Taviq K3 stehen für simulierte
+Monitoransichten von TAVIQ.
 
 Die Nutzungsbedingungen stehen in [`LICENSE`](LICENSE). Die Lizenzen der
 verwendeten Python-Bibliotheken einschließlich transitiver Abhängigkeiten

@@ -468,11 +468,11 @@
 
 
     // =====================================
-    // SICHTBARKEIT VON LP15.JS EMPFANGEN
+    // SICHTBARKEIT VON LB15.JS EMPFANGEN
     // =====================================
 
     window.addEventListener(
-        "lp15:visibility",
+        "lb15:visibility",
         event => {
 
             const curves = event.detail?.curves;
@@ -494,12 +494,12 @@
         }
     );
 
-    window.addEventListener("lp15:qrs", onQRS);
-    window.addEventListener("lp15:pleth", onPleth);
+    window.addEventListener("lb15:qrs", onQRS);
+    window.addEventListener("lb15:pleth", onPleth);
 
 
     // =====================================
-    // NORMALER LP15-ALARM
+    // NORMALER LB15-ALARM
     // =====================================
 
     function playAlarmSequence() {
@@ -566,7 +566,7 @@
     }
 
 
-    // StartAlarm wird von LP15 aufgerufen, solange ein nicht quittierter
+    // StartAlarm wird von LB15 aufgerufen, solange ein nicht quittierter
     // physiologischer Alarm besteht. Der Wunsch bleibt auch dann gespeichert,
     // wenn die Wiedergabe wegen Tab-/Monitorstatus gerade nicht möglich ist.
     function startAlarm() {
@@ -1247,7 +1247,7 @@
     // ÖFFENTLICHE SCHNITTSTELLE
     // =====================================
 
-    window.LP15Audio = {
+    window.LB15Audio = {
 
         startAlarm,
         silenceAlarm,

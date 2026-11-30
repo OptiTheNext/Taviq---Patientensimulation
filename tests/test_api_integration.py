@@ -14,11 +14,22 @@ def test_main_pages_render_successfully(client):
         "/impressum",
         "/versionsverlauf",
         "/steuern",
-        "/simulieren/lp15",
+        "/simulieren/lb15",
+        "/simulieren/k3",
     ):
         response = client.get(path)
         assert response.status_code == 200, path
         assert response.data
+
+
+def test_legacy_monitor_routes_are_removed(client):
+    for path in (
+        "/simulieren/lp15",
+        "/simulieren/lp15/SIM-LEGACY1",
+        "/simulieren/c3",
+        "/simulieren/c3/SIM-LEGACY1",
+    ):
+        assert client.get(path).status_code == 404
 
 
 def test_create_session_validates_required_and_maximum_lengths(client):
@@ -47,13 +58,71 @@ def test_create_session_and_list_sessions(client, taviq_module):
     assert re.fullmatch(r"SIM-[A-F0-9]{8}", created["id"])
     assert created["name"] == "Reanimation"
     assert created["description"] == "Kammerflimmern"
+    assert created["monitor_type"] == "lb15"
     assert created["instructor"] is False
     assert created["monitor"] is False
     assert taviq_module.sessions[created["id"]]["simulation_state"]["spo2SensorConnected"] is False
+    assert taviq_module.sessions[created["id"]]["state_initialized"] is False
+    assert taviq_module.sessions[created["id"]]["simulation_state"]["visibility"]["curves"] == {
+        "ecg": False,
+        "spo2": False,
+        "co2": False,
+        "art": False,
+        "resp": False,
+    }
 
     listed = client.get("/api/sessions")
     assert listed.status_code == 200
     assert listed.get_json() == [created]
+
+
+def test_create_session_persists_selected_monitor_and_validates_it(client):
+    created_response = client.post(
+        "/api/sessions",
+        json={
+            "name": "K3-Simulation",
+            "monitor_type": "k3",
+        },
+    )
+
+    assert created_response.status_code == 201
+    created = created_response.get_json()
+    assert created["monitor_type"] == "k3"
+    assert client.get("/api/sessions").get_json() == [created]
+
+    joined = client.post(
+        f"/api/sessions/{created['id']}/join",
+        json={"role": "monitor"},
+    )
+    assert joined.status_code == 200
+    assert joined.get_json()["monitor_type"] == "k3"
+
+    invalid = client.post(
+        "/api/sessions",
+        json={"name": "Invalid monitor", "monitor_type": "unknown"},
+    )
+    assert invalid.status_code == 400
+    assert "Monitor" in invalid.get_json()["error"]
+
+
+def test_k3_session_route_requires_existing_session(client, session_factory):
+    missing = client.get("/simulieren/k3/SIM-MISSING1")
+    assert missing.status_code == 404
+
+    session = session_factory()
+    response = client.get(f"/simulieren/k3/{session['id']}")
+
+    assert response.status_code == 200
+    assert b'class="lb15-page k3-page"' in response.data
+    assert b"<title>Taviq K3 | Patientensimulation</title>" in response.data
+    for asset_path in (
+        "/static/css/lb15.css",
+        "/static/css/k3.css",
+        "/static/js/lb15.js",
+        "/static/js/k3.js",
+    ):
+        assert asset_path.encode() in response.data
+        assert client.get(asset_path).status_code == 200
 
 
 def test_case_template_loads_initial_values_when_creating_session(
@@ -113,6 +182,8 @@ def test_case_template_loads_initial_values_when_creating_session(
     assert stored["ecgMode"] == 12
     assert stored["ecgPathologies"]["selected"] == ["af"]
     assert stored["alarm"]["address"] == "Musterstraße 1"
+    assert stored["visibility"]["curves"]["ecg"] is False
+    assert taviq_module.sessions[created.get_json()["id"]]["state_initialized"] is True
 
 
 def test_invalid_case_templates_are_reported_and_cannot_create_sessions(

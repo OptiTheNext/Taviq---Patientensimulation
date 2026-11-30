@@ -55,7 +55,10 @@ def test_instructor_updates_are_merged_and_broadcast_to_monitor(
 
     stored = taviq_module.sessions[session_id]["simulation_state"]
     assert stored["vitals"] == {"hr": 120, "spo2": 98}
-    assert stored["visibility"] == {"ecg": True, "spo2": True}
+    assert stored["visibility"]["ecg"] is True
+    assert stored["visibility"]["spo2"] is True
+    assert stored["visibility"]["curves"]["resp"] is False
+    assert stored["visibility"]["vitals"]["bp"] is False
 
 
 def test_monitor_is_not_allowed_to_send_instructor_simulation_updates(
@@ -73,6 +76,21 @@ def test_monitor_is_not_allowed_to_send_instructor_simulation_updates(
 
     assert result["success"] is False
     assert "Dozent" in result["error"]
+
+
+def test_new_session_reports_state_as_uninitialized(
+    session_factory, join_factory, socket_factory
+):
+    session = session_factory()
+    token = join_factory(session["id"], "instructor")
+    instructor = socket_factory(session["id"], "instructor", token)
+
+    result = instructor.emit("request_initial_state", callback=True)
+
+    assert result == {"success": True, "has_state": False}
+    initial_state = event_payloads(instructor, "simulation_state")[-1]
+    assert initial_state["has_state"] is False
+    assert initial_state["state"]["visibility"]["curves"]["ecg"] is False
 
 
 def test_request_initial_state_sends_saved_state_pager_and_ecg_history(
