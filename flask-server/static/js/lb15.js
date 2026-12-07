@@ -930,6 +930,7 @@ function setPagerPhase(data) {
         if (nibpMeasurementInterval !== null) {
             clearInterval(nibpMeasurementInterval);
         }
+        window.LB15Audio?.stopNIBP();
         nibpMeasurementInterval = null;
         nibpMeasurementActive = false;
         nibpMeasurementStartedAt = null;
@@ -2810,6 +2811,7 @@ if (alarmNoticeActive) {
         }
 
         nibpMeasurementActive = true;
+        window.LB15Audio?.startNIBPInflation();
 
         const measurementValues = {
             systolic: Number(pendingNIBPValues.systolic),
@@ -2912,15 +2914,13 @@ if (alarmNoticeActive) {
                     displayMessage.textContent = "NIBP – MESSUNG LÄUFT";
                 }
 
-                if (
-                    bpCuffPressure &&
-                    !deflationAnimationStarted
-                ) {
-
-                    bpCuffPressure.classList.add(
-                        "nibp-cuff-deflating"
-                    );
-
+                if (!deflationAnimationStarted) {
+                    if (bpCuffPressure) {
+                        bpCuffPressure.classList.add(
+                            "nibp-cuff-deflating"
+                        );
+                    }
+                    window.LB15Audio?.startNIBPDeflation();
                     deflationAnimationStarted = true;
                 }
 
@@ -2948,6 +2948,7 @@ if (alarmNoticeActive) {
 
     function stopNIBPMeasurement() {
         if (nibpMeasurementInterval !== null) clearInterval(nibpMeasurementInterval);
+        window.LB15Audio?.stopNIBP();
         nibpMeasurementInterval = null;
         nibpMeasurementActive = false;
         nibpMeasurementStartedAt = null;

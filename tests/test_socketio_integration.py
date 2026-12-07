@@ -373,3 +373,28 @@ def test_simulation_end_requires_both_roles_and_finishes_report_flow(
     assert finish.status_code == 200
     assert finish.get_json()["url"] == "/"
     assert taviq_module.sessions[session_id]["closed"] is True
+
+
+def test_instructor_leave_releases_monitor_socket(
+    client, session_factory, join_factory, socket_factory
+):
+    session = session_factory()
+    session_id = session["id"]
+    instructor_token = join_factory(session_id, "instructor")
+    monitor_token = join_factory(session_id, "monitor")
+    instructor = socket_factory(session_id, "instructor", instructor_token)
+    monitor = socket_factory(session_id, "monitor", monitor_token)
+
+    response = client.post(
+        f"/api/sessions/{session_id}/leave",
+        json={
+            "role": "instructor",
+            "token": instructor_token,
+            "release_monitor": True,
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.get_json()["monitor_released"] is True
+    assert instructor.is_connected(namespace="/") is False
+    assert monitor.is_connected(namespace="/") is False

@@ -24,6 +24,7 @@
     const sessionBaseUrl = `/api/sessions/${encodeURIComponent(config.id)}`;
     const heartbeatUrl = `${sessionBaseUrl}/heartbeat`;
     const joinUrl = `${sessionBaseUrl}/join`;
+    const leaveUrl = `${sessionBaseUrl}/leave`;
 
     // Monitor-Tablets melden sich bewusst nur alle 60 Sekunden.
     // Der Server hält die Rolle länger reserviert, damit iPadOS/Chrome
@@ -52,6 +53,45 @@
         window.clearInterval(heartbeatInterval);
         heartbeatInterval = null;
     }
+
+    async function leaveSession(options = {}) {
+        leaveRequested = true;
+        stopHeartbeat();
+
+        try {
+            const response = await fetch(leaveUrl, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                credentials: "same-origin",
+                body: JSON.stringify({
+                    ...options,
+                    role: config.role,
+                    token
+                })
+            });
+            const data = await response.json().catch(() => ({}));
+
+            if (!response.ok) {
+                throw new Error(
+                    data.error || "Die Sitzungsverbindung konnte nicht freigegeben werden."
+                );
+            }
+
+            if (!data.preserved_for_report) {
+                sessionStorage.removeItem(storageKey);
+            }
+
+            return data;
+        } catch (error) {
+            leaveRequested = false;
+            startHeartbeat();
+            throw error;
+        }
+    }
+
+    window.TaviqSession = Object.freeze({ leave: leaveSession });
 
     function redirectAfterInvalidSession(message) {
         if (invalidSessionHandled) return;
