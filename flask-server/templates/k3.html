@@ -6,7 +6,7 @@
 {% block content %}
 
 <link rel="stylesheet" href="{{ url_for('static', filename='css/lb15.css') }}?v=20261130-nibp-scale">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/k3.css') }}?v=20261130-nibp-scale">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/k3.css') }}?v=20261207-k3-controls">
 
 <div class="lb15-page k3-page" id="lb15-page">
     <button class="lb15-fullscreen-toggle" id="lb15-fullscreen-toggle"
@@ -850,10 +850,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
 <!-- AUDIO UND EKG ZUERST INITIALISIEREN -->
 <script src="{{ url_for('static', filename='js/session.js') }}"></script>
-<script src="{{ url_for('static', filename='js/audio.js') }}"></script>
+<script src="{{ url_for('static', filename='js/audio.js') }}?v=20261207-nibp-sound"></script>
 <script src="{{ url_for('static', filename='js/ecg.js') }}"></script>
 
 <!-- MONITOR-JAVASCRIPT ZULETZT -->
-<script src="{{ url_for('static', filename='js/lb15.js') }}?v=20261130-nibp-scale"></script>
+<script src="{{ url_for('static', filename='js/lb15.js') }}?v=20261207-nibp-sound"></script>
 <script src="{{ url_for('static', filename='js/k3.js') }}?v=20261130-nibp-scale"></script>
 {% endblock %}

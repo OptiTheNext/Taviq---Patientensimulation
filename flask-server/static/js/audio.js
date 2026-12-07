@@ -77,6 +77,11 @@
     let activeOscillators = new Set();
     let chargeReadyOscillators = new Set();
     let pagerOscillators = new Set();
+    let nibpSoundNodes = new Set();
+    let nibpSoundPhase = null;
+    let nibpSoundNeedsClick = false;
+    let nibpContinuousSoundActive = false;
+    let nibpNoiseBuffer = null;
 
     let alarmTimer = null;
     let alarmSecondToneTimer = null;
@@ -182,6 +187,7 @@
                 }
 
                 resumeRequestedAlarm();
+                resumeRequestedNIBPSound();
             }
 
         } catch (error) {
@@ -323,6 +329,173 @@
 
         oscillator.start(now);
         oscillator.stop(now + duration + 0.01);
+    }
+
+
+    // =====================================
+    // NIBP-MANSCHETTENSOUND
+    // =====================================
+
+    function getNIBPNoiseBuffer() {
+        if (nibpNoiseBuffer) return nibpNoiseBuffer;
+
+        const frameCount = audioContext.sampleRate * 2;
+        nibpNoiseBuffer = audioContext.createBuffer(
+            1,
+            frameCount,
+            audioContext.sampleRate
+        );
+        const channel = nibpNoiseBuffer.getChannelData(0);
+
+        for (let index = 0; index < frameCount; index += 1) {
+            channel[index] = Math.random() * 2 - 1;
+        }
+
+        return nibpNoiseBuffer;
+    }
+
+    function trackNIBPSound(source, gain, filters = []) {
+        const soundNode = { source, gain, filters };
+        nibpSoundNodes.add(soundNode);
+
+        source.onended = () => {
+            nibpSoundNodes.delete(soundNode);
+            source.disconnect();
+            gain.disconnect();
+            filters.forEach(filter => filter.disconnect());
+        };
+    }
+
+    function stopNIBPSoundPlayback() {
+        if (!audioContext) return;
+
+        const now = audioContext.currentTime;
+        nibpSoundNodes.forEach(({ source, gain }) => {
+            gain.gain.cancelScheduledValues(now);
+            gain.gain.setTargetAtTime(0, now, 0.012);
+
+            try {
+                source.stop(now + 0.06);
+            } catch (error) {}
+        });
+        nibpSoundNodes.clear();
+        nibpContinuousSoundActive = false;
+    }
+
+    function playNIBPClick() {
+        if (!canPlayAudio()) return;
+
+        const source = audioContext.createBufferSource();
+        const filter = audioContext.createBiquadFilter();
+        const gain = audioContext.createGain();
+        const now = audioContext.currentTime;
+
+        filter.type = "bandpass";
+        filter.frequency.setValueAtTime(2600, now);
+        filter.Q.setValueAtTime(0.8, now);
+        gain.gain.setValueAtTime(0.035, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+
+        source.buffer = getNIBPNoiseBuffer();
+        source.connect(filter);
+        filter.connect(gain);
+        gain.connect(masterGain);
+        trackNIBPSound(source, gain, [filter]);
+        source.start(now);
+        source.stop(now + 0.04);
+    }
+
+    function playNIBPMotor() {
+        if (!canPlayAudio()) return;
+
+        const now = audioContext.currentTime;
+        [
+            { frequency: 92, type: "sawtooth", volume: 0.045 },
+            { frequency: 184, type: "triangle", volume: 0.018 }
+        ].forEach(({ frequency, type, volume }) => {
+            const source = audioContext.createOscillator();
+            const filter = audioContext.createBiquadFilter();
+            const gain = audioContext.createGain();
+
+            source.type = type;
+            source.frequency.setValueAtTime(frequency, now);
+            filter.type = "lowpass";
+            filter.frequency.setValueAtTime(520, now);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(volume, now + 0.12);
+
+            source.connect(filter);
+            filter.connect(gain);
+            gain.connect(masterGain);
+            trackNIBPSound(source, gain, [filter]);
+            source.start(now);
+        });
+
+        nibpContinuousSoundActive = true;
+    }
+
+    function playNIBPHiss() {
+        if (!canPlayAudio()) return;
+
+        const source = audioContext.createBufferSource();
+        const highPass = audioContext.createBiquadFilter();
+        const lowPass = audioContext.createBiquadFilter();
+        const gain = audioContext.createGain();
+        const now = audioContext.currentTime;
+
+        source.buffer = getNIBPNoiseBuffer();
+        source.loop = true;
+        highPass.type = "highpass";
+        highPass.frequency.setValueAtTime(480, now);
+        lowPass.type = "lowpass";
+        lowPass.frequency.setValueAtTime(3400, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.045, now + 0.35);
+
+        source.connect(highPass);
+        highPass.connect(lowPass);
+        lowPass.connect(gain);
+        gain.connect(masterGain);
+        trackNIBPSound(source, gain, [highPass, lowPass]);
+        source.start(now);
+        nibpContinuousSoundActive = true;
+    }
+
+    function resumeRequestedNIBPSound() {
+        if (
+            !nibpSoundPhase ||
+            nibpContinuousSoundActive ||
+            !canPlayAudio()
+        ) {
+            return;
+        }
+
+        if (nibpSoundNeedsClick) {
+            playNIBPClick();
+            nibpSoundNeedsClick = false;
+        }
+
+        if (nibpSoundPhase === "inflating") {
+            playNIBPMotor();
+        } else if (nibpSoundPhase === "deflating") {
+            playNIBPHiss();
+        }
+    }
+
+    function setNIBPSoundPhase(phase) {
+        stopNIBPSoundPlayback();
+        nibpSoundPhase = phase;
+        nibpSoundNeedsClick = Boolean(phase);
+        resumeRequestedNIBPSound();
+    }
+
+    function stopNIBPSound() {
+        const shouldClick = Boolean(nibpSoundPhase) && canPlayAudio();
+        stopNIBPSoundPlayback();
+        nibpSoundPhase = null;
+        nibpSoundNeedsClick = false;
+
+        if (shouldClick) playNIBPClick();
     }
 
 
@@ -1047,6 +1220,7 @@
 
         stopCharging();
         stopChargeReadyAlarm();
+        stopNIBPSoundPlayback();
         // Wiedergabe pausieren, aber den aktiven Alarmwunsch behalten.
         pauseAlarmPlayback();
 
@@ -1069,6 +1243,8 @@
     function stopAllAudio() {
 
         stopMonitorAudio();
+        nibpSoundPhase = null;
+        nibpSoundNeedsClick = false;
         stopPagerAlarm();
     }
 
@@ -1098,6 +1274,7 @@
             lastPulseTime = 0;
             lastQRSTime = 0;
             resumeRequestedAlarm();
+            resumeRequestedNIBPSound();
         }
     }
 
@@ -1112,10 +1289,13 @@
 
         if (!monitorOn) {
             stopMonitorAudio();
+            nibpSoundPhase = null;
+            nibpSoundNeedsClick = false;
         } else {
             lastPulseTime = 0;
             lastQRSTime = 0;
             resumeRequestedAlarm();
+            resumeRequestedNIBPSound();
         }
     }
 
@@ -1163,6 +1343,7 @@
                 // Auch dann prüfen, wenn der Browser den Context selbstständig
                 // wieder aktiviert hat oder er bereits weiterlief.
                 resumeRequestedAlarm();
+                resumeRequestedNIBPSound();
             }
         }
     );
@@ -1265,6 +1446,9 @@
         stopChargeReadyAlarm,
 
         setMonitorOn,
+        startNIBPInflation: () => setNIBPSoundPhase("inflating"),
+        startNIBPDeflation: () => setNIBPSoundPhase("deflating"),
+        stopNIBP: stopNIBPSound,
 
         // NEU
         setMonitorAudioEnabled,

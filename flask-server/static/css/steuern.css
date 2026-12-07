@@ -1853,78 +1853,74 @@ body:has(.simulation-container) {
 .pacer-threshold-control strong{min-width:70px}
 
 
-/* MONITOR-VERBINDUNGSSTATUS / SICHERE ROLLENRESERVIERUNG */
-.monitor-connection-panel {
-    display: flex; align-items: center; justify-content: space-between; gap: 16px;
-    margin: 14px 0 18px; padding: 12px 16px; background: #f5faf6;
-    border: 1px solid #d9e0e7; border-radius: 6px;
-}
-.monitor-connection-copy { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.monitor-connection-copy strong { font-size: 14px; color: #263442; }
-.monitor-connection-copy span { font-size: 14px; font-weight: 650; color: #269b58; }
-.monitor-connection-copy small { font-size: 12px; color: #707b86; }
-.monitor-connection-panel.is-disconnected { background: #fff8ed; }
-.monitor-connection-panel.is-disconnected .monitor-connection-copy span { color: #a96700; }
-.monitor-connection-panel.is-reserved { background: #f8fafc; }
-.monitor-connection-panel.is-reserved .monitor-connection-copy span { color: #475569; }
-#releaseMonitorButton { border: 1px solid #b45309; border-radius: 5px; padding: 9px 12px;
-    background: #fff; color: #9a3412; font-weight: 650; cursor: pointer; }
-#releaseMonitorButton:disabled { opacity: .45; cursor: not-allowed; }
-@media (max-width: 640px) {
-    .monitor-connection-panel { align-items: stretch; flex-direction: column; }
-    #releaseMonitorButton { width: 100%; }
-}
-
-
-/* Monitorstatus: Freigabe ist direkt in den Status integriert. */
-.monitor-connection-copy .monitor-status-action {
-    align-self: flex-start;
-    display: inline-flex;
+/* Kompakter, hervorgehobener Monitorstatus oben rechts in der Laufzeitleiste. */
+#monitorConnectionPanel {
+    display: flex;
     align-items: center;
-    min-height: 26px;
+    align-self: flex-start;
+    flex: 0 1 auto;
+    width: fit-content;
+    max-width: 100%;
+    min-width: 0;
+    margin: 0 0 0 auto;
     padding: 0;
     border: 0;
     background: transparent;
-    color: #269b58;
+    box-shadow: none;
+    flex-wrap: wrap;
+    gap: 3px 7px;
+}
+#monitorConnectionPanel strong {
+    color: var(--taviq-muted);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+#monitorConnectionPanel small {
+    flex-basis: 100%;
+    margin: 2px 2px 1px;
+    color: var(--taviq-muted);
+    font-size: 12px;
+    line-height: 1.4;
+}
+#monitorConnectionPanel .monitor-status-action {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--taviq-success);
     font: inherit;
-    font-size: 14px;
+    font-size: 12px;
     font-weight: 700;
     text-align: left;
+    line-height: 1.35;
 }
-.monitor-connection-copy .monitor-status-action:disabled {
+#monitorConnectionPanel .monitor-status-action:disabled {
     opacity: 1;
     cursor: default;
 }
-.monitor-connection-panel.is-disconnected .monitor-status-action:not(:disabled) {
-    margin: 1px 0;
-    padding: 6px 10px;
-    border: 1px solid #c77b21;
-    border-radius: 5px;
-    background: #fff8ed;
-    color: #98540b;
+#monitorConnectionPanel.is-reserved .monitor-status-action {
+    color: var(--taviq-muted);
+}
+#monitorConnectionPanel.is-disconnected small {
+    color: var(--taviq-warning);
+}
+#monitorConnectionPanel.is-disconnected .monitor-status-action:not(:disabled) {
+    color: var(--taviq-warning);
     cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 2px;
 }
-.monitor-connection-panel.is-disconnected .monitor-status-action:not(:disabled):hover {
-    background: #ffefd8;
+#monitorConnectionPanel.is-disconnected .monitor-status-action:not(:disabled):hover {
+    color: var(--taviq-text);
 }
-.monitor-connection-copy .monitor-status-action:focus-visible {
+#monitorConnectionPanel .monitor-status-action:focus-visible {
     outline: 2px solid #3978ad;
     outline-offset: 3px;
-}
-.monitor-connection-panel.is-reserved .monitor-status-action { color: #64748b; }
-@media (max-width: 640px) {
-    .monitor-connection-copy .monitor-status-action { max-width: 100%; }
-}
-
-#releaseMonitorButton.monitor-status-action:disabled { opacity: 1 !important; }
-#releaseMonitorButton.monitor-status-action:not(:disabled) {
-    border: 1px solid #c77b21 !important;
-    background: #fff8ed !important;
-    color: #98540b !important;
-    padding: 6px 10px !important;
-}
-#releaseMonitorButton.monitor-status-action:not(:disabled):hover {
-    background: #ffefd8 !important;
 }
 
 

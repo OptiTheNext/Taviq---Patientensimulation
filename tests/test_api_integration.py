@@ -22,6 +22,33 @@ def test_main_pages_render_successfully(client):
         assert response.data
 
 
+def test_instructor_page_renders_monitor_status_target(client, session_factory):
+    session = session_factory()
+
+    response = client.get(f"/steuern/{session['id']}")
+
+    assert response.status_code == 200
+    html = response.get_data(as_text=True)
+    assert 'id="monitorConnectionPanel"' in html
+    assert 'id="monitorConnectionState"' in html
+    assert 'id="monitorConnectionDetail"' in html
+    runtime_start = html.index('<div class="runtime-panel">')
+    vital_section = html.index("<!-- VITALWERTE -->", runtime_start)
+    runtime_end = html.rfind("</div>", runtime_start, vital_section)
+    status_position = html.index(
+        'id="monitorConnectionPanel"', runtime_start, vital_section
+    )
+    assert runtime_start < status_position < runtime_end
+    assert '<section class="monitor-connection-panel"' not in html
+
+
+def test_generic_instructor_page_omits_session_monitor_status(client):
+    response = client.get("/steuern")
+
+    assert response.status_code == 200
+    assert 'id="monitorConnectionPanel"' not in response.get_data(as_text=True)
+
+
 def test_legacy_monitor_routes_are_removed(client):
     for path in (
         "/simulieren/lp15",
@@ -524,6 +551,60 @@ def test_heartbeat_and_leave_require_valid_role_token(
     )
     assert repeated_leave.status_code == 200
     assert repeated_leave.get_json()["released"] is False
+
+
+def test_instructor_leave_releases_monitor_when_requested(
+    client, session_factory, join_factory
+):
+    session = session_factory()
+    session_id = session["id"]
+    instructor_token = join_factory(session_id, "instructor")
+    join_factory(session_id, "monitor")
+
+    response = client.post(
+        f"/api/sessions/{session_id}/leave",
+        json={
+            "role": "instructor",
+            "token": instructor_token,
+            "release_monitor": True,
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.get_json() == {
+        "success": True,
+        "released": True,
+        "monitor_released": True,
+    }
+
+    monitor_rejoin = client.post(
+        f"/api/sessions/{session_id}/join",
+        json={"role": "monitor"},
+    )
+    assert monitor_rejoin.status_code == 200
+
+
+def test_instructor_leave_keeps_monitor_reserved_by_default(
+    client, session_factory, join_factory
+):
+    session = session_factory()
+    session_id = session["id"]
+    instructor_token = join_factory(session_id, "instructor")
+    join_factory(session_id, "monitor")
+
+    response = client.post(
+        f"/api/sessions/{session_id}/leave",
+        json={"role": "instructor", "token": instructor_token},
+    )
+
+    assert response.status_code == 200
+    assert response.get_json() == {"success": True, "released": True}
+
+    monitor_rejoin = client.post(
+        f"/api/sessions/{session_id}/join",
+        json={"role": "monitor"},
+    )
+    assert monitor_rejoin.status_code == 409
 
 
 def test_session_cannot_be_deleted_while_both_roles_are_reserved(
