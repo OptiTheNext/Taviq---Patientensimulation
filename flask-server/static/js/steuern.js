@@ -692,6 +692,7 @@ function applyPersistedSimulationState(state) {
         button.classList.toggle("connected", connected);
         button.classList.toggle("disconnected", !connected);
         button.title = connected ? connectedTitle : disconnectedTitle;
+        button.setAttribute("aria-label", button.title);
     };
 
     setConnectionButton(
@@ -764,6 +765,8 @@ function applyPersistedSimulationState(state) {
             updateEyeButton(button, curveVisibility[key], curveLabels[key] || key);
         });
     }
+
+    updateAllMonitorPreviews();
 
     if (typeof state.paused === "boolean") {
         simulationPaused = state.paused;
@@ -935,6 +938,7 @@ function flushPendingHardwareState() {
         }
     }
     refreshIcons();
+    updateMonitorPreview("spo2");
 
     const sent = sendSimulationData("Vorgemerkte Sensoränderungen übertragen.", true, response => {
         if (response && response.success) {
@@ -1176,6 +1180,7 @@ document.querySelectorAll(".eye-button[data-visibility]").forEach(button => {
             curveVisibility[curve] = newVisibility;
         });
 
+        updateAllMonitorPreviews();
         updateEyeButton(
             button,
             newVisibility,
@@ -1218,6 +1223,7 @@ document.querySelectorAll(".eye-button[data-curve]").forEach(button => {
 
         curveVisibility[key] = !curveVisibility[key];
 
+        updateAllMonitorPreviews();
         updateEyeButton(
             button,
             curveVisibility[key],
@@ -1387,6 +1393,55 @@ function updateVitalDisplay(key) {
                 : vital.target;
         }
     }
+
+    updateMonitorPreview(key);
+}
+
+function updateMonitorPreview(key) {
+    const element = document.getElementById(
+        `monitor${key.charAt(0).toUpperCase()}${key.slice(1)}Value`
+    );
+    const vital = vitals[key];
+    if (!element || !vital) return;
+
+    const visible = {
+        hr: vitalVisibility.hr || curveVisibility.ecg || curveVisibility.spo2,
+        bp: vitalVisibility.bp || curveVisibility.art,
+        af: vitalVisibility.af || curveVisibility.resp,
+        co2: vitalVisibility.co2 || curveVisibility.co2,
+        spo2:
+            vitalVisibility.spo2 && spo2SensorConnected
+    }[key];
+
+    if (!visible) {
+        element.textContent = window.TaviqI18n
+            ? window.TaviqI18n.t("ausgeblendet")
+            : "ausgeblendet";
+        return;
+    }
+
+    const transitioning = vitalTransition !== null;
+    if (key === "bp") {
+        const systolic = transitioning ? vital.current : vital.target;
+        const diastolic = transitioning
+            ? vital.currentSecondary
+            : vital.targetSecondary;
+        element.textContent = `${systolic}/${diastolic} mmHg`;
+        return;
+    }
+
+    const value = transitioning ? vital.current : vital.target;
+    const units = {
+        hr: "bpm",
+        af: "/min",
+        co2: "mmHg",
+        spo2: "%"
+    };
+    element.textContent = `${Math.round(value)} ${units[key]}`;
+}
+
+function updateAllMonitorPreviews() {
+    Object.keys(vitals).forEach(updateMonitorPreview);
 }
 
 
@@ -2146,6 +2201,7 @@ if (spo2SensorButton) {
     spo2SensorButton.addEventListener("click", () => {
 
         spo2SensorConnected = !spo2SensorConnected;
+        updateMonitorPreview("spo2");
 
         if (spo2SensorConnected) {
 
@@ -2153,6 +2209,7 @@ if (spo2SensorButton) {
             spo2SensorButton.classList.remove("disconnected");
             spo2SensorButton.classList.add("connected");
             spo2SensorButton.title = "SpO₂-Sensor angeschlossen";
+            spo2SensorButton.setAttribute("aria-label", spo2SensorButton.title);
             if (window.lucide) window.lucide.createIcons();
 
             showToast("SpO₂-Sensor angeschlossen.");
@@ -2164,6 +2221,7 @@ if (spo2SensorButton) {
             spo2SensorButton.classList.add("disconnected");
             spo2SensorButton.classList.remove("connected");
             spo2SensorButton.title = "SpO₂-Sensor nicht angeschlossen";
+            spo2SensorButton.setAttribute("aria-label", spo2SensorButton.title);
             if (window.lucide) window.lucide.createIcons();
 
             showToast("SpO₂-Sensor getrennt.");
@@ -3200,7 +3258,7 @@ if (endSimulationButton) {
             "simulation_end",
             response => {
 
-                if (!response?.success) {
+                if (!response?.success || !response.url) {
 
                     endSimulationButton.disabled = false;
 
@@ -3215,12 +3273,7 @@ if (endSimulationButton) {
                     return;
                 }
 
-                endSimulationButton.textContent =
-                    "Warte auf Bestätigung des Teilnehmers";
-
-                showToast(
-                    "Beendigungsanfrage an den Monitor gesendet."
-                );
+                window.location.assign(response.url);
             }
         );
     });
@@ -3595,14 +3648,14 @@ document.getElementById("resusApplyButton")
                 stateButton.disabled = true;
                 stateButton.setAttribute("aria-label", "Monitor verbunden");
             } else {
-                stateLabel.textContent = "Verbindung unterbrochen · Rolle freigeben";
+                stateLabel.textContent = "Getrennt · freigeben";
                 detail.textContent = `Letzter Kontakt vor ${data.age} Sekunden. Tippen, um die reservierte Monitorrolle freizugeben.`;
                 detail.hidden = false;
                 stateButton.disabled = releaseInProgress;
                 stateButton.setAttribute("aria-label", "Monitorrolle freigeben");
             }
         } catch (error) {
-            stateLabel.textContent = "Status momentan nicht abrufbar";
+            stateLabel.textContent = "Status nicht verfügbar";
             detail.textContent = error.message;
             detail.hidden = false;
             stateButton.disabled = true;

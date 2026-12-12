@@ -432,5 +432,5 @@
     .k3-page .k3-lower-hardware { padding:5px; }
     .k3-page .k3-lower-controls .lb15-button { height:100%; min-height:0; font-size:clamp(8px,5.5cqi,10px); }
     .k3-page .dial-hint { font-size:6px; }
-    .k3-page .lb15-fullscreen-toggle { z-index:20; }
+    .k3-page .lb15-fullscreen-toggle { z-index:10002; }
 }
