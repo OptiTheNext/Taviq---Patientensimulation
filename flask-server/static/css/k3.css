@@ -424,5 +424,5 @@
     .k3-page .k3-big-shock { height:42px; min-height:42px; width:46px; flex-basis:42px; }
     .k3-page .lb15-dial-area { width:clamp(68px,56%,100px); }
     .k3-page .dial-hint { font-size:6px; }
-    .k3-page .lb15-fullscreen-toggle { z-index:20; }
+    .k3-page .lb15-fullscreen-toggle { z-index:10002; }
 }

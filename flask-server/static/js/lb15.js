@@ -1225,6 +1225,8 @@ function updateNIBDDisplay() {
         if (visibility.curves) {
             applyCurveVisibility(visibility.curves);
         }
+
+        evaluateLimitAlarms();
     }
 
     applyCurveVisibility(curveVisibility);
@@ -2037,6 +2039,8 @@ function showAlarmNotice(message, duration = 3000) {
 
             {
                 id: "HR_HIGH",
+                curveVisible:
+                    curveVisibility.ecg || curveVisibility.spo2,
                 value: vitalValues.HR,
                 limit: settings.HR.upper,
                 condition: vitalValues.HR > settings.HR.upper,
@@ -2046,6 +2050,8 @@ function showAlarmNotice(message, duration = 3000) {
 
             {
                 id: "HR_LOW",
+                curveVisible:
+                    curveVisibility.ecg || curveVisibility.spo2,
                 value: vitalValues.HR,
                 limit: settings.HR.lower,
                 condition: vitalValues.HR < settings.HR.lower,
@@ -2055,6 +2061,7 @@ function showAlarmNotice(message, duration = 3000) {
 
             {
                 id: "SPO2_HIGH",
+                curveVisible: curveVisibility.spo2,
                 value: vitalValues.SpO2,
                 limit: settings.SpO2.upper,
                 condition: vitalValues.SpO2 > settings.SpO2.upper,
@@ -2064,6 +2071,7 @@ function showAlarmNotice(message, duration = 3000) {
 
             {
                 id: "SPO2_LOW",
+                curveVisible: curveVisibility.spo2,
                 value: vitalValues.SpO2,
                 limit: settings.SpO2.lower,
                 condition: vitalValues.SpO2 < settings.SpO2.lower,
@@ -2073,6 +2081,7 @@ function showAlarmNotice(message, duration = 3000) {
 
             {
                 id: "CO2_HIGH",
+                curveVisible: curveVisibility.co2,
                 value: vitalValues.CO2,
                 limit: settings.CO2.upper,
                 condition: vitalValues.CO2 > settings.CO2.upper,
@@ -2082,6 +2091,7 @@ function showAlarmNotice(message, duration = 3000) {
 
             {
                 id: "CO2_LOW",
+                curveVisible: curveVisibility.co2,
                 value: vitalValues.CO2,
                 limit: settings.CO2.lower,
                 condition: vitalValues.CO2 < settings.CO2.lower,
@@ -2091,6 +2101,7 @@ function showAlarmNotice(message, duration = 3000) {
 
             {
                 id: "NIBP_HIGH",
+                curveVisible: curveVisibility.rr,
                 value: vitalValues.NIBP.systolic,
                 limit: settings.NIBP.upper,
                 condition: vitalValues.NIBP.systolic > settings.NIBP.upper,
@@ -2100,6 +2111,7 @@ function showAlarmNotice(message, duration = 3000) {
 
             {
                 id: "NIBP_LOW",
+                curveVisible: curveVisibility.rr,
                 value: vitalValues.NIBP.systolic,
                 limit: settings.NIBP.lower,
                 condition: vitalValues.NIBP.systolic < settings.NIBP.lower,
@@ -2116,7 +2128,7 @@ function showAlarmNotice(message, duration = 3000) {
                 Number.isFinite(check.limit);
 
             const isActive =
-                validValue && check.condition;
+                check.curveVisible && validValue && check.condition;
 
             const previousState =
                 alarmStates[check.id];

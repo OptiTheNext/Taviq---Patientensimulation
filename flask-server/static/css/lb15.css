@@ -2492,7 +2492,7 @@ body:has(.lb15-page) main.container {
     position: fixed;
     right: 12px;
     bottom: 12px;
-    z-index: 9999;
+    z-index: 10002;
     display: grid;
     place-items: center;
     width: 34px;
@@ -2508,6 +2508,15 @@ body:has(.lb15-page) main.container {
     transition: opacity .18s ease, background .18s ease, border-color .18s ease;
     -webkit-tap-highlight-color: transparent;
 }
+
+.lb15-page:has(.pager-screen.pager-visible) .lb15-fullscreen-toggle,
+.lb15-page:has(.pager-screen[style*="display: flex"]) .lb15-fullscreen-toggle {
+    top: max(12px, env(safe-area-inset-top));
+    right: max(12px, env(safe-area-inset-right));
+    bottom: auto;
+    opacity: .95;
+}
+
 .lb15-fullscreen-toggle:hover,
 .lb15-fullscreen-toggle:focus-visible {
     opacity: 1;
@@ -2669,12 +2678,12 @@ body:has(.lb15-page) main.container {
     }
     .lb15-fullscreen-toggle {
         z-index: 10002;
-        right: 7px;
-        bottom: 7px;
+        right: max(7px, env(safe-area-inset-right));
+        bottom: max(7px, env(safe-area-inset-bottom));
         width: 44px;
         height: 44px;
         font-size: 20px;
-        opacity: .48;
+        opacity: .9;
     }
 }
 @media (max-width: 380px) {
