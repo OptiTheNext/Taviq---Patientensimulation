@@ -2703,8 +2703,20 @@ if (sendButton) {
 
 if (backButton) {
 
-    backButton.addEventListener("click", () => {
-        window.history.back();
+    backButton.addEventListener("click", async () => {
+        backButton.disabled = true;
+
+        try {
+            if (typeof window.TaviqSession?.leave === "function") {
+                await window.TaviqSession.leave({ release_monitor: true });
+            }
+
+            window.history.back();
+        } catch (error) {
+            console.error("Sitzung konnte beim Verlassen nicht freigegeben werden:", error);
+            window.alert(error.message);
+            backButton.disabled = false;
+        }
     });
 }
 
@@ -3592,9 +3604,16 @@ document.getElementById("resusApplyButton")
     const stateButton = document.getElementById("releaseMonitorButton");
     const stateLabel = document.getElementById("monitorConnectionState");
     const detail = document.getElementById("monitorConnectionDetail");
+    if (!stateButton || !stateLabel || !detail) {
+        console.error("Monitorstatus kann nicht angezeigt werden: erforderliche Elemente fehlen.");
+        return;
+    }
+
     const token = sessionStorage.getItem(`simulation:${config.id}:token`);
     if (!token) {
-        stateLabel.textContent = "Status nicht verfügbar";
+        stateLabel.textContent = "Dozentenverbindung nicht verfügbar";
+        detail.textContent = "Bitte Sitzung neu laden.";
+        detail.hidden = false;
         stateButton.disabled = true;
         return;
     }
@@ -3619,24 +3638,26 @@ document.getElementById("resusApplyButton")
             panel.classList.toggle("is-reserved", !data.reserved);
 
             if (!data.reserved) {
-                stateLabel.textContent = "Nicht angemeldet";
-                detail.textContent = "Ein Tablet kann der Simulation beitreten.";
+                stateLabel.textContent = "Kein Monitor angemeldet";
+                detail.hidden = true;
                 stateButton.disabled = true;
                 stateButton.setAttribute("aria-label", "Kein Monitor angemeldet");
             } else if (data.connected) {
                 stateLabel.textContent = "Verbunden";
-                detail.textContent = "Monitor aktiv – die Rolle ist exklusiv belegt.";
+                detail.hidden = true;
                 stateButton.disabled = true;
                 stateButton.setAttribute("aria-label", "Monitor verbunden");
             } else {
                 stateLabel.textContent = "Getrennt · freigeben";
                 detail.textContent = `Letzter Kontakt vor ${data.age} Sekunden. Tippen, um die reservierte Monitorrolle freizugeben.`;
+                detail.hidden = false;
                 stateButton.disabled = releaseInProgress;
                 stateButton.setAttribute("aria-label", "Monitorrolle freigeben");
             }
         } catch (error) {
             stateLabel.textContent = "Status nicht verfügbar";
             detail.textContent = error.message;
+            detail.hidden = false;
             stateButton.disabled = true;
         }
     }

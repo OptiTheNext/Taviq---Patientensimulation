@@ -1164,8 +1164,8 @@ def session_heartbeat(session_id):
 def leave_session(session_id):
     """Gibt eine Rolle nur für das passende Sitzungstoken frei.
 
-    Der Endpunkt ist absichtlich idempotent, da sowohl der explizite
-    Abmeldebutton als auch pagehide/sendBeacon ihn aufrufen können.
+    Ein expliziter Instructor-Ausstieg kann zusätzlich die Monitorrolle
+    freigeben. Der Endpunkt ist absichtlich idempotent.
     """
     data = request.get_json(silent=True) or {}
 
@@ -1177,6 +1177,8 @@ def leave_session(session_id):
 
     disconnected_sids = []
     released = False
+    release_monitor = role == "instructor" and data.get("release_monitor") is True
+    monitor_released = False
 
     with sessions_lock:
         session = sessions.get(session_id)
@@ -1205,11 +1207,20 @@ def leave_session(session_id):
 
             session["roles"][role] = None
             released = True
+            tokens_to_disconnect = {role: token}
+
+            if release_monitor:
+                monitor_connection = session["roles"].get("monitor")
+                if monitor_connection:
+                    session["roles"]["monitor"] = None
+                    tokens_to_disconnect["monitor"] = monitor_connection.get("token")
+                    monitor_released = True
 
             for sid, client in list(socket_clients.items()):
+                client_role = client.get("role")
                 if (client.get("session_id") == session_id
-                        and client.get("role") == role
-                        and client.get("token") == token):
+                        and client_role in tokens_to_disconnect
+                        and client.get("token") == tokens_to_disconnect[client_role]):
                     socket_clients.pop(sid, None)
                     disconnected_sids.append(sid)
 
@@ -1220,7 +1231,10 @@ def leave_session(session_id):
         socketio.emit("sessions_changed")
         print(f"Sitzungsrolle regulär verlassen: {session_id} / {role}")
 
-    return jsonify({"success": True, "released": released})
+    result = {"success": True, "released": released}
+    if release_monitor:
+        result["monitor_released"] = monitor_released
+    return jsonify(result)
 
 
 # =========================================

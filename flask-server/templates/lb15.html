@@ -901,9 +901,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
 <!-- AUDIO UND EKG ZUERST INITIALISIEREN -->
 <script src="{{ url_for('static', filename='js/session.js') }}"></script>
-<script src="{{ url_for('static', filename='js/audio.js') }}"></script>
+<script src="{{ url_for('static', filename='js/audio.js') }}?v=20261207-nibp-sound"></script>
 <script src="{{ url_for('static', filename='js/ecg.js') }}"></script>
 
 <!-- MONITOR-JAVASCRIPT ZULETZT -->
-<script src="{{ url_for('static', filename='js/lb15.js') }}"></script>
+<script src="{{ url_for('static', filename='js/lb15.js') }}?v=20261207-nibp-sound"></script>
 {% endblock %}

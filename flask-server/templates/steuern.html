@@ -4,7 +4,7 @@
 {% block title %}Simulation steuern{% endblock %}
 
 {% block styles %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/steuern.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/steuern.css') }}?v=20261207-instructor-status-inline">
 {% endblock %}
 
 {% block content %}
@@ -60,17 +60,19 @@
         <div class="runtime-metric runtime-clock-metric">
             <span class="panel-label">Lokale Uhrzeit</span>
             <strong id="localTime">--:--:--</strong>
-            <section class="monitor-connection-panel" id="monitorConnectionPanel"
-                     aria-label="Verbindungsstatus des Patientenmonitors" aria-live="polite">
-                <div class="monitor-connection-copy">
-                    <strong>Monitor</strong>
-                    <button type="button" class="monitor-status-action"
-                            id="releaseMonitorButton" disabled>
-                        <span id="monitorConnectionState">Wird geprüft</span>
-                    </button>
-                    <small id="monitorConnectionDetail">Status der Sitzung wird abgerufen.</small>
-                </div>
-            </section>
+            {% if session_id and session_role == "instructor" %}
+            <div class="monitor-connection-panel monitor-connection-copy"
+                 id="monitorConnectionPanel"
+                 role="group" aria-label="Verbindungsstatus des Patientenmonitors"
+                 aria-live="polite">
+                <strong>Monitor</strong>
+                <button type="button" class="monitor-status-action"
+                        id="releaseMonitorButton" disabled>
+                    <span id="monitorConnectionState">Wird geprüft</span>
+                </button>
+                <small id="monitorConnectionDetail" hidden></small>
+            </div>
+            {% endif %}
         </div>
     </div>
 
@@ -868,6 +870,6 @@
     };
 </script>
 
-<script src="{{ url_for('static', filename='js/session.js') }}"></script>
-<script src="{{ url_for('static', filename='js/steuern.js') }}"></script>
+<script src="{{ url_for('static', filename='js/session.js') }}?v=20261207-instructor-leave"></script>
+<script src="{{ url_for('static', filename='js/steuern.js') }}?v=20261207-instructor-leave"></script>
 {% endblock %}
