@@ -33,6 +33,36 @@ app = Flask(
     static_folder=str(TAVIQ_SERVER_DIR / "static"),
 )
 app.config["SECRET_KEY"] = "patientensimulation-local-secret"
+
+
+def load_translation_catalogs():
+    catalogs = {}
+    for language in ("en", "de"):
+        locale_path = TAVIQ_SERVER_DIR / "static" / "locales" / f"{language}.json"
+        with locale_path.open(encoding="utf-8") as locale_file:
+            catalogs[language] = json.load(locale_file)
+
+    if catalogs["en"].keys() != catalogs["de"].keys():
+        raise RuntimeError("Translation catalogs must contain the same keys.")
+    return catalogs
+
+
+TAVIQ_TRANSLATIONS = load_translation_catalogs()
+
+
+@app.route("/locales.js")
+def taviq_i18n_data():
+    payload = json.dumps(
+        {"locales": TAVIQ_TRANSLATIONS},
+        ensure_ascii=False,
+    )
+    return app.response_class(
+        f"window.TaviqI18nData = {payload};\n",
+        mimetype="application/javascript",
+        headers={"Cache-Control": "no-store"},
+    )
+
+
 if getattr(sys, "frozen", False):
     executable_dir = Path(sys.executable).resolve().parent
     if sys.platform == "darwin":
@@ -1094,11 +1124,17 @@ def release_monitor(session_id):
     with sessions_lock:
         session = sessions.get(session_id)
         if not session:
-            return jsonify({"error": "Sitzung nicht gefunden."}), 404
+            return jsonify({
+                "error": "Sitzung nicht gefunden.",
+                "error_code": "session_not_found",
+            }), 404
 
         instructor = session["roles"].get("instructor")
         if not instructor or instructor.get("token") != token:
-            return jsonify({"error": "Dozentenverbindung nicht gültig."}), 403
+            return jsonify({
+                "error": "Dozentenverbindung nicht gültig.",
+                "error_code": "instructor_connection_invalid",
+            }), 403
 
         monitor = session["roles"].get("monitor")
         if not monitor:
@@ -1107,7 +1143,8 @@ def release_monitor(session_id):
         age = max(0, current_time() - monitor.get("last_seen", 0))
         if age <= ROLE_TIMEOUT:
             return jsonify({
-                "error": "Der Monitor ist noch verbunden. Eine Freigabe ist erst nach Verbindungsverlust möglich."
+                "error": "Der Monitor ist noch verbunden. Eine Freigabe ist erst nach Verbindungsverlust möglich.",
+                "error_code": "monitor_still_connected",
             }), 409
 
         session["roles"]["monitor"] = None
@@ -1542,11 +1579,32 @@ def handle_participant_action(data):
     title = str(data.get("title", "")).strip()[:120]
     category = str(data.get("category", "Helferhandlung")).strip()[:60]
     note = str(data.get("note", "")).strip()[:500]
+    title_key = data.get("titleKey")
+    title_params = data.get("titleParams", {})
+    category_key = data.get("categoryKey")
 
     if not title:
         return {
             "success": False,
             "error": "Aktion ohne Bezeichnung."
+        }
+    if title_key is not None and (
+        not isinstance(title_key, str)
+        or title_key not in TAVIQ_TRANSLATIONS["de"]
+        or not isinstance(title_params, dict)
+        or any(not isinstance(value, (str, int, float)) for value in title_params.values())
+    ):
+        return {
+            "success": False,
+            "error": "Ungültiger Übersetzungsschlüssel für die Aktion."
+        }
+    if category_key is not None and (
+        not isinstance(category_key, str)
+        or category_key not in TAVIQ_TRANSLATIONS["de"]
+    ):
+        return {
+            "success": False,
+            "error": "Ungültiger Übersetzungsschlüssel für die Kategorie."
         }
 
     with sessions_lock:
@@ -1575,6 +1633,11 @@ def handle_participant_action(data):
             "note": note,
             "actor": "Monitor / Helferbedienung"
         }
+        if title_key:
+            event["titleKey"] = title_key
+            event["titleParams"] = title_params
+        if category_key:
+            event["categoryKey"] = category_key
 
         session.setdefault("instructor_events", []).append(event)
 

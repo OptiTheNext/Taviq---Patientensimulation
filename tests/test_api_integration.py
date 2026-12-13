@@ -22,6 +22,40 @@ def test_main_pages_render_successfully(client):
         assert response.data
 
 
+def test_case_template_editor_renders_keyed_content(client):
+    response = client.get("/vorlagen/neu")
+
+    assert response.status_code == 200
+    html = response.get_data(as_text=True)
+    assert (
+        '<title data-i18n-key="caseTemplates.page.title">'
+        "Fallvorlagen | TAVIQ</title>"
+    ) in html
+    assert 'data-i18n-key="caseTemplates.content.ecg"' in html
+    assert 'data-i18n-key="home.content.ventricularFibrillationLowAmplitude"' in html
+    assert 'data-i18n-placeholder="instructor.content.systolic"' in html
+
+
+def test_lb15_page_renders_keyed_monitor_content(client):
+    response = client.get("/simulieren/lb15")
+
+    assert response.status_code == 200
+    html = response.get_data(as_text=True)
+    assert (
+        '<title data-i18n-key="common.content.taviqLb15PatientSimulation">'
+        "Taviq LB15 | Patientensimulation</title>"
+    ) in html
+    assert 'data-i18n-key="monitor.status.digitalPager"' in html
+    assert (
+        'data-i18n-key="monitor.content.thePatientSimulationHasBeenPausedByTheInstructor"'
+        in html
+    )
+    assert (
+        'data-i18n-aria-label="common.form.dialTurnToSelectPressToConfirmAndEdit"'
+        in html
+    )
+
+
 def test_instructor_page_renders_monitor_status_target(client, session_factory):
     session = session_factory()
 
@@ -32,6 +66,12 @@ def test_instructor_page_renders_monitor_status_target(client, session_factory):
     assert 'id="monitorConnectionPanel"' in html
     assert 'id="monitorConnectionState"' in html
     assert 'id="monitorConnectionDetail"' in html
+    assert (
+        '<title data-i18n-key="instructor.page.title">Simulation steuern</title>'
+        in html
+    )
+    assert 'data-i18n-key="instructor.content.heartRateAndEcg"' in html
+    assert 'data-i18n-key="common.content.session">Sitzung</span>' in html
     runtime_start = html.index('<div class="runtime-panel">')
     vital_section = html.index("<!-- VITALWERTE -->", runtime_start)
     runtime_end = html.rfind("</div>", runtime_start, vital_section)
@@ -141,7 +181,7 @@ def test_k3_session_route_requires_existing_session(client, session_factory):
 
     assert response.status_code == 200
     assert b'class="lb15-page k3-page"' in response.data
-    assert b"<title>Taviq K3 | Patientensimulation</title>" in response.data
+    assert b'<title data-i18n-key="common.content.taviqK3PatientSimulation">Taviq K3 | Patientensimulation</title>' in response.data
     for asset_path in (
         "/static/css/lb15.css",
         "/static/css/k3.css",
@@ -508,6 +548,21 @@ def test_connected_monitor_cannot_be_released_yet(
     )
 
     assert response.status_code == 409
+    assert response.get_json()["error_code"] == "monitor_still_connected"
+
+    invalid_token = client.post(
+        f"/api/sessions/{session_id}/release-monitor",
+        json={"token": "invalid"},
+    )
+    assert invalid_token.status_code == 403
+    assert invalid_token.get_json()["error_code"] == "instructor_connection_invalid"
+
+    missing_session = client.post(
+        "/api/sessions/missing-session/release-monitor",
+        json={"token": instructor_token},
+    )
+    assert missing_session.status_code == 404
+    assert missing_session.get_json()["error_code"] == "session_not_found"
 
 
 def test_heartbeat_and_leave_require_valid_role_token(
@@ -642,6 +697,10 @@ def test_report_page_checks_session_state_and_role(
     report = client.get(f"/auswertung/{session_id}?role=monitor")
     assert report.status_code == 200
     assert b"report_role" in report.data or b"SIMULATION_REPORT" in report.data
+    assert (
+        b'<title data-i18n-key="common.content.simulationReportTaviqLb15">'
+        b"Simulationsauswertung | Taviq LB15</title>"
+    ) in report.data
 
 
 def test_finish_endpoint_requires_both_confirmations_and_valid_token(

@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 
 {% block title %}Fallvorlagen | TAVIQ{% endblock %}
+{% block title_attributes %} data-i18n-key="caseTemplates.page.title"{% endblock %}
 
 {% block styles %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/case-template-editor.css') }}">
@@ -12,10 +13,10 @@
         <div>
             <a class="template-back-link" href="{{ url_for('index') }}">
                 <span aria-hidden="true">&larr;</span>
-                Zurück zur Startseite
+                <span data-i18n-key="home.content.backToHome">Zurück zur Startseite</span>
             </a>
-            <h1>Fallvorlagen</h1>
-            <p>Erstelle, bearbeite oder entferne Szenariovorlagen für deine Simulationen.</p>
+            <h1 data-i18n-key="home.content.caseTemplates">Fallvorlagen</h1>
+            <p data-i18n-key="home.messages.createEditOrRemoveScenarioTemplatesForYourSimulations">Erstelle, bearbeite oder entferne Szenariovorlagen für deine Simulationen.</p>
         </div>
         <img
             class="template-editor-logo"
@@ -26,20 +27,20 @@
 
     <section class="template-library" aria-labelledby="template-library-title">
         <div class="template-library-copy">
-            <h2 id="template-library-title">Bestehende Vorlage</h2>
-            <p>Wähle eine Vorlage aus und lade sie, um sie zu bearbeiten oder zu löschen.</p>
+            <h2 id="template-library-title" data-i18n-key="home.content.existingTemplate">Bestehende Vorlage</h2>
+            <p data-i18n-key="home.form.selectAndLoadATemplateToEditOrDeleteIt">Wähle eine Vorlage aus und lade sie, um sie zu bearbeiten oder zu löschen.</p>
         </div>
         <div class="template-library-controls">
-            <label for="existing-template-select">Vorlage auswählen</label>
+            <label for="existing-template-select" data-i18n-key="caseTemplates.form.selectATemplate">Vorlage auswählen</label>
             <div class="template-library-actions">
                 <select id="existing-template-select">
-                    <option value="">Vorlagen werden geladen …</option>
+                    <option value="" data-i18n-key="home.content.loadingTemplates">Vorlagen werden geladen …</option>
                 </select>
                 <button class="editor-button editor-button-secondary" id="load-template-button" type="button" disabled>
-                    Vorlage laden
+                    <span data-i18n-key="home.content.loadTemplate">Vorlage laden</span>
                 </button>
                 <button class="editor-button editor-button-secondary" id="new-template-button" type="button">
-                    Neue Vorlage
+                    <span data-i18n-key="home.content.newTemplate">Neue Vorlage</span>
                 </button>
             </div>
         </div>
@@ -51,47 +52,47 @@
 
         <section class="editor-section" aria-labelledby="scenario-section-title">
             <div class="editor-section-heading">
-                <h2 id="scenario-section-title">Szenario</h2>
-                <p>Gib dem Fall einen klaren Namen und eine kurze Beschreibung.</p>
+                <h2 id="scenario-section-title" data-i18n-key="home.content.scenario">Szenario</h2>
+                <p data-i18n-key="home.content.giveTheCaseAClearNameAndAShortDescription">Gib dem Fall einen klaren Namen und eine kurze Beschreibung.</p>
             </div>
             <div class="editor-field-grid scenario-fields">
                 <div class="editor-field">
-                    <label for="template-name">Name der Vorlage <span aria-hidden="true">*</span></label>
+                    <label for="template-name"><span data-i18n-key="home.content.templateName">Name der Vorlage</span> <span aria-hidden="true">*</span></label>
                     <input id="template-name" name="name" type="text" maxlength="60" required autocomplete="off">
-                    <small>Wird beim Erstellen als Name der Simulation übernommen.</small>
+                    <small data-i18n-key="home.content.usedAsTheSimulationNameWhenCreatingASession">Wird beim Erstellen als Name der Simulation übernommen.</small>
                 </div>
                 <div class="editor-field editor-field-wide">
-                    <label for="template-description">Szenariobeschreibung</label>
+                    <label for="template-description" data-i18n-key="home.content.scenarioDescription">Szenariobeschreibung</label>
                     <textarea id="template-description" name="beschreibung" rows="3" maxlength="250"></textarea>
-                    <small>Optional, maximal 250 Zeichen.</small>
+                    <small data-i18n-key="home.form.optionalUpTo250Characters">Optional, maximal 250 Zeichen.</small>
                 </div>
             </div>
         </section>
 
         <section class="editor-section" aria-labelledby="cover-section-title">
             <div class="editor-section-heading">
-                <h2 id="cover-section-title">Albumfoto</h2>
-                <p>Ein eigenes Foto macht die Vorlage in der Sammlung sofort erkennbar.</p>
+                <h2 id="cover-section-title" data-i18n-key="home.content.albumCoverPhoto">Albumfoto</h2>
+                <p data-i18n-key="home.messages.aPhotoMakesThisTemplateEasyToRecognizeInTheCollection">Ein eigenes Foto macht die Vorlage in der Sammlung sofort erkennbar.</p>
             </div>
             <div class="editor-field-grid template-cover-fields">
                 <div class="editor-field editor-field-wide">
-                    <label for="template-cover-input">Foto auswählen</label>
+                    <label for="template-cover-input" data-i18n-key="home.form.choosePhoto">Foto auswählen</label>
                     <input
                         id="template-cover-input"
                         type="file"
                         accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
                     >
-                    <small>JPG, PNG oder WebP · maximal 10 MB. Das Foto wird verkleinert und in der .bp-Datei gespeichert.</small>
+                    <small data-i18n-key="home.messages.jpgPngOrWebpUpTo10MbThePhotoIsResizedAndSavedInTheBpFile">JPG, PNG oder WebP · maximal 10 MB. Das Foto wird verkleinert und in der .bp-Datei gespeichert.</small>
                 </div>
                 <div class="template-cover-preview" id="template-cover-preview" hidden>
-                    <img id="template-cover-image" alt="Vorschau des Albumfotos">
+                    <img id="template-cover-image" data-i18n-alt="caseTemplates.content.albumPhotoPreview" alt="Vorschau des Albumfotos">
                     <div class="template-cover-preview-actions">
-                        <span>Vorschau</span>
+                        <span data-i18n-key="home.content.preview">Vorschau</span>
                         <button
                             class="editor-button editor-button-secondary"
                             id="template-cover-remove"
                             type="button"
-                        >Foto entfernen</button>
+                        ><span data-i18n-key="home.content.removePhoto">Foto entfernen</span></button>
                     </div>
                 </div>
             </div>
@@ -99,34 +100,34 @@
 
         <section class="editor-section" aria-labelledby="vitals-section-title">
             <div class="editor-section-heading">
-                <h2 id="vitals-section-title">Startvitalwerte</h2>
-                <p>Leere Felder behalten beim Start die Standardwerte von TAVIQ.</p>
+                <h2 id="vitals-section-title" data-i18n-key="home.content.initialVitalSigns">Startvitalwerte</h2>
+                <p data-i18n-key="home.messages.emptyFieldsKeepTaviqSDefaultValuesWhenTheSimulationStarts">Leere Felder behalten beim Start die Standardwerte von TAVIQ.</p>
             </div>
             <div class="editor-field-grid vitals-fields">
                 <div class="editor-field">
-                    <label for="template-pulse">Puls <span class="field-unit">/min</span></label>
+                    <label for="template-pulse"><span data-i18n-key="home.content.pulse">Puls</span> <span class="field-unit">/min</span></label>
                     <input id="template-pulse" type="number" min="0" max="250" step="1" inputmode="numeric">
                 </div>
                 <fieldset class="editor-field blood-pressure-field">
-                    <legend>Blutdruck <span class="field-unit">mmHg</span></legend>
+                    <legend><span data-i18n-key="instructor.content.bloodPressure">Blutdruck</span> <span class="field-unit">mmHg</span></legend>
                     <div class="blood-pressure-inputs">
-                        <label class="visually-hidden" for="template-bp-systolic">Systolisch</label>
-                        <input id="template-bp-systolic" type="number" min="0" max="250" step="1" placeholder="Systolisch" inputmode="numeric">
+                        <label class="visually-hidden" for="template-bp-systolic" data-i18n-key="instructor.content.systolic">Systolisch</label>
+                        <input id="template-bp-systolic" type="number" min="0" max="250" step="1" data-i18n-placeholder="instructor.content.systolic" placeholder="Systolisch" inputmode="numeric">
                         <span aria-hidden="true">/</span>
-                        <label class="visually-hidden" for="template-bp-diastolic">Diastolisch</label>
-                        <input id="template-bp-diastolic" type="number" min="0" max="150" step="1" placeholder="Diastolisch" inputmode="numeric">
+                        <label class="visually-hidden" for="template-bp-diastolic" data-i18n-key="instructor.content.diastolic">Diastolisch</label>
+                        <input id="template-bp-diastolic" type="number" min="0" max="150" step="1" data-i18n-placeholder="instructor.content.diastolic" placeholder="Diastolisch" inputmode="numeric">
                     </div>
                 </fieldset>
                 <div class="editor-field">
-                    <label for="template-respiratory-rate">Atemfrequenz <span class="field-unit">/min</span></label>
+                    <label for="template-respiratory-rate"><span data-i18n-key="instructor.content.respiratoryRate">Atemfrequenz</span> <span class="field-unit">/min</span></label>
                     <input id="template-respiratory-rate" type="number" min="0" max="60" step="1" inputmode="numeric">
                 </div>
                 <div class="editor-field">
-                    <label for="template-etco2">etCO₂ <span class="field-unit">mmHg</span></label>
+                    <label for="template-etco2"><span data-i18n-key="instructor.content.etco2">etCO₂</span> <span class="field-unit">mmHg</span></label>
                     <input id="template-etco2" type="number" min="0" max="100" step="1" inputmode="numeric">
                 </div>
                 <div class="editor-field">
-                    <label for="template-spo2">SpO₂ <span class="field-unit">%</span></label>
+                    <label for="template-spo2"><span data-i18n-key="common.content.spo2">SpO₂</span> <span class="field-unit">%</span></label>
                     <input id="template-spo2" type="number" min="0" max="100" step="1" inputmode="numeric">
                 </div>
             </div>
@@ -134,43 +135,43 @@
 
         <section class="editor-section" aria-labelledby="ecg-section-title">
             <div class="editor-section-heading">
-                <h2 id="ecg-section-title">EKG</h2>
-                <p>Lege Ableitung, EKG-Auswahl und bei Bedarf den Reanimationsrhythmus fest.</p>
+                <h2 id="ecg-section-title" data-i18n-key="caseTemplates.content.ecg">EKG</h2>
+                <p data-i18n-key="caseTemplates.content.ecgLeadAndRhythmDescription">Lege Ableitung, EKG-Auswahl und bei Bedarf den Reanimationsrhythmus fest.</p>
             </div>
             <div class="editor-field-grid ecg-fields">
                 <div class="editor-field">
-                    <label for="template-ecg-lead">EKG-Ableitung</label>
+                    <label for="template-ecg-lead" data-i18n-key="instructor.content.ecgLead">EKG-Ableitung</label>
                     <select id="template-ecg-lead">
-                        <option value="">TAVIQ-Standard verwenden</option>
-                        <option value="6">6-Kanal</option>
-                        <option value="12">12-Kanal</option>
+                        <option value="" data-i18n-key="home.content.useTaviqDefault">TAVIQ-Standard verwenden</option>
+                        <option value="6" data-i18n-key="instructor.content.value6Lead">6-Kanal</option>
+                        <option value="12" data-i18n-key="monitor.content.value12Lead">12-Kanal</option>
                     </select>
                 </div>
                 <div class="editor-field">
-                    <label for="template-resus-rhythm">Reanimationsrhythmus</label>
+                    <label for="template-resus-rhythm" data-i18n-key="instructor.content.resuscitationRhythm">Reanimationsrhythmus</label>
                     <select id="template-resus-rhythm">
-                        <option value="NONE">Kein Reanimationsrhythmus</option>
-                        <option value="VF_LOW">Kammerflimmern (niedrige Amplitude)</option>
-                        <option value="VF">Kammerflimmern</option>
-                        <option value="PVT">Pulslose ventrikuläre Tachykardie</option>
-                        <option value="TORSADES">Torsade de pointes</option>
-                        <option value="P_ASYSTOLE">Asystolie mit P-Wellen</option>
-                        <option value="ASYSTOLE">Asystolie</option>
+                        <option value="NONE" data-i18n-key="instructor.content.noResuscitationRhythm">Kein Reanimationsrhythmus</option>
+                        <option value="VF_LOW" data-i18n-key="home.content.ventricularFibrillationLowAmplitude">Kammerflimmern (niedrige Amplitude)</option>
+                        <option value="VF" data-i18n-key="instructor.content.ventricularFibrillation">Kammerflimmern</option>
+                        <option value="PVT" data-i18n-key="instructor.content.pulselessVentricularTachycardia">Pulslose ventrikuläre Tachykardie</option>
+                        <option value="TORSADES" data-i18n-key="instructor.content.torsadesDePointes">Torsade de pointes</option>
+                        <option value="P_ASYSTOLE" data-i18n-key="home.content.asystoleWithPWaves">Asystolie mit P-Wellen</option>
+                        <option value="ASYSTOLE" data-i18n-key="instructor.content.asystole">Asystolie</option>
                     </select>
                 </div>
                 <fieldset class="editor-field editor-field-wide pathology-field">
-                    <legend>EKG-Pathologien</legend>
+                    <legend data-i18n-key="home.content.ecgPathologies">EKG-Pathologien</legend>
                     <div class="pathology-grid">
-                        <label><input type="checkbox" name="pathologie" value="pAtrial"> P atriale</label>
-                        <label><input type="checkbox" name="pathologie" value="pPulmonale"> P pulmonale</label>
-                        <label><input type="checkbox" name="pathologie" value="af"> Vorhofflimmern</label>
-                        <label><input type="checkbox" name="pathologie" value="flutter"> Vorhofflattern</label>
-                        <label><input type="checkbox" name="pathologie" value="electricalAlternans"> Elektrische Alternans</label>
-                        <label><input type="checkbox" name="pathologie" value="stAnterior"> ST-Hebungsinfarkt Vorderwand</label>
-                        <label><input type="checkbox" name="pathologie" value="stPosterior"> ST-Hebungsinfarkt Hinterwand</label>
-                        <label><input type="checkbox" name="pathologie" value="stDepression"> ST-Streckensenkungen</label>
-                        <label><input type="checkbox" name="pathologie" value="hypokalemia"> Hypokaliämie</label>
-                        <label><input type="checkbox" name="pathologie" value="hyperkalemia"> Hyperkaliämie</label>
+                        <label><input type="checkbox" name="pathologie" value="pAtrial"> <span data-i18n-key="instructor.content.pAtriale">P atriale</span></label>
+                        <label><input type="checkbox" name="pathologie" value="pPulmonale"> <span data-i18n-key="instructor.content.pPulmonale">P pulmonale</span></label>
+                        <label><input type="checkbox" name="pathologie" value="af"> <span data-i18n-key="instructor.content.atrialFibrillation">Vorhofflimmern</span></label>
+                        <label><input type="checkbox" name="pathologie" value="flutter"> <span data-i18n-key="instructor.content.atrialFlutter">Vorhofflattern</span></label>
+                        <label><input type="checkbox" name="pathologie" value="electricalAlternans"> <span data-i18n-key="instructor.content.electricalAlternans">Elektrische Alternans</span></label>
+                        <label><input type="checkbox" name="pathologie" value="stAnterior"> <span data-i18n-key="instructor.content.anteriorStemi">ST-Hebungsinfarkt Vorderwand</span></label>
+                        <label><input type="checkbox" name="pathologie" value="stPosterior"> <span data-i18n-key="instructor.content.posteriorStemi">ST-Hebungsinfarkt Hinterwand</span></label>
+                        <label><input type="checkbox" name="pathologie" value="stDepression"> <span data-i18n-key="instructor.content.stDepressions">ST-Streckensenkungen</span></label>
+                        <label><input type="checkbox" name="pathologie" value="hypokalemia"> <span data-i18n-key="instructor.content.hypokalemia">Hypokaliämie</span></label>
+                        <label><input type="checkbox" name="pathologie" value="hyperkalemia"> <span data-i18n-key="instructor.content.hyperkalemia">Hyperkaliämie</span></label>
                     </div>
                 </fieldset>
             </div>
@@ -178,20 +179,20 @@
 
         <section class="editor-section" aria-labelledby="alarm-section-title">
             <div class="editor-section-heading">
-                <h2 id="alarm-section-title">Alarmierung</h2>
-                <p>Diese Angaben werden in die Alarmierung der Dozentensteuerung übernommen.</p>
+                <h2 id="alarm-section-title" data-i18n-key="instructor.content.alert">Alarmierung</h2>
+                <p data-i18n-key="home.messages.theseDetailsWillBeUsedInTheInstructorSDispatchAlert">Diese Angaben werden in die Alarmierung der Dozentensteuerung übernommen.</p>
             </div>
             <div class="editor-field-grid alarm-fields">
                 <div class="editor-field">
-                    <label for="template-alarm-keyword">Stichwort</label>
+                    <label for="template-alarm-keyword" data-i18n-key="instructor.content.keyword">Stichwort</label>
                     <input id="template-alarm-keyword" type="text" maxlength="120">
                 </div>
                 <div class="editor-field">
-                    <label for="template-alarm-address">Einsatzadresse</label>
+                    <label for="template-alarm-address" data-i18n-key="instructor.content.incidentAddress">Einsatzadresse</label>
                     <input id="template-alarm-address" type="text" maxlength="200">
                 </div>
                 <div class="editor-field editor-field-wide">
-                    <label for="template-alarm-info">Kurzinformation</label>
+                    <label for="template-alarm-info" data-i18n-key="instructor.content.briefInformation">Kurzinformation</label>
                     <textarea id="template-alarm-info" rows="3" maxlength="1000"></textarea>
                 </div>
             </div>
@@ -201,10 +202,10 @@
             <p class="editor-status" id="template-editor-status" role="status" aria-live="polite"></p>
             <div class="editor-action-buttons">
                 <button class="editor-button editor-button-danger" id="delete-template-button" type="button" hidden>
-                    Vorlage löschen
+                    <span data-i18n-key="home.content.deleteTemplate">Vorlage löschen</span>
                 </button>
                 <button class="editor-button editor-button-primary" id="save-template-button" type="submit">
-                    Vorlage erstellen
+                    <span data-i18n-key="caseTemplates.content.createTemplate">Vorlage erstellen</span>
                 </button>
             </div>
         </div>

@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 
+{% block title_attributes %} data-i18n-key="common.content.legalNoticeTaviq"{% endblock %}
 {% block title %}Impressum | Taviq{% endblock %}
 
 {% block styles %}
@@ -17,21 +18,21 @@
 
 {% block content %}
 <section class="impressum-page">
-    <h1>Impressum</h1>
+    <h1 data-i18n-key="home.content.legalNotice">Impressum</h1>
     <div class="impressum-card">
-        <h2>Angaben gemäß § 5 Digitale-Dienste-Gesetz (DDG)</h2>
+        <h2 data-i18n-key="pages.content.informationPursuantToSection5OfTheGermanDigitalServicesActDdg">Angaben gemäß § 5 Digitale-Dienste-Gesetz (DDG)</h2>
         <p><strong>Hannes Freitag</strong><br>
-        Hauptverantwortlicher für "Taviq - Patientensimulation"<br>
-        <strong>Anschrift:</strong> <em>Eine Anschrift kann bei Bedarf per Email-Konakt mitgeteilt werden.</em></p>
+        <span data-i18n-key="pages.content.mainPersonResponsibleForTaviqPatientSimulation">Hauptverantwortlicher für "Taviq - Patientensimulation"</span><br>
+        <strong data-i18n-key="pages.content.address">Anschrift:</strong> <em data-i18n-key="pages.content.anAddressCanBeProvidedByEmailUponRequest">Eine Anschrift kann bei Bedarf per Email-Konakt mitgeteilt werden.</em></p>
 
-        <h2>Kontakt</h2>
-        <p>E-Mail: <a href="mailto:mail@hannesfreitag.de">mail@hannesfreitag.de</a></p>
+        <h2 data-i18n-key="pages.content.contact">Kontakt</h2>
+        <p><span data-i18n-key="pages.content.eMail">E-Mail:</span> <a href="mailto:mail@hannesfreitag.de">mail@hannesfreitag.de</a></p>
 
-        <h2>Hinweis zur technischen Entwicklung</h2>
-        <p>Der Quellcode von "Taviq - Patientensimulation" wurde mit ChatGPT (OpenAI) erstellt. ChatGPT war maßgeblich an der Konzeption und technischen Entwicklung des Simulators beteiligt. Hannes Freitag hat die fachlichen und inhaltlichen Anforderungen eingebracht und die Ergebnisse, sowohl Code als auch medizinisch,  insbesondere aus fachlicher Sicht geprüft und verantwortet. Falls Codeblöcke oder Funktionen nicht verwendet werden sollten, ist eine Entfernung jederzeit auf Anfrage per Mail möglich.</p>
+        <h2 data-i18n-key="pages.content.noteOnTechnicalDevelopment">Hinweis zur technischen Entwicklung</h2>
+        <p data-i18n-key="pages.messages.theSourceCodeForTaviqPatientSimulationWasCreatedWithChatgptOpenaiChatgptPlayedASignificantRoleInTheConceptAndTechnicalDevelopmentOfTheSimulatorHannesFreitagContributedTheProfessionalAndContentRequirementsAndReviewedAndTakesResponsibilityForTheResultsIncludingBothCodeAndMedicalContentParticularlyFromAProfessionalPerspectiveAnyCodeBlocksOrFunctionsThatShouldNotBeUsedCanBeRemovedAtAnyTimeUponRequestByEmail">Der Quellcode von "Taviq - Patientensimulation" wurde mit ChatGPT (OpenAI) erstellt. ChatGPT war maßgeblich an der Konzeption und technischen Entwicklung des Simulators beteiligt. Hannes Freitag hat die fachlichen und inhaltlichen Anforderungen eingebracht und die Ergebnisse, sowohl Code als auch medizinisch,  insbesondere aus fachlicher Sicht geprüft und verantwortet. Falls Codeblöcke oder Funktionen nicht verwendet werden sollten, ist eine Entfernung jederzeit auf Anfrage per Mail möglich.</p>
 
         
     </div>
-    <a class="back-link" href="{{ url_for('index') }}">← Zurück zu Taviq - Patientensimulation</a>
+    <a class="back-link" href="{{ url_for('index') }}" data-i18n-key="pages.content.backToTaviqPatientSimulation">← Zurück zu Taviq - Patientensimulation</a>
 </section>
 {% endblock %}

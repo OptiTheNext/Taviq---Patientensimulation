@@ -2,6 +2,7 @@
 {% extends "base.html" %}
 
 {% block title %}Simulation steuern{% endblock %}
+{% block title_attributes %} data-i18n-key="instructor.page.title"{% endblock %}
 
 {% block styles %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/steuern.css') }}?v=20261207-instructor-status-inline">
@@ -13,28 +14,31 @@
     <!-- HEADER -->
     <div class="simulation-header">
         <div>
-            <h1>Patientensimulation</h1>
-            <p>Simulation konfigurieren und steuern</p>
+            <h1 data-i18n-key="pages.content.patientSimulation">Patientensimulation</h1>
+            <p data-i18n-key="instructor.content.configureAndControlTheSimulation">Simulation konfigurieren und steuern</p>
             {% if session_name %}
-            <small class="active-session-label" data-no-translate>
-                Sitzung: {{ session_name }} · {{ session_id }}
+            <small class="active-session-label">
+                <span data-i18n-key="common.content.session">Sitzung</span>:
+                <span data-no-translate>{{ session_name }} · {{ session_id }}</span>
             </small>
             {% endif %}
         </div>
 
         <div class="header-actions">
-            <button class="theme-toggle" type="button" aria-label="Dunkelmodus aktivieren" title="Dunkelmodus" data-theme-toggle>
+            <button class="theme-toggle" type="button" aria-label="Dunkelmodus aktivieren" title="Dunkelmodus"
+                    data-i18n-aria-label="common.actions.activateDarkMode" data-i18n-title="common.status.darkMode" data-theme-toggle>
                 <i data-lucide="moon" aria-hidden="true"></i>
             </button>
             <button class="simulation-status" id="simulationConnectionButton" type="button"
-                    aria-live="polite" title="Verbindungsstatus – bei Unterbrechung zum Wiederverbinden klicken">
+                    aria-live="polite" title="Verbindungsstatus – bei Unterbrechung zum Wiederverbinden klicken"
+                    data-i18n-title="common.content.connectionStatusClickToReconnectIfInterrupted">
                 <span class="status-dot"></span>
-                <span class="simulation-status-label">Verbunden</span>
+                <span class="simulation-status-label" data-i18n-key="common.content.connected">Verbunden</span>
             </button>
 
             <button id="alarmOpenButton" class="alarm-open-button" type="button">
                 <i data-lucide="siren"></i>
-                Alarmierung
+                <span data-i18n-key="instructor.content.alert">Alarmierung</span>
             </button>
 
             <!-- PAGERPHASE ÜBERSPRINGEN -->
@@ -42,11 +46,12 @@
 <button id="pagerSkipButton"
         class="pager-skip-button"
         type="button"
-        title="Pagerphase überspringen">
+        title="Pagerphase überspringen"
+        data-i18n-title="instructor.content.skipPagerPhase">
 
     <i data-lucide="fast-forward"></i>
 
-    <span>Pager überspringen</span>
+    <span data-i18n-key="instructor.content.skipPager">Pager überspringen</span>
 </button>
         </div>
     </div>
@@ -54,21 +59,22 @@
     <!-- SIMULATIONSZEIT -->
     <div class="runtime-panel">
         <div class="runtime-metric">
-            <span class="panel-label">Simulationszeit</span>
+            <span class="panel-label" data-i18n-key="report.content.simulationTime">Simulationszeit</span>
             <strong id="runtime">00:00</strong>
         </div>
         <div class="runtime-metric">
-            <span class="panel-label">Lokale Uhrzeit</span>
+            <span class="panel-label" data-i18n-key="instructor.content.localTime">Lokale Uhrzeit</span>
             <strong id="localTime">--:--:--</strong>
         </div>
         {% if session_id and session_role == "instructor" %}
             <div class="monitor-connection-copy" id="monitorConnectionPanel"
                  role="group" aria-label="Verbindungsstatus des Patientenmonitors"
+                 data-i18n-aria-label="instructor.content.monitorConnectionStatus"
                  aria-live="polite">
-                <strong>Patientenmonitor</strong>
+                <strong data-i18n-key="home.content.patientMonitor">Patientenmonitor</strong>
                 <button type="button" class="monitor-status-action"
                         id="releaseMonitorButton" disabled>
-                    <span id="monitorConnectionState">Verbindungsstatus wird geladen</span>
+                    <span id="monitorConnectionState" data-i18n-key="instructor.content.monitorConnectionLoading">Verbindungsstatus wird geladen</span>
                 </button>
                 <small id="monitorConnectionDetail" hidden></small>
             </div>
@@ -78,14 +84,14 @@
     <!-- VITALWERTE -->
     <section class="vitals-section" aria-labelledby="vitalsSectionTitle">
         <div class="section-heading">
-            <h2 id="vitalsSectionTitle">Vitalwerte</h2>
+            <h2 id="vitalsSectionTitle" data-i18n-key="report.content.vitalSigns">Vitalwerte</h2>
         </div>
         <div class="vitals-grid">
 
         <!-- HERZFREQUENZ / EKG -->
         <div class="vital-card">
             <div class="card-header">
-                <span>Herzfrequenz und EKG</span>
+                <span data-i18n-key="instructor.content.heartRateAndEcg">Herzfrequenz und EKG</span>
                 <div class="vital-value">
                     <span id="hrValue">80</span>
                     <small>bpm</small>
@@ -95,8 +101,10 @@
                     <button class="eye-button inactive"
                             data-visibility="ecg"
                             aria-label="EKG-Kurve anzeigen oder ausblenden"
+                            data-i18n-aria-label="instructor.content.showOrHideEcgWaveform"
                             type="button"
-                            title="EKG-Kurve deaktiviert">
+                            title="EKG-Kurve deaktiviert"
+                            data-i18n-title="instructor.content.ecgWaveformDisabled">
                         <i data-lucide="eye-off"></i>
                     </button>
 
@@ -104,15 +112,17 @@
         class="patch-button defib-pads-button disconnected"
         type="button"
         title="Defibrillationselektroden nicht angeschlossen"
-        aria-label="Defibrillationselektroden verbinden oder trennen">
+        data-i18n-title="instructor.content.defibrillationPadsDisconnected"
+        aria-label="Defibrillationselektroden verbinden oder trennen"
+        data-i18n-aria-label="common.content.connectOrDisconnectDefibrillationPads">
     <i data-lucide="zap"></i>
 </button>
                 <div class="vital-options">
-                <button class="options-button" type="button" data-menu="hr" aria-label="Optionen öffnen" title="Optionen">⋮</button>
+                <button class="options-button" type="button" data-menu="hr" aria-label="Optionen öffnen" data-i18n-aria-label="common.content.openOptions" title="Optionen" data-i18n-title="monitor.content.options">⋮</button>
                 <div class="options-menu" id="menu-hr">
-                    <button data-action="min" data-vital="hr">Minimalwert</button>
-                    <button data-action="max" data-vital="hr">Maximalwert</button>
-                    <button data-action="reset" data-vital="hr">Zurücksetzen</button>
+                    <button data-action="min" data-vital="hr" data-i18n-key="common.content.minimum">Minimalwert</button>
+                    <button data-action="max" data-vital="hr" data-i18n-key="common.form.maximum">Maximalwert</button>
+                    <button data-action="reset" data-vital="hr" data-i18n-key="common.content.reset">Zurücksetzen</button>
                 </div>
             </div></div>
 
@@ -124,24 +134,25 @@
             
 
             <div class="card-footer">
-                <label for="hrSlider">Herzfrequenz</label>
+                <label for="hrSlider" data-i18n-key="report.chart.heartRate">Herzfrequenz</label>
             </div>
 
             <div class="ecg-controls">
-                <span>EKG-Ableitung</span>
+                <span data-i18n-key="instructor.content.ecgLead">EKG-Ableitung</span>
                 <label class="ecg-mode-switch">
                     <input id="ecgModeButton"
                            type="checkbox"
                            role="switch"
-                           aria-label="EKG-Ableitung">
+                           aria-label="EKG-Ableitung"
+                           data-i18n-aria-label="instructor.content.ecgLead">
                     <span class="ecg-mode-switch-track" aria-hidden="true">
-                        <span>6-Kanal</span>
-                        <span>12-Kanal</span>
+                        <span data-i18n-key="instructor.content.value6Lead">6-Kanal</span>
+                        <span data-i18n-key="monitor.content.value12Lead">12-Kanal</span>
                         <span class="ecg-mode-switch-thumb"></span>
                     </span>
                 </label>
                 <button id="ecgPathologyOpenButton" type="button">
-                    Pathologien ⋮
+                    <span data-i18n-key="instructor.content.pathologiesByPathologien">Pathologien ⋮</span>
     </button>
 </div>
         
@@ -151,7 +162,7 @@
         <!-- BLUTDRUCK -->
         <div class="vital-card">
             <div class="card-header">
-                <span>Blutdruck</span>
+                <span data-i18n-key="instructor.content.bloodPressure">Blutdruck</span>
                 <div class="vital-value">
                     <span id="bpValue">120/80</span>
                     <small>mmHg</small>
@@ -161,16 +172,18 @@
                     <button class="eye-button inactive"
                             data-visibility="bp"
                             aria-label="Blutdruckkurve anzeigen oder ausblenden"
+                            data-i18n-aria-label="common.content.showOrHideBloodPressureWaveform"
                             type="button"
-                            title="Blutdruckanzeige deaktiviert">
+                            title="Blutdruckanzeige deaktiviert"
+                            data-i18n-title="common.content.bloodPressureDisplayDisabled">
                         <i data-lucide="eye-off"></i>
                     </button>
                 <div class="vital-options">
-                <button class="options-button" type="button" data-menu="bp" aria-label="Optionen öffnen" title="Optionen">⋮</button>
+                <button class="options-button" type="button" data-menu="bp" aria-label="Optionen öffnen" data-i18n-aria-label="common.content.openOptions" title="Optionen" data-i18n-title="monitor.content.options">⋮</button>
                 <div class="options-menu" id="menu-bp">
-                    <button data-action="min" data-vital="bp">Minimalwert</button>
-                    <button data-action="max" data-vital="bp">Maximalwert</button>
-                    <button data-action="reset" data-vital="bp">Zurücksetzen</button>
+                    <button data-action="min" data-vital="bp" data-i18n-key="common.content.minimum">Minimalwert</button>
+                    <button data-action="max" data-vital="bp" data-i18n-key="common.form.maximum">Maximalwert</button>
+                    <button data-action="reset" data-vital="bp" data-i18n-key="common.content.reset">Zurücksetzen</button>
                 </div>
             </div></div>
 
@@ -178,12 +191,12 @@
 
             <div class="bp-sliders">
                 <div>
-                    <label for="bpSysSlider">Systolisch</label>
+                    <label for="bpSysSlider" data-i18n-key="instructor.content.systolic">Systolisch</label>
                     <input type="range" id="bpSysSlider" min="0" max="250" value="120">
                 </div>
 
                 <div>
-                    <label for="bpDiaSlider">Diastolisch</label>
+                    <label for="bpDiaSlider" data-i18n-key="instructor.content.diastolic">Diastolisch</label>
                     <input type="range" id="bpDiaSlider" min="0" max="150" value="80">
                 </div>
             </div>
@@ -196,7 +209,7 @@
         <!-- ATEMFREQUENZ -->
         <div class="vital-card">
             <div class="card-header">
-                <span>Atemfrequenz</span>
+                <span data-i18n-key="report.chart.respiratoryRate">Atemfrequenz</span>
                 <div class="vital-value">
                     <span id="afValue">16</span>
                     <small>/min</small>
@@ -206,16 +219,18 @@
                     <button class="eye-button inactive"
                             data-visibility="af"
                             aria-label="Atemfrequenzkurve anzeigen oder ausblenden"
+                            data-i18n-aria-label="common.content.showOrHideRespiratoryRateWaveform"
                             type="button"
-                            title="Atemfrequenzanzeige deaktiviert">
+                            title="Atemfrequenzanzeige deaktiviert"
+                            data-i18n-title="common.content.respiratoryRateDisplayDisabled">
                         <i data-lucide="eye-off"></i>
                     </button>
                 <div class="vital-options">
-                <button class="options-button" type="button" data-menu="af" aria-label="Optionen öffnen" title="Optionen">⋮</button>
+                <button class="options-button" type="button" data-menu="af" aria-label="Optionen öffnen" data-i18n-aria-label="common.content.openOptions" title="Optionen" data-i18n-title="monitor.content.options">⋮</button>
                 <div class="options-menu" id="menu-af">
-                    <button data-action="min" data-vital="af">Minimalwert</button>
-                    <button data-action="max" data-vital="af">Maximalwert</button>
-                    <button data-action="reset" data-vital="af">Zurücksetzen</button>
+                    <button data-action="min" data-vital="af" data-i18n-key="common.content.minimum">Minimalwert</button>
+                    <button data-action="max" data-vital="af" data-i18n-key="common.form.maximum">Maximalwert</button>
+                    <button data-action="reset" data-vital="af" data-i18n-key="common.content.reset">Zurücksetzen</button>
                 </div>
             </div></div>
 
@@ -227,7 +242,7 @@
             
 
             <div class="card-footer">
-                <label for="afSlider">Atemfrequenz</label>
+                <label for="afSlider" data-i18n-key="report.chart.respiratoryRate">Atemfrequenz</label>
             </div>
         
             
@@ -236,7 +251,7 @@
         <!-- ETCO2 -->
         <div class="vital-card">
             <div class="card-header">
-                <span>etCO₂</span>
+                <span data-i18n-key="report.chart.endTidalCarbonDioxide">etCO₂</span>
                 <div class="vital-value">
                     <span id="co2Value">35</span>
                     <small>mmHg</small>
@@ -246,16 +261,18 @@
                     <button class="eye-button inactive"
                             data-visibility="co2"
                             aria-label="CO₂-Kurve anzeigen oder ausblenden"
+                            data-i18n-aria-label="common.content.showOrHideCo2Waveform"
                             type="button"
-                            title="CO₂-Anzeige deaktiviert">
+                            title="CO₂-Anzeige deaktiviert"
+                            data-i18n-title="common.content.co2DisplayDisabled">
                         <i data-lucide="eye-off"></i>
                     </button>
                 <div class="vital-options">
-                <button class="options-button" type="button" data-menu="co2" aria-label="Optionen öffnen" title="Optionen">⋮</button>
+                <button class="options-button" type="button" data-menu="co2" aria-label="Optionen öffnen" data-i18n-aria-label="common.content.openOptions" title="Optionen" data-i18n-title="monitor.content.options">⋮</button>
                 <div class="options-menu" id="menu-co2">
-                    <button data-action="min" data-vital="co2">Minimalwert</button>
-                    <button data-action="max" data-vital="co2">Maximalwert</button>
-                    <button data-action="reset" data-vital="co2">Zurücksetzen</button>
+                    <button data-action="min" data-vital="co2" data-i18n-key="common.content.minimum">Minimalwert</button>
+                    <button data-action="max" data-vital="co2" data-i18n-key="common.form.maximum">Maximalwert</button>
+                    <button data-action="reset" data-vital="co2" data-i18n-key="common.content.reset">Zurücksetzen</button>
                 </div>
             </div></div>
 
@@ -265,16 +282,16 @@
             <div class="range-labels"><span>0</span><span>100</span></div>
 
             <div class="card-footer">
-                <label for="co2Slider">etCO₂</label>
+                <label for="co2Slider" data-i18n-key="report.chart.endTidalCarbonDioxide">etCO₂</label>
             </div>
 
             <div class="etco2-pathology-control">
-                <button type="button" id="etco2PathologyButton" class="secondary-button standard-action-button">Kurvenform: Normal</button>
+                <button type="button" id="etco2PathologyButton" class="secondary-button standard-action-button" data-i18n-key="instructor.content.waveformNormal">Kurvenform: Normal</button>
                 <div id="etco2PathologyMenu" class="etco2-pathology-menu" hidden>
-                    <button type="button" data-etco2-pathology="normal">Normal</button>
-                    <button type="button" data-etco2-pathology="obstruction">Obstruktion</button>
-                    <button type="button" data-etco2-pathology="cuff_leak">Cuff undicht</button>
-                    <button type="button" data-etco2-pathology="patient_effort">Mitatmen</button>
+                    <button type="button" data-etco2-pathology="normal" data-i18n-key="common.content.normal">Normal</button>
+                    <button type="button" data-etco2-pathology="obstruction" data-i18n-key="instructor.content.obstruction">Obstruktion</button>
+                    <button type="button" data-etco2-pathology="cuff_leak" data-i18n-key="instructor.content.cuffLeak">Cuff undicht</button>
+                    <button type="button" data-etco2-pathology="patient_effort" data-i18n-key="instructor.content.patientEffort">Mitatmen</button>
                 </div>
             </div>
 
@@ -283,7 +300,7 @@
         <!-- SPO2 -->
         <div class="vital-card">
             <div class="card-header">
-                <span>Sauerstoffsättigung</span>
+                <span data-i18n-key="instructor.content.oxygenSaturation">Sauerstoffsättigung</span>
                 <div class="vital-value">
                     <span id="spo2Value">98</span>
                     <small>%</small>
@@ -293,19 +310,21 @@
                     <button class="eye-button inactive"
                             data-visibility="spo2"
                             aria-label="SpO₂-Kurve anzeigen oder ausblenden"
+                            data-i18n-aria-label="common.content.showOrHideSpo2Waveform"
                             type="button"
-                            title="SpO₂-Anzeige deaktiviert">
+                            title="SpO₂-Anzeige deaktiviert"
+                            data-i18n-title="common.content.spo2DisplayDisabled">
                         <i data-lucide="eye-off"></i>
                     </button>
-                    <button id="spo2SensorButton" class="patch-button connected" type="button" title="SpO₂-Sensor angeschlossen" aria-label="SpO₂-Sensor angeschlossen">
+                    <button id="spo2SensorButton" class="patch-button connected" type="button" title="SpO₂-Sensor angeschlossen" data-i18n-title="common.content.spo2SensorConnected" aria-label="SpO₂-Sensor angeschlossen" data-i18n-aria-label="common.content.spo2SensorConnected">
                         <i data-lucide="activity"></i>
                     </button>
                 <div class="vital-options">
-                <button class="options-button" type="button" data-menu="spo2" aria-label="Optionen öffnen" title="Optionen">⋮</button>
+                <button class="options-button" type="button" data-menu="spo2" aria-label="Optionen öffnen" data-i18n-aria-label="common.content.openOptions" title="Optionen" data-i18n-title="monitor.content.options">⋮</button>
                 <div class="options-menu" id="menu-spo2">
-                    <button data-action="min" data-vital="spo2">Minimalwert</button>
-                    <button data-action="max" data-vital="spo2">Maximalwert</button>
-                    <button data-action="reset" data-vital="spo2">Zurücksetzen</button>
+                    <button data-action="min" data-vital="spo2" data-i18n-key="common.content.minimum">Minimalwert</button>
+                    <button data-action="max" data-vital="spo2" data-i18n-key="common.form.maximum">Maximalwert</button>
+                    <button data-action="reset" data-vital="spo2" data-i18n-key="common.content.reset">Zurücksetzen</button>
                 </div>
             </div></div>
 
@@ -317,7 +336,7 @@
             
 
             <div class="card-footer">
-                <label for="spo2Slider">Sauerstoffsättigung</label>
+                <label for="spo2Slider" data-i18n-key="instructor.content.oxygenSaturation">Sauerstoffsättigung</label>
             </div>
 
             
@@ -328,14 +347,14 @@
         <!-- ALLGEMEINE DOKUMENTATION -->
         <section class="general-documentation-card documentation-section" aria-labelledby="documentationSectionTitle">
             <div class="section-heading">
-                <h2 id="documentationSectionTitle">Allgemeine Dokumentation</h2>
-                <span class="documentation-hint">Freie Beobachtungen und Maßnahmen</span>
+                <h2 id="documentationSectionTitle" data-i18n-key="instructor.content.generalDocumentation">Allgemeine Dokumentation</h2>
+                <span class="documentation-hint" data-i18n-key="instructor.content.freeObservationsAndInterventions">Freie Beobachtungen und Maßnahmen</span>
             </div>
-            <label for="quickEventText">Eintrag</label>
-            <textarea id="quickEventText" rows="4" maxlength="1000" placeholder="Beobachtung, Helferhandlung oder Besonderheit …"></textarea>
-            <button id="quickEventButton" type="button" class="secondary-button standard-action-button">Mit Zeitstempel dokumentieren</button>
-            <button id="openQuickDocumentation" type="button" class="secondary-button standard-action-button quick-documentation-trigger">Schnelldokumentation öffnen</button>
-            <div class="documentation-footnote">Alle Einträge erscheinen im Ereignisprotokoll.</div>
+            <label for="quickEventText" data-i18n-key="instructor.content.entry">Eintrag</label>
+            <textarea id="quickEventText" rows="4" maxlength="1000" placeholder="Beobachtung, Helferhandlung oder Besonderheit …" data-i18n-placeholder="common.content.observationRescuerActionOrSpecialCircumstance"></textarea>
+            <button id="quickEventButton" type="button" class="secondary-button standard-action-button" data-i18n-key="instructor.content.documentWithTimestamp">Mit Zeitstempel dokumentieren</button>
+            <button id="openQuickDocumentation" type="button" class="secondary-button standard-action-button quick-documentation-trigger" data-i18n-key="instructor.content.openQuickDocumentation">Schnelldokumentation öffnen</button>
+            <div class="documentation-footnote" data-i18n-key="instructor.content.allEntriesAppearInTheEventLog">Alle Einträge erscheinen im Ereignisprotokoll.</div>
         </section>
 
         </div>
@@ -346,58 +365,99 @@
         <div class="quick-documentation-dialog" role="dialog" aria-modal="true" aria-labelledby="quickDocumentationTitle">
             <div class="quick-documentation-dialog-header">
                 <div>
-                    <h2 id="quickDocumentationTitle">Schnelldokumentation</h2>
-                    <p>Messwerte direkt im Ereignisprotokoll erfassen</p>
+                    <h2 id="quickDocumentationTitle" data-i18n-key="instructor.content.quickDocumentation">Schnelldokumentation</h2>
+                    <p data-i18n-key="instructor.content.recordMeasurementsDirectlyInTheEventLog">Messwerte direkt im Ereignisprotokoll erfassen</p>
                 </div>
-                <button id="closeQuickDocumentation" type="button" aria-label="Schließen">×</button>
+                <button id="closeQuickDocumentation" type="button" aria-label="Schließen" data-i18n-aria-label="common.content.close">×</button>
             </div>
             <div id="quickDocumentationOptions" class="quick-documentation-options">
                 <div class="quick-documentation-item" data-doc-key="gcs">
-                    <label for="quickDocGcs">GCS</label>
-                    <input id="quickDocGcs" type="text" inputmode="numeric" maxlength="8" placeholder="z. B. 15">
-                    <button type="button" class="quick-doc-submit">Dokumentieren</button>
+                    <label for="quickDocGcs" data-i18n-key="instructor.content.gcs">GCS</label>
+                    <input id="quickDocGcs" type="text" inputmode="numeric" maxlength="8" placeholder="z. B. 15" data-i18n-placeholder="common.form.eG15">
+                    <button type="button" class="quick-doc-submit" data-i18n-key="instructor.content.document">Dokumentieren</button>
                 </div>
                 <div class="quick-documentation-item" data-doc-key="glucose">
-                    <label for="quickDocGlucose">Blutzucker</label>
-                    <input id="quickDocGlucose" type="text" inputmode="decimal" maxlength="12" placeholder="z. B. 102 mg/dl">
-                    <button type="button" class="quick-doc-submit">Dokumentieren</button>
+                    <label for="quickDocGlucose" data-i18n-key="instructor.content.bloodGlucose">Blutzucker</label>
+                    <input id="quickDocGlucose" type="text" inputmode="decimal" maxlength="12" placeholder="z. B. 102 mg/dl" data-i18n-placeholder="common.form.eG102MgDl">
+                    <button type="button" class="quick-doc-submit" data-i18n-key="instructor.content.document">Dokumentieren</button>
                 </div>
                 <div class="quick-documentation-item" data-doc-key="temperature">
-                    <label for="quickDocTemperature">Temperatur</label>
-                    <input id="quickDocTemperature" type="text" inputmode="decimal" maxlength="12" placeholder="z. B. 37,2 °C">
-                    <button type="button" class="quick-doc-submit">Dokumentieren</button>
+                    <label for="quickDocTemperature" data-i18n-key="instructor.content.temperature">Temperatur</label>
+                    <input id="quickDocTemperature" type="text" inputmode="decimal" maxlength="12" placeholder="z. B. 37,2 °C" data-i18n-placeholder="common.form.eG372C">
+                    <button type="button" class="quick-doc-submit" data-i18n-key="instructor.content.document">Dokumentieren</button>
                 </div>
             </div>
-            <p class="documentation-footnote">Weitere Messwerte können zentral ergänzt werden.</p>
+            <p class="documentation-footnote" data-i18n-key="instructor.content.additionalMeasurementsCanBeAddedCentrally">Weitere Messwerte können zentral ergänzt werden.</p>
         </div>
     </div>
 
     <!-- REANIMATION -->
-    <section class="resus-control-card" aria-labelledby="resusSectionTitle"><div class="section-heading"><h2 id="resusSectionTitle">Reanimation</h2><span>Rhythmus und Maßnahmen protokollieren</span></div><div class="resus-controls"><button id="resusButton" type="button">Reanimation starten</button><span id="resusStatus">Reanimation inaktiv</span></div></section>
-    <div id="resusModal" class="resus-modal" aria-hidden="true"><div class="resus-modal-content" role="dialog" aria-modal="true" aria-labelledby="resusModalTitle">
-      <div class="resus-modal-header"><div><h2 id="resusModalTitle">Reanimationssteuerung</h2><p>Rhythmus einstellen und Maßnahmen live dokumentieren</p></div><button id="resusModalClose" type="button" aria-label="Schließen">×</button></div>
-      <div id="resusAnalysisCountdown" class="resus-analysis-countdown" hidden><span>Nächste Rhythmusanalyse</span><strong id="resusAnalysisCountdownValue">02:00</strong></div>
-      <h3>Aktueller Reanimationsrhythmus</h3><div class="resus-rhythm-options">
-      <label><input type="radio" name="resusRhythm" value="VF_LOW"> Niedervoltage-Kammerflimmern</label><label><input type="radio" name="resusRhythm" value="VF"> Kammerflimmern</label><label><input type="radio" name="resusRhythm" value="PVT"> Pulslose ventrikuläre Tachykardie (pVT)</label><label><input type="radio" name="resusRhythm" value="TORSADES"> Torsade de pointes</label><label><input type="radio" name="resusRhythm" value="P_ASYSTOLE"> P-Wellen-Asystolie</label><label><input type="radio" name="resusRhythm" value="ASYSTOLE"> Asystolie</label><label><input type="radio" name="resusRhythm" value="NONE" checked> Kein Reanimationsrhythmus</label></div>
-      <h3>Maßnahme dokumentieren</h3><div class="resus-action-grid"><button type="button" data-resus-event="Defibrillation" data-event-title="Schock abgegeben"><i data-lucide="zap" aria-hidden="true"></i> Schock abgegeben</button><button type="button" data-resus-event="Helferwechsel" data-event-title="Helferwechsel / Kompressionswechsel">Helferwechsel</button><button type="button" data-resus-event="Anlage Atemweg" data-event-title="Atemweg angelegt">Atemweg angelegt</button><button type="button" data-resus-event="Reanimation" data-event-title="Rhythmuskontrolle">Rhythmuskontrolle</button><button type="button" data-resus-event="Medikamentengabe" data-event-title="Medikament verabreicht">Medikamentengabe</button><button type="button" data-resus-event="Reanimation" data-event-title="ROSC erreicht">ROSC erreicht</button><button type="button" data-resus-event="Kritischer Moment" data-event-title="Kritischer Moment">Kritischer Moment</button></div>
-      <div class="resus-custom-event"><input id="resusEventNote" type="text" maxlength="180" placeholder="Details, z. B. 200 J biphasisch / Medikament und Dosis"><button id="resusCustomEventButton" type="button">Notiz speichern</button></div><div id="resusLiveLog" class="resus-live-log" aria-live="polite"></div>
-      <div class="resus-modal-actions">
-        <button id="resusApplyButton" type="button" class="resus-apply-button">Änderungen senden</button>
-        <button id="resusEndButton" type="button" class="resus-end-button">Reanimation beenden</button>
-      </div>
-    </div></div>
+    <section class="resus-control-card" aria-labelledby="resusSectionTitle">
+        <div class="section-heading">
+            <h2 id="resusSectionTitle" data-i18n-key="instructor.content.resuscitation">Reanimation</h2>
+            <span data-i18n-key="instructor.content.recordRhythmAndInterventions">Rhythmus und Maßnahmen protokollieren</span>
+        </div>
+        <div class="resus-controls">
+            <button id="resusButton" type="button" data-i18n-key="instructor.content.startResuscitation">Reanimation starten</button>
+            <span id="resusStatus" data-i18n-key="instructor.content.resuscitationInactive">Reanimation inaktiv</span>
+        </div>
+    </section>
+    <div id="resusModal" class="resus-modal" aria-hidden="true">
+        <div class="resus-modal-content" role="dialog" aria-modal="true" aria-labelledby="resusModalTitle">
+            <div class="resus-modal-header">
+                <div>
+                    <h2 id="resusModalTitle" data-i18n-key="instructor.content.resuscitationControls">Reanimationssteuerung</h2>
+                    <p data-i18n-key="instructor.content.setTheRhythmAndDocumentInterventionsInRealTime">Rhythmus einstellen und Maßnahmen live dokumentieren</p>
+                </div>
+                <button id="resusModalClose" type="button" aria-label="Schließen" data-i18n-aria-label="common.content.close">×</button>
+            </div>
+            <div id="resusAnalysisCountdown" class="resus-analysis-countdown" hidden>
+                <span data-i18n-key="instructor.content.nextRhythmAnalysis">Nächste Rhythmusanalyse</span>
+                <strong id="resusAnalysisCountdownValue">02:00</strong>
+            </div>
+            <h3 data-i18n-key="instructor.content.currentResuscitationRhythm">Aktueller Reanimationsrhythmus</h3>
+            <div class="resus-rhythm-options">
+                <label><input type="radio" name="resusRhythm" value="VF_LOW"> <span data-i18n-key="instructor.content.lowVoltageVentricularFibrillation">Niedervoltage-Kammerflimmern</span></label>
+                <label><input type="radio" name="resusRhythm" value="VF"> <span data-i18n-key="instructor.content.ventricularFibrillation">Kammerflimmern</span></label>
+                <label><input type="radio" name="resusRhythm" value="PVT"> <span data-i18n-key="instructor.content.pulselessVentricularTachycardiaPvt">Pulslose ventrikuläre Tachykardie (pVT)</span></label>
+                <label><input type="radio" name="resusRhythm" value="TORSADES"> <span data-i18n-key="instructor.content.torsadesDePointes">Torsade de pointes</span></label>
+                <label><input type="radio" name="resusRhythm" value="P_ASYSTOLE"> <span data-i18n-key="instructor.content.pWaveAsystole">P-Wellen-Asystolie</span></label>
+                <label><input type="radio" name="resusRhythm" value="ASYSTOLE"> <span data-i18n-key="instructor.content.asystole">Asystolie</span></label>
+                <label><input type="radio" name="resusRhythm" value="NONE" checked> <span data-i18n-key="instructor.content.noResuscitationRhythm">Kein Reanimationsrhythmus</span></label>
+            </div>
+            <h3 data-i18n-key="instructor.content.documentIntervention">Maßnahme dokumentieren</h3>
+            <div class="resus-action-grid">
+                <button type="button" data-resus-event="Defibrillation" data-event-title="Schock abgegeben"><i data-lucide="zap" aria-hidden="true"></i><span data-i18n-key="monitor.content.shockDelivered">Schock abgegeben</span></button>
+                <button type="button" data-resus-event="Helferwechsel" data-event-title="Helferwechsel / Kompressionswechsel"><span data-i18n-key="instructor.content.rescuerChange">Helferwechsel</span></button>
+                <button type="button" data-resus-event="Anlage Atemweg" data-event-title="Atemweg angelegt"><span data-i18n-key="instructor.content.airwayPlaced">Atemweg angelegt</span></button>
+                <button type="button" data-resus-event="Reanimation" data-event-title="Rhythmuskontrolle"><span data-i18n-key="instructor.content.rhythmCheck">Rhythmuskontrolle</span></button>
+                <button type="button" data-resus-event="Medikamentengabe" data-event-title="Medikament verabreicht"><span data-i18n-key="instructor.content.medicationAdministered">Medikamentengabe</span></button>
+                <button type="button" data-resus-event="Reanimation" data-event-title="ROSC erreicht"><span data-i18n-key="instructor.content.roscAchieved">ROSC erreicht</span></button>
+                <button type="button" data-resus-event="Kritischer Moment" data-event-title="Kritischer Moment"><span data-i18n-key="instructor.content.criticalEvent">Kritischer Moment</span></button>
+            </div>
+            <div class="resus-custom-event">
+                <input id="resusEventNote" type="text" maxlength="180" placeholder="Details, z. B. 200 J biphasisch / Medikament und Dosis" data-i18n-placeholder="common.form.detailsEG200JBiphasicMedicationAndDose">
+                <button id="resusCustomEventButton" type="button" data-i18n-key="instructor.content.saveNote">Notiz speichern</button>
+            </div>
+            <div id="resusLiveLog" class="resus-live-log" aria-live="polite"></div>
+            <div class="resus-modal-actions">
+                <button id="resusApplyButton" type="button" class="resus-apply-button" data-i18n-key="instructor.content.sendChanges">Änderungen senden</button>
+                <button id="resusEndButton" type="button" class="resus-end-button" data-i18n-key="instructor.content.endResuscitation">Reanimation beenden</button>
+            </div>
+        </div>
+    </div>
 
 <!-- ZEITSTEUERUNG -->
 <section class="control-panel" aria-labelledby="timeControlSectionTitle">
     <div class="section-heading">
-        <h2 id="timeControlSectionTitle">Zeitsteuerung</h2>
-        <span>Übertragungsdauer</span>
+        <h2 id="timeControlSectionTitle" data-i18n-key="instructor.content.timeControl">Zeitsteuerung</h2>
+        <span data-i18n-key="instructor.content.transferDuration">Übertragungsdauer</span>
     </div>
 
     <div class="timeline-control">
         <div class="timeline-value">
-            <strong id="durationDisplay">0 Sekunden</strong>
-            <span class="timeline-step-note">Schrittweite: 15 Sekunden</span>
+            <strong id="durationDisplay"><span data-i18n-key="instructor.content.value0Seconds">0 Sekunden</span></strong>
+            <span class="timeline-step-note" data-i18n-key="instructor.content.stepIntervalSeconds" data-i18n-params='{"seconds":15}'>Schrittweite: 15 Sekunden</span>
         </div>
 
         <input type="range"
@@ -406,7 +466,8 @@
                max="300"
                step="15"
                value="0"
-               aria-label="Übertragungsdauer">
+               aria-label="Übertragungsdauer"
+               data-i18n-aria-label="instructor.content.transferDuration">
 
         <div class="timeline-scale" aria-hidden="true">
             <span>0</span>
@@ -414,20 +475,21 @@
             <span>2</span>
             <span>3</span>
             <span>4</span>
-            <span>5 Min.</span>
+            <span><span>5</span> <span data-i18n-key="instructor.content.minuteAbbreviation">Min.</span></span>
         </div>
 
         <!-- FORTSCHRITT DER VITALWERTÜBERTRAGUNG -->
         <div class="transfer-progress" id="transferProgress" hidden>
 
             <div class="transfer-progress-header">
-                <span id="transferStatus">Bereit</span>
+                <span id="transferStatus" data-i18n-key="common.content.ready">Bereit</span>
                 <strong id="transferPercent">0 %</strong>
             </div>
 
             <div class="transfer-progress-track"
                  role="progressbar"
                  aria-label="Fortschritt der Vitalwertübertragung"
+                 data-i18n-aria-label="common.content.vitalSignsTransferProgress"
                  aria-valuemin="0"
                  aria-valuemax="100"
                  aria-valuenow="0"
@@ -438,7 +500,7 @@
             </div>
 
             <div class="transfer-progress-footer">
-                <span id="transferRemaining">Bereit zum Senden</span>
+                <span id="transferRemaining" data-i18n-key="instructor.content.readyToSend">Bereit zum Senden</span>
             </div>
 
         </div>
@@ -451,25 +513,25 @@
         <button id="backButton"
                 class="secondary-button"
                 type="button">
-            Zurück
+            <span data-i18n-key="instructor.content.back">Zurück</span>
         </button>
 
         <button id="sendButton"
                 class="primary-button send-button"
                 type="button">
             <i data-lucide="send"></i>
-            Senden
+            <span data-i18n-key="common.content.send">Senden</span>
         </button>
         <button id="pauseSimulationButton"
                 class="pause-simulation-button"
                 type="button"
                 aria-pressed="false">
             <i data-lucide="pause"></i>
-            <span>Simulation pausieren</span>
+            <span data-i18n-key="pages.content.pauseSimulation">Simulation pausieren</span>
         </button>
         <button id="endSimulationButton" class="end-simulation-button" type="button">
             <i data-lucide="square"></i>
-            Simulation beenden
+            <span data-i18n-key="instructor.content.endSimulation">Simulation beenden</span>
         </button>
     </div>
 
@@ -481,14 +543,15 @@
 
             <div class="alarm-modal-header">
                 <div>
-                    <h2>Alarmierung</h2>
-                    <p>Einsatzinformationen eingeben</p>
+                    <h2 data-i18n-key="instructor.content.alert">Alarmierung</h2>
+                    <p data-i18n-key="instructor.form.enterIncidentInformation">Einsatzinformationen eingeben</p>
                 </div>
 
                 <button id="alarmCloseButton"
                         class="modal-close-button"
                         type="button"
-                        aria-label="Schließen">
+                        aria-label="Schließen"
+                        data-i18n-aria-label="common.content.close">
                     <i data-lucide="x"></i>
                 </button>
             </div>
@@ -496,28 +559,31 @@
             <form id="alarmForm">
 
                 <div class="alarm-form-group">
-                    <label for="alarmKeyword">Stichwort</label>
+                    <label for="alarmKeyword" data-i18n-key="instructor.content.keyword">Stichwort</label>
                     <input type="text"
                            id="alarmKeyword"
                            name="keyword"
                            placeholder="z. B. NotF – Internistisch"
+                           data-i18n-placeholder="common.form.eGEmergencyMedical"
                            required>
                 </div>
 
                 <div class="alarm-form-group">
-                    <label for="alarmInfo">Kurzinformation</label>
+                    <label for="alarmInfo" data-i18n-key="instructor.content.briefInformation">Kurzinformation</label>
                     <textarea id="alarmInfo"
                               name="info"
                               rows="4"
-                              placeholder="Kurze Beschreibung der Einsatzlage ..."></textarea>
+                              placeholder="Kurze Beschreibung der Einsatzlage ..."
+                              data-i18n-placeholder="common.content.briefIncidentDescription"></textarea>
                 </div>
 
                 <div class="alarm-form-group">
-                    <label for="alarmAddress">Einsatzadresse</label>
+                    <label for="alarmAddress" data-i18n-key="instructor.content.incidentAddress">Einsatzadresse</label>
                     <input type="text"
                            id="alarmAddress"
                            name="address"
                            placeholder="Straße, Hausnummer, PLZ, Ort"
+                           data-i18n-placeholder="common.content.streetHouseNumberPostalCodeCity"
                            required>
                 </div>
 
@@ -525,13 +591,13 @@
                     <button id="alarmCancelButton"
                             class="secondary-button"
                             type="button">
-                        Abbrechen
+                        <span data-i18n-key="common.content.cancel">Abbrechen</span>
                     </button>
 
                     <button class="alarm-submit-button"
                             type="submit">
                         <i data-lucide="siren"></i>
-                        Alarmieren
+                        <span data-i18n-key="instructor.content.sendAlert">Alarmieren</span>
                     </button>
                 </div>
 
@@ -549,13 +615,14 @@
 
         <div class="ecg-pathology-header">
             <div>
-                <h2>EKG-Pathologien</h2>
-                <p>EKG-Veränderungen auswählen und kombinieren</p>
+                <h2 data-i18n-key="home.content.ecgPathologies">EKG-Pathologien</h2>
+                <p data-i18n-key="instructor.form.selectAndCombineEcgChanges">EKG-Veränderungen auswählen und kombinieren</p>
             </div>
 
             <button id="ecgPathologyCloseButton"
                     type="button"
-                    aria-label="Schließen">
+                    aria-label="Schließen"
+                    data-i18n-aria-label="common.content.close">
                 ×
             </button>
         </div>
@@ -563,27 +630,27 @@
         <div class="ecg-pathology-tabs">
 
             <button class="ecg-tab active" data-tab="atrial">
-                Vorhof / AV
+                <span data-i18n-key="instructor.content.atriumAv">Vorhof / AV</span>
             </button>
 
             <button class="ecg-tab" data-tab="ventricular">
-                Kammer
+                <span data-i18n-key="instructor.content.ventricle">Kammer</span>
             </button>
 
             <button class="ecg-tab" data-tab="repolarization">
-                ST / Elektrolyte
+                <span data-i18n-key="instructor.content.stElectrolytes">ST / Elektrolyte</span>
             </button>
 
             <button class="ecg-tab" data-tab="axis">
-                Lagetyp
+                <span data-i18n-key="instructor.content.axisType">Lagetyp</span>
             </button>
 
             <button class="ecg-tab" data-tab="extrasystoles">
-                Extrasystolen
+                <span data-i18n-key="instructor.content.prematureBeats">Extrasystolen</span>
             </button>
 
             <button class="ecg-tab" data-tab="pacer">
-                Pacer
+                <span data-i18n-key="instructor.content.pacer">Pacer</span>
             </button>
 
         </div>
@@ -591,9 +658,9 @@
         <div class="ecg-pathology-content">
 
             <section class="ecg-tab-content" data-content="pacer">
-                <h3>Transkutanes Pacing</h3>
-                <p>Stromschwelle für elektrischen Capture.</p>
-                <label for="pacerThreshold">Pacing-Schwelle (mA)</label>
+                <h3 data-i18n-key="instructor.content.transcutaneousPacing">Transkutanes Pacing</h3>
+                <p data-i18n-key="instructor.content.currentThresholdForElectricalCapture">Stromschwelle für elektrischen Capture.</p>
+                <label for="pacerThreshold" data-i18n-key="instructor.content.pacingThresholdMa">Pacing-Schwelle (mA)</label>
                 <div class="pacer-threshold-control">
                     <input type="range" id="pacerThreshold" min="0" max="150" step="5" value="50">
                     <strong><span id="pacerThresholdValue">50</span> mA</strong>
@@ -605,56 +672,56 @@
             <section class="ecg-tab-content active"
                      data-content="atrial">
 
-                <h3>Vorhofveränderungen</h3>
+                <h3 data-i18n-key="instructor.content.atrialChanges">Vorhofveränderungen</h3>
 
                 <label>
                     <input type="checkbox" data-pathology="pAtrial">
-                    P atriale
+                    <span data-i18n-key="instructor.content.pAtriale">P atriale</span>
                 </label>
 
                 <label>
                     <input type="checkbox" data-pathology="pPulmonale">
-                    P pulmonale
+                    <span data-i18n-key="instructor.content.pPulmonale">P pulmonale</span>
                 </label>
 
                 <label>
                     <input type="checkbox" data-pathology="af">
-                    Vorhofflimmern
+                    <span data-i18n-key="instructor.content.atrialFibrillation">Vorhofflimmern</span>
                 </label>
 
                 <label>
                     <input type="checkbox" data-pathology="flutter">
-                    Vorhofflattern
+                    <span data-i18n-key="instructor.content.atrialFlutter">Vorhofflattern</span>
                 </label>
 
-                <h3>AV-Überleitungsstörungen</h3>
+                <h3 data-i18n-key="instructor.content.avConductionDisorders">AV-Überleitungsstörungen</h3>
 
                 <label>
                     <input type="radio"
                            name="avBlock"
                            value="I">
-                    AV-Block I°
+                    <span data-i18n-key="instructor.content.value1Stdegreeavblock">AV-Block I°</span>
                 </label>
 
                 <label>
                     <input type="radio"
                            name="avBlock"
                            value="IIA">
-                    AV-Block II° Typ 1 (Wenckebach)
+                    <span data-i18n-key="instructor.content.value2Nddegreeavblocktypeiwenckebach">AV-Block II° Typ 1 (Wenckebach)</span>
                 </label>
 
                 <label>
                     <input type="radio"
                            name="avBlock"
                            value="IIB">
-                    AV-Block II° Typ 2
+                    <span data-i18n-key="instructor.content.value2Nddegreeavblocktypeii">AV-Block II° Typ 2</span>
                 </label>
 
                 <label>
                     <input type="radio"
                            name="avBlock"
                            value="III">
-                    AV-Block III°
+                    <span data-i18n-key="instructor.content.value3Rddegreeavblock">AV-Block III°</span>
                 </label>
 
             </section>
@@ -665,27 +732,27 @@
             <section class="ecg-tab-content"
                      data-content="ventricular">
 
-                <h3>Schenkelblock</h3>
+                <h3 data-i18n-key="instructor.content.bundleBranchBlock">Schenkelblock</h3>
 
                 <label>
                     <input type="radio"
                            name="bundleBranchBlock"
                            value="LBBB">
-                    Linksschenkelblock
+                    <span data-i18n-key="instructor.content.leftBundleBranchBlock">Linksschenkelblock</span>
                 </label>
 
                 <label>
                     <input type="radio"
                            name="bundleBranchBlock"
                            value="RBBB">
-                    Rechtsschenkelblock
+                    <span data-i18n-key="instructor.content.rightBundleBranchBlock">Rechtsschenkelblock</span>
                 </label>
 
-                <h3>Weitere Kammerveränderungen</h3>
+                <h3 data-i18n-key="instructor.content.otherVentricularChanges">Weitere Kammerveränderungen</h3>
                 <label>
                     <input type="checkbox"
                            data-pathology="electricalAlternans">
-                    Elektrische Alternans
+                    <span data-i18n-key="instructor.content.electricalAlternans">Elektrische Alternans</span>
                 </label>
 
             </section>
@@ -696,41 +763,41 @@
             <section class="ecg-tab-content"
                      data-content="repolarization">
 
-                <h3>ST-Veränderungen</h3>
+                <h3 data-i18n-key="instructor.content.stChanges">ST-Veränderungen</h3>
 
                 <label>
                     <input type="checkbox"
                            data-pathology="stAnterior">
-                    ST-Hebungsinfarkt Vorderwand
+                    <span data-i18n-key="instructor.content.anteriorStemi">ST-Hebungsinfarkt Vorderwand</span>
                 </label>
 
                 <label>
                     <input type="checkbox"
                            data-pathology="stPosterior">
-                    ST-Hebungsinfarkt Hinterwand
+                    <span data-i18n-key="instructor.content.posteriorStemi">ST-Hebungsinfarkt Hinterwand</span>
                 </label>
 
                 <label>
                     <input type="checkbox"
                            data-pathology="stDepression">
-                    ST-Streckensenkungen
+                    <span data-i18n-key="instructor.content.stDepressions">ST-Streckensenkungen</span>
                 </label>
 
-                <h3>Elektrolytstörungen</h3>
+                <h3 data-i18n-key="instructor.content.electrolyteDisorders">Elektrolytstörungen</h3>
 
                 <label>
                     <input type="checkbox"
                            data-pathology="hypokalemia">
-                    Hypokaliämie
+                    <span data-i18n-key="instructor.content.hypokalemia">Hypokaliämie</span>
                 </label>
 
                 <label>
                     <input type="checkbox"
                            data-pathology="hyperkalemia">
-                    Hyperkaliämie
+                    <span data-i18n-key="instructor.content.hyperkalemia">Hyperkaliämie</span>
                 </label>
 
-                <p class="ecg-pathology-hint">
+                <p class="ecg-pathology-hint" data-i18n-key="instructor.form.electrolyteDisordersProduceSimplifiedTypicalEcgChangesHypokalemiaAndHyperkalemiaShouldNotBeSelectedAtTheSameTime">
                     Die Elektrolytstörungen erzeugen vereinfachte,
                     typische EKG-Veränderungen. Hypo- und Hyperkaliämie
                     sollten nicht gleichzeitig ausgewählt werden.
@@ -744,42 +811,42 @@
             <section class="ecg-tab-content"
                      data-content="axis">
 
-                <h3>Elektrische Herzachse</h3>
+                <h3 data-i18n-key="instructor.content.electricalHeartAxis">Elektrische Herzachse</h3>
 
                 <label>
                     <input type="radio" name="ecgAxis"
                            value="extreme_left">
-                    Überdrehter Linkstyp
+                    <span data-i18n-key="instructor.content.extremeLeftAxisDeviation">Überdrehter Linkstyp</span>
                 </label>
 
                 <label>
                     <input type="radio" name="ecgAxis"
                            value="left">
-                    Linkstyp
+                    <span data-i18n-key="instructor.content.leftAxisDeviation">Linkstyp</span>
                 </label>
 
                 <label>
                     <input type="radio" name="ecgAxis"
                            value="normal">
-                    Indifferenztyp
+                    <span data-i18n-key="instructor.content.normalAxis">Indifferenztyp</span>
                 </label>
 
                 <label>
                     <input type="radio" name="ecgAxis"
                            value="steep">
-                    Steiltyp
+                    <span data-i18n-key="instructor.content.verticalAxis">Steiltyp</span>
                 </label>
 
                 <label>
                     <input type="radio" name="ecgAxis"
                            value="right">
-                    Rechtstyp
+                    <span data-i18n-key="instructor.content.rightAxisDeviation">Rechtstyp</span>
                 </label>
 
                 <label>
                     <input type="radio" name="ecgAxis"
                            value="extreme_right">
-                    Überdrehter Rechtstyp
+                    <span data-i18n-key="instructor.content.extremeRightAxisDeviation">Überdrehter Rechtstyp</span>
                 </label>
 
             </section>
@@ -788,23 +855,23 @@
             <section class="ecg-tab-content"
                      data-content="extrasystoles">
 
-                <h3>Supraventrikuläre Extrasystolen (SVES)</h3>
+                <h3 data-i18n-key="instructor.content.supraventricularPrematureBeatsSvpb">Supraventrikuläre Extrasystolen (SVES)</h3>
                 <label class="intensity-control">
-                    <span>Intensität</span>
+                    <span data-i18n-key="instructor.content.intensity">Intensität</span>
                     <input type="range" id="svesIntensity"
                            min="0" max="3" step="1" value="0">
                     <output id="svesIntensityValue">0</output>
                 </label>
 
-                <h3>Ventrikuläre Extrasystolen (VES)</h3>
+                <h3 data-i18n-key="instructor.content.ventricularPrematureBeatsVpb">Ventrikuläre Extrasystolen (VES)</h3>
                 <label class="intensity-control">
-                    <span>Intensität</span>
+                    <span data-i18n-key="instructor.content.intensity">Intensität</span>
                     <input type="range" id="vesIntensity"
                            min="0" max="3" step="1" value="0">
                     <output id="vesIntensityValue">0</output>
                 </label>
 
-                <p class="ecg-pathology-hint">
+                <p class="ecg-pathology-hint" data-i18n-key="instructor.messages.value0Noprematurebeats1Rare2Occasional3Frequentintensitycontrolshowoftentheyoccur">
                     0 = keine Extrasystolen, 1 = selten, 2 = mittelhäufig,
                     3 = häufig. Die Intensität steuert die Auftretenshäufigkeit.
                 </p>
@@ -817,13 +884,13 @@
             <button id="ecgPathologyResetButton"
                     type="button"
                     class="secondary-button">
-                Zurücksetzen
+                <span data-i18n-key="common.content.reset">Zurücksetzen</span>
             </button>
 
             <button id="ecgPathologyApplyButton"
                     type="button"
                     class="primary-button">
-                Übernehmen
+                <span data-i18n-key="common.content.apply">Übernehmen</span>
             </button>
 
         </div>
