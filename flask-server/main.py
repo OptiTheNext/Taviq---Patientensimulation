@@ -1234,7 +1234,6 @@ def leave_session(session_id):
             if (
                 session.get("ended")
                 and session.get("instructor_confirmed_end")
-                and session.get("monitor_confirmed_end")
                 and not session.get("closed")
             ):
                 return jsonify({
@@ -1429,16 +1428,15 @@ def finish_report_session(session_id):
                 "error": "Nicht autorisiert: Sitzungsrolle oder Token ist ungültig."
             }), 403
 
-        # Die Auswertung darf erst nach den beiden vorgesehenen
-        # Abschlussbestätigungen endgültig geschlossen werden.
+        # Die Auswertung bleibt nach der bestätigten Beendigung verfügbar,
+        # bis eine der berechtigten Rollen sie endgültig abschließt.
         if not (
             session.get("ended")
             and session.get("instructor_confirmed_end")
-            and session.get("monitor_confirmed_end")
         ):
             return jsonify({
                 "success": False,
-                "error": "Die Simulation wurde noch nicht von beiden Beteiligten bestätigt."
+                "error": "Die Simulation wurde noch nicht vom Dozenten beendet."
             }), 409
 
         if session.get("closed"):
@@ -1750,16 +1748,30 @@ def handle_simulation_end():
                 "error": "Dozentenverbindung nicht mehr gültig."
             }
 
-        session["end_requested"] = True
+        session["end_requested"] = False
         session["instructor_confirmed_end"] = True
+        session["ended"] = True
+        session["ended_at"] = datetime.now(timezone.utc).isoformat()
 
-    socketio.emit(
-        "simulation_end_requested",
-        {"session_id": client["session_id"]},
-        to=get_socket_room(client["session_id"])
-    )
+    session_id = client["session_id"]
+    instructor_url = f"/auswertung/{session_id}?role=instructor"
+    monitor_url = f"/auswertung/{session_id}?role=monitor"
+    connected_sids = [
+        (sid, connected_client.get("role"))
+        for sid, connected_client in list(socket_clients.items())
+        if connected_client.get("session_id") == session_id
+        and sid != request.sid
+        and connected_client.get("role") in ("instructor", "monitor")
+    ]
 
-    return {"success": True}
+    for sid, role in connected_sids:
+        socketio.emit(
+            "simulation_report_ready",
+            {"url": monitor_url if role == "monitor" else instructor_url},
+            to=sid
+        )
+
+    return {"success": True, "url": instructor_url}
 
 
 # =========================================
@@ -1972,10 +1984,11 @@ def send_initial_monitor_state(sid):
             to=sid
         )
 
-        if role == "monitor" and ended:
+        if ended:
+            report_role = "monitor" if role == "monitor" else "instructor"
             socketio.emit(
                 "simulation_report_ready",
-                {"url": f"/auswertung/{session_id}?role=monitor"},
+                {"url": f"/auswertung/{session_id}?role={report_role}"},
                 to=sid
             )
         elif role == "monitor" and end_requested:

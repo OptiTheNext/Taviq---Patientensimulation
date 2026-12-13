@@ -302,6 +302,13 @@ body:has(.simulation-container) {
     color: #777777;
 }
 
+.monitor-preview {
+    min-height: 1.2em;
+    color: var(--taviq-muted, #5f6c75);
+    font-size: 12px;
+    line-height: 1.25;
+}
+
 /* =========================================
    SLIDER
 ========================================= */
@@ -1938,6 +1945,95 @@ body:has(.simulation-container) {
     box-shadow: 0 8px 22px rgba(20,35,50,.12);
     z-index: 5;
 }
+
+/* Monitorstatus bleibt neben der lokalen Uhrzeit auffindbar, ohne eine
+   eigene breite Zeile zwischen Zeit und Vitalwerten zu belegen. */
+.simulation-container .runtime-panel {
+    gap: 14px 16px;
+    flex-wrap: wrap;
+}
+
+.simulation-container .runtime-clock-metric {
+    flex: 1 1 auto;
+    min-width: 0;
+    flex-wrap: wrap;
+}
+
+.simulation-container .runtime-clock-metric .monitor-connection-panel {
+    flex: 0 1 auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    margin: 0 0 0 auto;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.simulation-container .runtime-clock-metric .monitor-connection-copy {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 0 7px;
+}
+
+.simulation-container .runtime-clock-metric .monitor-connection-copy strong {
+    color: var(--taviq-text);
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.simulation-container .runtime-clock-metric .monitor-connection-copy small {
+    display: none;
+    color: var(--taviq-muted);
+}
+
+.simulation-container .runtime-clock-metric .monitor-connection-copy .monitor-status-action {
+    align-self: center;
+    min-height: 22px;
+    font-size: 11px;
+}
+
+.simulation-container .runtime-clock-metric #releaseMonitorButton:disabled {
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+
+.simulation-container .runtime-clock-metric .monitor-connection-panel.is-disconnected {
+    background: transparent;
+}
+
+.simulation-container .runtime-clock-metric .monitor-connection-panel.is-disconnected .monitor-connection-copy small {
+    display: block;
+    position: absolute;
+    z-index: 3;
+    top: calc(100% + 5px);
+    left: 0;
+    width: max-content;
+    max-width: min(280px, calc(100vw - 32px));
+    padding: 6px 8px;
+    border: 1px solid var(--taviq-border);
+    border-radius: 6px;
+    background: var(--taviq-surface);
+    color: var(--taviq-text);
+    box-shadow: 0 3px 10px rgba(27, 57, 74, .12);
+}
+
+.simulation-container .runtime-clock-metric .monitor-connection-panel {
+    position: relative;
+}
+
+.simulation-container .runtime-clock-metric .monitor-connection-panel.is-reserved {
+    background: var(--taviq-surface-soft);
+}
+
+#releaseMonitorButton {
+    width: auto;
+}
 .etco2-pathology-menu[hidden] { display: none; }
 .etco2-pathology-menu button {
     border: 1px solid #dce3ea;
@@ -2119,12 +2215,6 @@ body:has(.simulation-container) {
     color: #27834b;
     border-color: #b9d9c4;
     background: #f5fbf6;
-}
-
-#spo2SensorButton.disconnected {
-    color: #b33c3c;
-    border-color: #c75a5a;
-    background: #fffafa;
 }
 
 .ecg-controls { margin-top: 0; }

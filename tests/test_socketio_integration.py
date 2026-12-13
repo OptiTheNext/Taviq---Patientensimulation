@@ -351,7 +351,7 @@ def test_ecg_record_save_validates_and_persists_six_lead_record(
     assert len(history["records"]) == 1
 
 
-def test_simulation_end_requires_both_roles_and_finishes_report_flow(
+def test_simulation_end_redirects_all_connected_roles_to_the_report(
     client, session_factory, join_factory, socket_factory, taviq_module
 ):
     session = session_factory()
@@ -360,22 +360,23 @@ def test_simulation_end_requires_both_roles_and_finishes_report_flow(
     monitor_token = join_factory(session_id, "monitor")
     instructor = socket_factory(session_id, "instructor", instructor_token)
     monitor = socket_factory(session_id, "monitor", monitor_token)
+    second_monitor = socket_factory(session_id, "monitor", monitor_token)
 
     end_result = instructor.emit("simulation_end", callback=True)
-    assert end_result == {"success": True}
-    assert taviq_module.sessions[session_id]["end_requested"] is True
-    assert taviq_module.sessions[session_id]["instructor_confirmed_end"] is True
-
-    confirm_result = monitor.emit("simulation_end_confirm", callback=True)
-    assert confirm_result == {
+    assert end_result == {
         "success": True,
-        "url": f"/auswertung/{session_id}?role=monitor",
+        "url": f"/auswertung/{session_id}?role=instructor",
     }
     assert taviq_module.sessions[session_id]["ended"] is True
-    assert taviq_module.sessions[session_id]["monitor_confirmed_end"] is True
+    assert taviq_module.sessions[session_id]["end_requested"] is False
+    assert taviq_module.sessions[session_id]["instructor_confirmed_end"] is True
 
-    report_ready = event_payloads(instructor, "simulation_report_ready")
-    assert report_ready[-1]["url"] == f"/auswertung/{session_id}?role=instructor"
+    assert event_payloads(monitor, "simulation_report_ready")[-1]["url"] == (
+        f"/auswertung/{session_id}?role=monitor"
+    )
+    assert event_payloads(second_monitor, "simulation_report_ready")[-1]["url"] == (
+        f"/auswertung/{session_id}?role=monitor"
+    )
 
     instructor_report = client.get(f"/auswertung/{session_id}?role=instructor")
     monitor_report = client.get(f"/auswertung/{session_id}?role=monitor")

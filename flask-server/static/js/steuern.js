@@ -840,6 +840,8 @@ function applyPersistedSimulationState(state) {
         });
     }
 
+    updateAllMonitorPreviews();
+
     if (typeof state.paused === "boolean") {
         simulationPaused = state.paused;
         simulationPausedAt = state.pausedAt !== null &&
@@ -1269,6 +1271,7 @@ document.querySelectorAll(".eye-button[data-visibility]").forEach(button => {
             curveVisibility[curve] = newVisibility;
         });
 
+        updateAllMonitorPreviews();
         updateEyeButton(
             button,
             newVisibility,
@@ -1312,6 +1315,7 @@ document.querySelectorAll(".eye-button[data-curve]").forEach(button => {
 
         curveVisibility[key] = !curveVisibility[key];
 
+        updateAllMonitorPreviews();
         updateEyeButton(
             button,
             curveVisibility[key],
@@ -1508,6 +1512,55 @@ function updateVitalDisplay(key) {
                 : vital.target;
         }
     }
+
+    updateMonitorPreview(key);
+}
+
+function updateMonitorPreview(key) {
+    const element = document.getElementById(
+        `monitor${key.charAt(0).toUpperCase()}${key.slice(1)}Value`
+    );
+    const vital = vitals[key];
+    if (!element || !vital) return;
+
+    const visible = {
+        hr: vitalVisibility.hr || curveVisibility.ecg || curveVisibility.spo2,
+        bp: vitalVisibility.bp || curveVisibility.art,
+        af: vitalVisibility.af || curveVisibility.resp,
+        co2: vitalVisibility.co2 || curveVisibility.co2,
+        spo2:
+            vitalVisibility.spo2 && spo2SensorConnected
+    }[key];
+
+    if (!visible) {
+        element.textContent = window.TaviqI18n
+            ? window.TaviqI18n.t("ausgeblendet")
+            : "ausgeblendet";
+        return;
+    }
+
+    const transitioning = vitalTransition !== null;
+    if (key === "bp") {
+        const systolic = transitioning ? vital.current : vital.target;
+        const diastolic = transitioning
+            ? vital.currentSecondary
+            : vital.targetSecondary;
+        element.textContent = `${systolic}/${diastolic} mmHg`;
+        return;
+    }
+
+    const value = transitioning ? vital.current : vital.target;
+    const units = {
+        hr: "bpm",
+        af: "/min",
+        co2: "mmHg",
+        spo2: "%"
+    };
+    element.textContent = `${Math.round(value)} ${units[key]}`;
+}
+
+function updateAllMonitorPreviews() {
+    Object.keys(vitals).forEach(updateMonitorPreview);
 }
 
 // =========================================
@@ -3389,7 +3442,7 @@ if (endSimulationButton) {
             "simulation_end",
             response => {
 
-                if (!response?.success) {
+                if (!response?.success || !response.url) {
 
                     endSimulationButton.disabled = false;
 

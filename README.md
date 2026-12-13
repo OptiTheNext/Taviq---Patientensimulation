@@ -153,6 +153,9 @@ zusätzlich die Protokolldatei `Logs/taviq.log`.
 TAVIQ basiert auf Python, Flask und Flask-Socket.IO. Die Benutzeroberfläche
 liegt in `flask-server/templates/` und `flask-server/static/`.
 
+Kurze Hinweise zu Issues, Tests und Pull Requests stehen in
+[CONTRIBUTING.md](CONTRIBUTING.md).
+
 ```text
 TAVIQ/
 ├── assets/                   # Anwendungssymbol
