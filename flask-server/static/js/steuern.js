@@ -212,6 +212,18 @@ function setTranslatedAttribute(element, attribute, key) {
     element.setAttribute(attribute, i18n.t(key));
 }
 
+document.querySelectorAll(".monitor-preview > span:first-child").forEach(label => {
+    setTranslatedText(label, "instructor.content.monitorPreviewLabel");
+});
+
+if (spo2SensorButton) {
+    const titleKey = spo2SensorConnected
+        ? "instructor.content.spo2SensorConnected"
+        : "instructor.content.spo2SensorDisconnected";
+    setTranslatedAttribute(spo2SensorButton, "title", titleKey);
+    setTranslatedAttribute(spo2SensorButton, "aria-label", titleKey);
+}
+
 function setIconButtonText(button, iconName, key) {
     const icon = document.createElement("i");
     icon.dataset.lucide = iconName;
@@ -730,37 +742,53 @@ function applyPersistedSimulationState(state) {
         spo2SensorConnected = state.spo2SensorConnected;
     }
 
-    const setConnectionButton = (button, connected, connectedTitleKey, disconnectedTitleKey) => {
+    const setConnectionButton = (button, connected, connectedTitle, disconnectedTitle) => {
         if (!button) return;
         button.classList.toggle("connected", connected);
         button.classList.toggle("disconnected", !connected);
-        setTranslatedAttribute(
-            button,
-            "title",
-            connected ? connectedTitleKey : disconnectedTitleKey
-        );
+        button.title = connected ? connectedTitle : disconnectedTitle;
+        button.setAttribute("aria-label", button.title);
     };
 
     setConnectionButton(
         patchButton,
         ecgPatchesConnected,
-        "instructor.content.ecgElectrodesConnected",
-        "instructor.content.ecgElectrodesDisconnected"
+        "EKG-Patches angeschlossen",
+        "EKG-Patches nicht angeschlossen"
     );
+    if (patchButton) {
+        const titleKey = ecgPatchesConnected
+            ? "instructor.content.ecgElectrodesConnected"
+            : "instructor.content.ecgElectrodesDisconnected";
+        setTranslatedAttribute(patchButton, "title", titleKey);
+        setTranslatedAttribute(patchButton, "aria-label", titleKey);
+    }
     setConnectionButton(
         defibPadsButton,
         defibPadsConnected,
-        "instructor.content.defibrillationPadsConnected",
-        "instructor.content.defibrillationPadsDisconnected"
+        "Defibrillationselektroden angeschlossen",
+        "Defibrillationselektroden nicht angeschlossen"
     );
+    if (defibPadsButton) {
+        const titleKey = defibPadsConnected
+            ? "instructor.content.defibrillationPadsConnected"
+            : "instructor.content.defibrillationPadsDisconnected";
+        setTranslatedAttribute(defibPadsButton, "title", titleKey);
+        setTranslatedAttribute(defibPadsButton, "aria-label", titleKey);
+    }
     if (spo2SensorButton) {
         spo2SensorButton.innerHTML = '<i data-lucide="activity"></i>';
         setConnectionButton(
             spo2SensorButton,
             spo2SensorConnected,
-            "instructor.content.spo2SensorConnected",
-            "instructor.content.spo2SensorDisconnected"
+            "SpO₂-Sensor angeschlossen",
+            "SpO₂-Sensor nicht angeschlossen"
         );
+        const titleKey = spo2SensorConnected
+            ? "instructor.content.spo2SensorConnected"
+            : "instructor.content.spo2SensorDisconnected";
+        setTranslatedAttribute(spo2SensorButton, "title", titleKey);
+        setTranslatedAttribute(spo2SensorButton, "aria-label", titleKey);
     }
 
     if (typeof state.resuscitation === "boolean") {
@@ -992,6 +1020,7 @@ function flushPendingHardwareState() {
         }
     }
     refreshIcons();
+    updateMonitorPreview("spo2");
 
     const sent = sendSimulationData("instructor.content.sendingQueuedSensorChanges", true, response => {
         if (response && response.success) {
@@ -1480,7 +1509,6 @@ function updateVitalDisplay(key) {
         }
     }
 }
-
 
 // =========================================
 // BLUTDRUCK-SICHERHEIT
@@ -2278,18 +2306,26 @@ if (spo2SensorButton) {
     spo2SensorButton.addEventListener("click", () => {
 
         spo2SensorConnected = !spo2SensorConnected;
+        updateMonitorPreview("spo2");
 
         if (spo2SensorConnected) {
 
             spo2SensorButton.innerHTML = '<i data-lucide="activity"></i>';
             spo2SensorButton.classList.remove("disconnected");
             spo2SensorButton.classList.add("connected");
+            spo2SensorButton.title = "SpO₂-Sensor angeschlossen";
+            spo2SensorButton.setAttribute("aria-label", spo2SensorButton.title);
+            if (window.lucide) window.lucide.createIcons();
             setTranslatedAttribute(
                 spo2SensorButton,
                 "title",
                 "instructor.content.spo2SensorConnected"
             );
-            if (window.lucide) window.lucide.createIcons();
+            setTranslatedAttribute(
+                spo2SensorButton,
+                "aria-label",
+                "instructor.content.spo2SensorConnected"
+            );
 
             showToast("instructor.content.spo2SensorConnected");
             sendHardwareStateUpdate(
@@ -2302,12 +2338,19 @@ if (spo2SensorButton) {
             spo2SensorButton.innerHTML = '<i data-lucide="activity"></i>';
             spo2SensorButton.classList.add("disconnected");
             spo2SensorButton.classList.remove("connected");
+            spo2SensorButton.title = "SpO₂-Sensor nicht angeschlossen";
+            spo2SensorButton.setAttribute("aria-label", spo2SensorButton.title);
+            if (window.lucide) window.lucide.createIcons();
             setTranslatedAttribute(
                 spo2SensorButton,
                 "title",
                 "instructor.content.spo2SensorDisconnected"
             );
-            if (window.lucide) window.lucide.createIcons();
+            setTranslatedAttribute(
+                spo2SensorButton,
+                "aria-label",
+                "instructor.content.spo2SensorDisconnected"
+            );
 
             showToast("instructor.content.spo2SensorDisconnectedBySpo2Sensorgetrennt");
             sendHardwareStateUpdate(
@@ -3297,7 +3340,7 @@ if (addEventButton) {
 
                 addEventButton.disabled = false;
 
-                if (!response?.success) {
+                if (!response?.success || !response.url) {
 
                     console.error("Ereignis konnte nicht gespeichert werden:", response.error);
                     showToast("instructor.errors.eventCouldNotBeSaved");
@@ -3361,14 +3404,7 @@ if (endSimulationButton) {
                     return;
                 }
 
-                setTranslatedText(
-                    endSimulationButton,
-                    "instructor.content.waitingForParticipantConfirmation"
-                );
-
-                showToast(
-                    "instructor.content.endRequestSentToTheMonitor"
-                );
+                window.location.assign(response.url);
             }
         );
     });
@@ -3701,8 +3737,17 @@ document.getElementById("resusApplyButton")
 // Der Status selbst wird bei Verbindungsverlust zum Freigabeknopf.
 (function initializeMonitorReservationStatus() {
     const config = window.SIMULATION_SESSION;
+    setTranslatedText(
+        document.querySelector(".runtime-clock-metric .panel-label"),
+        "instructor.content.localTime"
+    );
     const panel = document.getElementById("monitorConnectionPanel");
     if (!panel || !config?.id || config.role !== "instructor") return;
+    setTranslatedAttribute(
+        panel,
+        "aria-label",
+        "instructor.content.monitorConnectionStatus"
+    );
 
     const stateButton = document.getElementById("releaseMonitorButton");
     const stateLabel = document.getElementById("monitorConnectionState");
@@ -3712,12 +3757,17 @@ document.getElementById("resusApplyButton")
         return;
     }
 
+    setTranslatedText(panel.querySelector("strong"), "instructor.content.monitor");
+    setTranslatedText(stateLabel, "instructor.content.monitorConnectionLoading");
+
     const token = sessionStorage.getItem(`simulation:${config.id}:token`);
     if (!token) {
-        setTranslatedText(stateLabel, "instructor.errors.instructorConnectionUnavailable");
-        setTranslatedText(detail, "instructor.content.pleaseReloadSession");
+        stateLabel.textContent = "Dozentenverbindung nicht verfügbar";
+        detail.textContent = "Bitte Sitzung neu laden.";
         detail.hidden = false;
         stateButton.disabled = true;
+        setTranslatedText(stateLabel, "instructor.errors.instructorConnectionUnavailable");
+        setTranslatedText(detail, "instructor.content.pleaseReloadSession");
         return;
     }
 
@@ -3734,34 +3784,40 @@ document.getElementById("resusApplyButton")
                 body: JSON.stringify({ token })
             });
             const data = await response.json();
-            if (!response.ok) {
-                console.error("Monitorstatus konnte nicht geladen werden:", data.error);
-                throw new Error(i18n.t("instructor.errors.statusUnavailable"));
-            }
+            if (!response.ok) throw new Error(data.error || "Status nicht verfügbar");
 
             monitorDisconnected = !!data.reserved && !data.connected;
             panel.classList.toggle("is-disconnected", monitorDisconnected);
             panel.classList.toggle("is-reserved", !data.reserved);
 
             if (!data.reserved) {
-                setTranslatedText(stateLabel, "instructor.content.noMonitorConnected");
+                stateLabel.textContent = "Kein Monitor angemeldet";
                 detail.hidden = true;
                 stateButton.disabled = true;
+                stateButton.setAttribute("aria-label", "Kein Monitor angemeldet");
+                setTranslatedText(stateLabel, "instructor.content.noMonitorConnected");
                 setTranslatedAttribute(
                     stateButton,
                     "aria-label",
                     "instructor.content.noMonitorConnected"
                 );
             } else if (data.connected) {
-                setTranslatedText(stateLabel, "common.content.connected");
+                stateLabel.textContent = "Verbunden";
                 detail.hidden = true;
                 stateButton.disabled = true;
+                stateButton.setAttribute("aria-label", "Monitor verbunden");
+                setTranslatedText(stateLabel, "common.content.connected");
                 setTranslatedAttribute(
                     stateButton,
                     "aria-label",
                     "instructor.content.monitorConnectedByMonitorverbunden"
                 );
             } else {
+                stateLabel.textContent = "Getrennt · freigeben";
+                detail.textContent = `Letzter Kontakt vor ${data.age} Sekunden. Tippen, um die reservierte Monitorrolle freizugeben.`;
+                detail.hidden = false;
+                stateButton.disabled = releaseInProgress;
+                stateButton.setAttribute("aria-label", "Monitorrolle freigeben");
                 setTranslatedText(
                     stateLabel,
                     "instructor.content.connectionInterruptedReleaseRole"
@@ -3774,19 +3830,20 @@ document.getElementById("resusApplyButton")
                         : "instructor.messages.monitorLastSeenReleaseRole",
                     { seconds: age }
                 );
-                detail.hidden = false;
-                stateButton.disabled = releaseInProgress;
                 setTranslatedAttribute(
                     stateButton,
                     "aria-label",
                     "instructor.actions.releaseMonitorRole"
                 );
             }
-        } catch {
-            setTranslatedText(stateLabel, "instructor.errors.statusCurrentlyUnavailable");
-            setTranslatedText(detail, "instructor.errors.statusUnavailable");
+        } catch (error) {
+            stateLabel.textContent = "Status nicht verfügbar";
+            detail.textContent = error.message;
             detail.hidden = false;
             stateButton.disabled = true;
+            console.error("Monitorstatus konnte nicht geladen werden:", error);
+            setTranslatedText(stateLabel, "instructor.errors.statusUnavailable");
+            setTranslatedText(detail, "instructor.errors.statusUnavailable");
         }
     }
 

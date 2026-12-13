@@ -62,23 +62,23 @@
             <span class="panel-label" data-i18n-key="report.content.simulationTime">Simulationszeit</span>
             <strong id="runtime">00:00</strong>
         </div>
-        <div class="runtime-metric">
-            <span class="panel-label" data-i18n-key="instructor.content.localTime">Lokale Uhrzeit</span>
+        <div class="runtime-metric runtime-clock-metric">
+            <span class="panel-label">Lokale Uhrzeit</span>
             <strong id="localTime">--:--:--</strong>
-        </div>
-        {% if session_id and session_role == "instructor" %}
-            <div class="monitor-connection-copy" id="monitorConnectionPanel"
+            {% if session_id and session_role == "instructor" %}
+            <div class="monitor-connection-panel monitor-connection-copy"
+                 id="monitorConnectionPanel"
                  role="group" aria-label="Verbindungsstatus des Patientenmonitors"
-                 data-i18n-aria-label="instructor.content.monitorConnectionStatus"
                  aria-live="polite">
-                <strong data-i18n-key="home.content.patientMonitor">Patientenmonitor</strong>
+                <strong>Monitor</strong>
                 <button type="button" class="monitor-status-action"
                         id="releaseMonitorButton" disabled>
-                    <span id="monitorConnectionState" data-i18n-key="instructor.content.monitorConnectionLoading">Verbindungsstatus wird geladen</span>
+                    <span id="monitorConnectionState">Wird geprüft</span>
                 </button>
                 <small id="monitorConnectionDetail" hidden></small>
             </div>
-        {% endif %}
+            {% endif %}
+        </div>
     </div>
 
     <!-- VITALWERTE -->
@@ -128,6 +128,10 @@
 
             </div>
 
+            <small class="monitor-preview">
+                <span>Anzeige am Monitor:</span>
+                <span id="monitorHrValue">ausgeblendet</span>
+            </small>
             <input type="range" id="hrSlider" min="0" max="250" value="80">
             <div class="range-labels"><span>0</span><span>250</span></div>
 
@@ -189,6 +193,10 @@
 
             </div>
 
+            <small class="monitor-preview">
+                <span>Anzeige am Monitor:</span>
+                <span id="monitorBpValue">ausgeblendet</span>
+            </small>
             <div class="bp-sliders">
                 <div>
                     <label for="bpSysSlider" data-i18n-key="instructor.content.systolic">Systolisch</label>
@@ -236,6 +244,10 @@
 
             </div>
 
+            <small class="monitor-preview">
+                <span>Anzeige am Monitor:</span>
+                <span id="monitorAfValue">ausgeblendet</span>
+            </small>
             <input type="range" id="afSlider" min="0" max="60" value="16">
             <div class="range-labels"><span>0</span><span>60</span></div>
 
@@ -278,6 +290,10 @@
 
             </div>
 
+            <small class="monitor-preview">
+                <span>Anzeige am Monitor:</span>
+                <span id="monitorCo2Value">ausgeblendet</span>
+            </small>
             <input type="range" id="co2Slider" min="0" max="100" value="35">
             <div class="range-labels"><span>0</span><span>100</span></div>
 
@@ -316,7 +332,7 @@
                             data-i18n-title="common.content.spo2DisplayDisabled">
                         <i data-lucide="eye-off"></i>
                     </button>
-                    <button id="spo2SensorButton" class="patch-button connected" type="button" title="SpO₂-Sensor angeschlossen" data-i18n-title="common.content.spo2SensorConnected" aria-label="SpO₂-Sensor angeschlossen" data-i18n-aria-label="common.content.spo2SensorConnected">
+                    <button id="spo2SensorButton" class="patch-button disconnected" type="button" title="SpO₂-Sensor nicht angeschlossen" aria-label="SpO₂-Sensor nicht angeschlossen">
                         <i data-lucide="activity"></i>
                     </button>
                 <div class="vital-options">
@@ -330,6 +346,10 @@
 
             </div>
 
+            <small class="monitor-preview">
+                <span>Anzeige am Monitor:</span>
+                <span id="monitorSpo2Value">ausgeblendet</span>
+            </small>
             <input type="range" id="spo2Slider" min="0" max="100" value="98">
             <div class="range-labels"><span>0</span><span>100</span></div>
 
