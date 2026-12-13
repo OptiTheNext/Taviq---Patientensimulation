@@ -12,7 +12,7 @@
 
     if (!token) {
         console.error("Kein Sitzungstoken gefunden.");
-        alert("Deine Sitzungsverbindung fehlt. Bitte tritt der Simulation erneut bei.");
+        alert(window.TaviqI18n.t("session.messages.yourSessionConnectionIsMissingPleaseRejoinTheSimulation"));
         window.location.href = "/";
         return;
     }
@@ -75,7 +75,7 @@
 
             if (!response.ok) {
                 throw new Error(
-                    data.error || "Die Sitzungsverbindung konnte nicht freigegeben werden."
+                    window.TaviqI18n.t("session.errors.theSessionCouldNotBeLeftPleaseTryAgain")
                 );
             }
 
@@ -113,12 +113,16 @@
         stopHeartbeat();
 
         const confirmed = window.confirm(
-            "Deine Sitzungsverbindung ist nach der Wiederherstellung nicht mehr gültig. Möchtest du der Simulation erneut mit derselben Rolle beitreten?"
+            window.TaviqI18n.t(
+                "session.content.yourSessionConnectionIsNoLongerValidAfterRestorationWouldYouLikeToRejoinTheSimulationWithTheSameRole"
+            )
         );
 
         if (!confirmed) {
             redirectAfterInvalidSession(
-                "Die Sitzungsverbindung wurde nicht wiederhergestellt. Du wirst zur Startseite zurückgeleitet."
+                window.TaviqI18n.t(
+                    "session.errors.theSessionConnectionCouldNotBeRestoredYouWillBeRedirectedToTheHomePage"
+                )
             );
             recoveryInProgress = false;
             return;
@@ -138,19 +142,26 @@
 
             if (!response.ok || !data.token) {
                 if (response.status === 409) {
-                    throw new Error(
-                        "Diese Rolle wurde inzwischen von einer anderen Person übernommen. Bitte tritt der Simulation erneut über die Startseite bei."
+                    redirectAfterInvalidSession(
+                        window.TaviqI18n.t(
+                            "session.messages.thisRoleHasSinceBeenTakenBySomeoneElsePleaseRejoinTheSimulationFromTheHomePage"
+                        )
                     );
+                    return;
                 }
 
                 if (response.status === 404 || response.status === 410) {
-                    throw new Error(
-                        "Die Simulation existiert nicht mehr oder wurde bereits geschlossen."
+                    redirectAfterInvalidSession(
+                        window.TaviqI18n.t(
+                            "session.errors.theSimulationCouldNotBeFoundOrHasEndedPleaseReturnToTheHomePage"
+                        )
                     );
+                    return;
                 }
 
+                console.error("Sitzungsverbindung konnte nicht wiederhergestellt werden:", data.error);
                 throw new Error(
-                    data.error || "Die Sitzungsverbindung konnte nicht wiederhergestellt werden."
+                    window.TaviqI18n.t("session.errors.theSessionConnectionCouldNotBeRestored")
                 );
             }
 
@@ -165,7 +176,9 @@
             window.location.reload();
         } catch (error) {
             console.error("Sitzungswiederherstellung fehlgeschlagen:", error);
-            redirectAfterInvalidSession(error.message);
+            redirectAfterInvalidSession(
+                window.TaviqI18n.t("session.errors.theSessionConnectionCouldNotBeRestored")
+            );
         } finally {
             recoveryInProgress = false;
         }
@@ -201,7 +214,9 @@
                     await recoverSessionAfterBfcacheRestore();
                 } else {
                     redirectAfterInvalidSession(
-                        "Deine Sitzungsverbindung wurde serverseitig freigegeben oder ist nicht mehr gültig. Bitte tritt der Simulation erneut bei."
+                        window.TaviqI18n.t(
+                            "session.messages.yourSessionConnectionWasReleasedByTheServerOrIsNoLongerValidPleaseRejoinTheSimulation"
+                        )
                     );
                 }
                 return false;
@@ -209,13 +224,15 @@
 
             if (response.status === 404) {
                 redirectAfterInvalidSession(
-                    "Die Simulation wurde nicht gefunden oder inzwischen beendet. Bitte kehre zur Startseite zurück."
+                    window.TaviqI18n.t(
+                        "session.errors.theSimulationCouldNotBeFoundOrHasEndedPleaseReturnToTheHomePage"
+                    )
                 );
                 return false;
             }
 
             if (!response.ok) {
-                throw new Error("Heartbeat fehlgeschlagen.");
+                throw new Error(window.TaviqI18n.t("session.errors.heartbeatFailed"));
             }
 
             // Erst nach einem bestätigten Heartbeat gilt die Wiederherstellung

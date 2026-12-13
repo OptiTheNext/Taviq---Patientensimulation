@@ -200,6 +200,29 @@ def test_monitor_actions_and_instructor_documentation_are_shared_as_events(
     assert helper_result["event"]["title"] == "Defibrillation"
     assert helper_result["event"]["note"] == "200 Joule"
 
+    keyed_helper_result = monitor.emit(
+        "participant_action",
+        {
+            "title": "AED shock no. 2 delivered",
+            "titleKey": "monitor.events.aedShockDelivered",
+            "titleParams": {"number": 2},
+            "category": "Defibrillation",
+            "categoryKey": "monitor.eventCategories.defibrillation",
+        },
+        callback=True,
+    )
+    assert keyed_helper_result["success"] is True
+    assert keyed_helper_result["event"]["titleKey"] == "monitor.events.aedShockDelivered"
+    assert keyed_helper_result["event"]["titleParams"] == {"number": 2}
+    assert keyed_helper_result["event"]["categoryKey"] == "monitor.eventCategories.defibrillation"
+
+    invalid_key_result = monitor.emit(
+        "participant_action",
+        {"title": "Invalid", "titleKey": "not.a.translation.key"},
+        callback=True,
+    )
+    assert invalid_key_result["success"] is False
+
     instructor_result = instructor.emit(
         "instructor_event",
         {
@@ -215,6 +238,7 @@ def test_monitor_actions_and_instructor_documentation_are_shared_as_events(
     events = taviq_module.sessions[session_id]["instructor_events"]
     assert [event["title"] for event in events] == [
         "Defibrillation",
+        "AED shock no. 2 delivered",
         "Atemweg gesichert",
     ]
 

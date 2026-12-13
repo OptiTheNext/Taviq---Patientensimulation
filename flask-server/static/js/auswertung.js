@@ -11,6 +11,9 @@
     const session = report.session || {};
 
     const el = id => document.getElementById(id);
+    const t = (key, params = {}) => window.TaviqI18n.t(key, params);
+    const setTranslatedText = (element, key, params = {}) =>
+        window.TaviqI18n.setText(element, key, params);
 
     // =====================================
     // HILFSFUNKTIONEN
@@ -56,7 +59,7 @@
             return {
                 color: "#ff4545",
                 background: "rgba(255, 69, 69, 0.20)",
-                label: "⚠️ KRITISCH"
+                labelKey: "report.events.criticalLabel"
             };
         }
 
@@ -71,7 +74,7 @@
             return {
                 color: "#c084fc",
                 background: "rgba(192, 132, 252, 0.16)",
-                label: "🫁 ATEMWEG"
+                labelKey: "report.events.airwayLabel"
             };
         }
 
@@ -83,7 +86,7 @@
             return {
                 color: "#ffb547",
                 background: "rgba(255, 181, 71, 0.12)",
-                label: "SCHOCK"
+                labelKey: "report.events.shockLabel"
             };
         }
 
@@ -98,7 +101,7 @@
             return {
                 color: "#36baff",
                 background: "rgba(54, 186, 255, 0.12)",
-                label: "ANALYSE"
+                labelKey: "report.events.analysisLabel"
             };
         }
 
@@ -113,7 +116,7 @@
             return {
                 color: "#36baff",
                 background: "rgba(54, 186, 255, 0.12)",
-                label: "RHYTHMUS"
+                labelKey: "report.events.rhythmLabel"
             };
         }
 
@@ -128,7 +131,7 @@
             return {
                 color: "#00e86b",
                 background: "rgba(0, 232, 107, 0.12)",
-                label: "CPR-START"
+                labelKey: "report.events.cprStartLabel"
             };
         }
 
@@ -143,7 +146,7 @@
             return {
                 color: "#00e86b",
                 background: "rgba(0, 232, 107, 0.12)",
-                label: "REANIMATION"
+                labelKey: "report.events.resuscitationLabel"
             };
         }
 
@@ -157,7 +160,7 @@
             return {
                 color: "#ff6262",
                 background: "rgba(255, 98, 98, 0.12)",
-                label: "ENDE"
+                labelKey: "report.events.endLabel"
             };
         }
 
@@ -180,7 +183,7 @@
             subtitle.textContent = session.description;
         } else {
             subtitle.removeAttribute("data-no-translate");
-            subtitle.textContent = "Abgeschlossene Taviq LB15-Patientensimulation";
+            setTranslatedText(subtitle, "pages.content.completedTaviqLb15PatientSimulation");
         }
     }
 
@@ -190,20 +193,24 @@
         metaContainer.replaceChildren();
 
         [
-            ["Sitzung", session.name || session.id || "Taviq LB15-Simulation"],
-            ["Beginn", fmt(session.created_at)],
-            ["Beendet", fmt(session.ended_at)]
+            ["common.content.session", session.name || session.id || null],
+            ["common.content.started", fmt(session.created_at)],
+            ["common.content.ended", fmt(session.ended_at)]
         ].forEach(([label, value]) => {
 
             const card = document.createElement("div");
             card.className = "meta-card";
 
             const title = document.createElement("span");
-            title.textContent = label;
+            setTranslatedText(title, label);
 
             const content = document.createElement("strong");
-            content.textContent = value;
-            if (label === "Sitzung") content.dataset.noTranslate = "true";
+            if (label === "common.content.session" && value === null) {
+                setTranslatedText(content, "report.content.taviqLb15PatientSimulation");
+            } else {
+                content.textContent = value;
+                if (label === "common.content.session") content.dataset.noTranslate = "true";
+            }
 
             card.append(title, content);
             metaContainer.append(card);
@@ -216,12 +223,12 @@
     // =====================================
 
     const defs = [
-        { key: "hr", label: "Herzfrequenz", unit: "bpm", color: "#00e86b", min: 0, max: 250, step: 10 },
-        { key: "spo2", label: "SpO₂", unit: "%", color: "#20a8ff", min: 0, max: 100, step: 5 },
-        { key: "co2", label: "etCO₂", unit: "mmHg", color: "#ffb52b", min: 0, max: 100, step: 5 },
-        { key: "af", label: "Atemfrequenz", unit: "/min", color: "#e7e7e7", min: 0, max: 80, step: 5 },
-        { key: "systolic", label: "RR systolisch", unit: "mmHg", color: "#f2f2f2", min: 0, max: 300, step: 10 },
-        { key: "diastolic", label: "RR diastolisch", unit: "mmHg", color: "#9aa4ad", min: 0, max: 200, step: 10 }
+        { key: "hr", labelKey: "report.chart.heartRate", unit: "bpm", color: "#00e86b", min: 0, max: 250, step: 10 },
+        { key: "spo2", labelKey: "report.chart.spo2", unit: "%", color: "#20a8ff", min: 0, max: 100, step: 5 },
+        { key: "co2", labelKey: "report.chart.endTidalCarbonDioxide", unit: "mmHg", color: "#ffb52b", min: 0, max: 100, step: 5 },
+        { key: "af", labelKey: "report.chart.respiratoryRate", unit: "/min", color: "#e7e7e7", min: 0, max: 80, step: 5 },
+        { key: "systolic", labelKey: "report.chart.systolicBloodPressure", unit: "mmHg", color: "#f2f2f2", min: 0, max: 300, step: 10 },
+        { key: "diastolic", labelKey: "report.chart.diastolicBloodPressure", unit: "mmHg", color: "#9aa4ad", min: 0, max: 200, step: 10 }
     ];
 
     const chart = el("chart-combined");
@@ -292,6 +299,7 @@
     function draw() {
         if (!chart) return;
         const def = defs.find(item => item.key === (parameterSelect?.value || "hr")) || defs[0];
+        const label = t(def.labelKey);
         const w = Math.max(320, chart.clientWidth || 800);
         const h = Math.max(280, chart.clientHeight || 390);
         const dpr = window.devicePixelRatio || 1;
@@ -302,7 +310,7 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, w, h);
 
-        if (chartTitle) chartTitle.textContent = def.label;
+        if (chartTitle) setTranslatedText(chartTitle, def.labelKey);
         if (chartUnit) chartUnit.textContent = def.unit;
         if (chartLegend) {
             chartLegend.style.background = def.color;
@@ -328,8 +336,12 @@
         if (!valid.length) {
             ctx.fillStyle = "#aeb9bf";
             ctx.textAlign = "center";
-            ctx.fillText("Für diesen Parameter liegen keine Messwerte vor.", w / 2, h / 2);
-            if (chartNote) chartNote.textContent = `Einheit: ${def.unit} · Keine gültigen Messwerte aufgezeichnet.`;
+            ctx.fillText(t("report.content.noMeasurementsAreAvailableForThisParameter"), w / 2, h / 2);
+            if (chartNote) {
+                setTranslatedText(chartNote, "report.chart.noValidMeasurements", {
+                    unit: def.unit
+                });
+            }
             return;
         }
 
@@ -436,13 +448,21 @@
         }
 
         if (chartNote) {
-            chartNote.textContent = `Dargestellt: ${def.label} in ${def.unit} · Y-Achse automatisch skaliert (${range.min}–${range.max} ${def.unit}) · Zeitachse ab Simulationsbeginn`;
-            if (def.key === "hr" && capture) chartNote.textContent += " · Gelb kennzeichnet eine HF-Erhöhung nach Capture.";
+            setTranslatedText(chartNote, "report.chart.scaleDescription", {
+                label,
+                unit: def.unit,
+                min: range.min,
+                max: range.max
+            });
+            if (def.key === "hr" && capture) {
+                chartNote.textContent += ` ${t("report.messages.yellowIndicatesAnIncreaseInHeartRateAfterCapture")}`;
+            }
         }
     }
 
     if (parameterSelect) parameterSelect.addEventListener("change", draw);
     window.addEventListener("resize", draw);
+    window.addEventListener("taviq-language-change", draw);
     if (el("chart-empty")) el("chart-empty").hidden = timeline.length > 0;
     draw();
 
@@ -483,14 +503,14 @@
             window.clearInterval(playbackTimer);
             playbackTimer = null;
         }
-        if (playbackToggle) playbackToggle.textContent = "Wiedergabe";
+        if (playbackToggle) setTranslatedText(playbackToggle, "report.playback.start");
     }
 
     function startPlayback() {
         if (playbackEnd <= playbackStart) return;
         if (playbackCursorSeconds >= playbackEnd) playbackCursorSeconds = playbackStart;
         playbackPlaying = true;
-        if (playbackToggle) playbackToggle.textContent = "Pause";
+        if (playbackToggle) setTranslatedText(playbackToggle, "report.playback.pause");
         if (playbackTimer) window.clearInterval(playbackTimer);
         playbackTimer = window.setInterval(() => {
             const speed = Number(playbackSpeed?.value || 1);
@@ -558,23 +578,33 @@
                 row.style.backgroundColor = highlight.background;
                 row.style.borderLeft = `4px solid ${highlight.color}`;
                 row.style.fontWeight = "600";
-                row.title = highlight.label;
+                row.setAttribute("data-i18n-title", highlight.labelKey);
 
             }
 
             [
                 event.runtime || "--:--",
                 fmt(event.timestamp),
-                event.category || "Dokumentation",
+                event.category || null,
                 event.title || "",
                 event.note || "—"
             ].forEach((value, index) => {
 
                 const cell = document.createElement("td");
-                cell.textContent = value;
-                if (index === 4 || (index === 3 && event.actor !== "Monitor / Helferbedienung")) {
-                    // Freie Dozententitel und Freitextnotizen bleiben unverändert.
-                    // Automatisch protokollierte Monitoraktionen werden übersetzt.
+                if (index === 2 && value === null) {
+                    setTranslatedText(cell, "report.content.documentation");
+                } else if (index === 2 && event.categoryKey) {
+                    setTranslatedText(cell, event.categoryKey);
+                } else if (index === 3 && event.titleKey) {
+                    setTranslatedText(cell, event.titleKey, event.titleParams || {});
+                } else {
+                    cell.textContent = value;
+                }
+                if (
+                    index === 4
+                    || (index === 2 && !event.categoryKey)
+                    || (index === 3 && !event.titleKey)
+                ) {
                     cell.dataset.noTranslate = "true";
                 }
 
@@ -602,7 +632,7 @@
 
                     const label = document.createElement("span");
 
-                    label.textContent = ` ${highlight.label}`;
+                    setTranslatedText(label, highlight.labelKey);
                     label.style.color = highlight.color;
                     label.style.fontWeight = "800";
                     label.style.marginLeft = "8px";
@@ -626,9 +656,18 @@
         el("events-empty").hidden = events.length > 0;
     }
 
+    function updateReportCount() {
+        if (el("report-count")) {
+            setTranslatedText(el("report-count"), "report.chart.timelineSummary", {
+                points: timeline.length,
+                events: events.length
+            });
+        }
+    }
+
     if (el("report-count")) {
-        el("report-count").textContent =
-            `${timeline.length} Messpunkte · ${events.length} dokumentierte Ereignisse`;
+        updateReportCount();
+        window.addEventListener("taviq-language-change", updateReportCount);
     }
 
     // =====================================
@@ -663,8 +702,10 @@
                 );
 
                 if (finishStatus) {
-                    finishStatus.textContent =
-                        "Sitzungs-ID fehlt. Bitte die Browser-Konsole prüfen.";
+                    setTranslatedText(
+                        finishStatus,
+                        "report.content.sessionIdIsMissingPleaseCheckTheBrowserConsole"
+                    );
                 }
 
                 return;
@@ -673,8 +714,10 @@
             // Rolle und sitzungsgebundenes Token müssen vorhanden sein.
             if (!["instructor", "monitor"].includes(role)) {
                 if (finishStatus) {
-                    finishStatus.textContent =
-                        "Die Sitzungsrolle ist ungültig. Bitte öffne die Auswertung erneut über TAVIQ.";
+                    setTranslatedText(
+                        finishStatus,
+                        "report.errors.theSessionRoleIsInvalidPleaseReopenTheReportThroughTaviq"
+                    );
                 }
                 return;
             }
@@ -685,8 +728,10 @@
 
             if (!token) {
                 if (finishStatus) {
-                    finishStatus.textContent =
-                        "Dein Sitzungstoken fehlt. Bitte tritt der Sitzung erneut bei.";
+                    setTranslatedText(
+                        finishStatus,
+                        "report.content.yourSessionTokenIsMissingPleaseRejoinTheSession"
+                    );
                 }
                 return;
             }
@@ -695,9 +740,11 @@
             if (finishButton.disabled) return;
 
             finishButton.disabled = true;
-            finishButton.textContent = "Szenario wird beendet …";
+            setTranslatedText(finishButton, "report.content.endingScenario");
 
             if (finishStatus) {
+                finishStatus.removeAttribute("data-i18n-key");
+                finishStatus.removeAttribute("data-i18n-params");
                 finishStatus.textContent = "";
             }
 
@@ -767,13 +814,13 @@
 
                 finishButton.disabled = false;
 
-                finishButton.textContent =
-                    "Szenario beenden und zur Startseite";
+                setTranslatedText(finishButton, "report.content.endScenarioAndReturnToHome");
 
                 if (finishStatus) {
-                    finishStatus.textContent =
-                        error.message ||
-                        "Beim Beenden der Simulation ist ein Fehler aufgetreten.";
+                    setTranslatedText(
+                        finishStatus,
+                        "report.errors.anErrorOccurredWhileEndingTheSimulation"
+                    );
                 }
 
             }

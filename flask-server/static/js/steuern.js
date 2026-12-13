@@ -200,11 +200,33 @@ const alarmAddress = document.getElementById("alarmAddress");
 
 let toastTimeout;
 
-function showToast(message) {
+const i18n = window.TaviqI18n;
+
+function setTranslatedText(element, key, params = {}) {
+    element?.removeAttribute("data-no-translate");
+    i18n.setText(element, key, params);
+}
+
+function setTranslatedAttribute(element, attribute, key) {
+    element.setAttribute(`data-i18n-${attribute}`, key);
+    element.setAttribute(attribute, i18n.t(key));
+}
+
+function setIconButtonText(button, iconName, key) {
+    const icon = document.createElement("i");
+    icon.dataset.lucide = iconName;
+    const label = document.createElement("span");
+    setTranslatedText(label, key);
+    button.replaceChildren(icon, label);
+    refreshIcons();
+}
+
+function showToast(key, params = {}) {
 
     if (!toast) return;
 
-    toast.textContent = message;
+    toast.removeAttribute("data-no-translate");
+    setTranslatedText(toast, key, params);
     toast.classList.add("show");
 
     clearTimeout(toastTimeout);
@@ -214,7 +236,6 @@ function showToast(message) {
     }, 2500);
 }
 
-
 // =========================================
 // SOCKET.IO – VERBINDUNG
 // =========================================
@@ -222,16 +243,29 @@ function showToast(message) {
 let controlSocket = null;
 
 
-function updateConnectionStatus(connected, message) {
+function updateConnectionStatus(connected) {
 
     if (!simulationStatus) return;
 
     const dot = simulationStatus.querySelector(".status-dot");
     const label = simulationStatus.querySelector(".simulation-status-label");
 
-    if (label) label.textContent = connected ? "Verbunden" : "Verbindung getrennt – erneut verbinden";
+    if (label) {
+        setTranslatedText(
+            label,
+            connected
+                ? "common.content.connected"
+                : "instructor.content.connectionLostReconnect"
+        );
+    }
     simulationStatus.classList.toggle("is-disconnected", !connected);
-    simulationStatus.setAttribute("aria-label", connected ? "Verbunden" : "Verbindung getrennt – zum Wiederverbinden klicken");
+    setTranslatedAttribute(
+        simulationStatus,
+        "aria-label",
+        connected
+            ? "common.content.connected"
+            : "instructor.content.connectionLostClickToReconnect"
+    );
 
     if (dot) {
         dot.classList.toggle("connected", connected);
@@ -301,21 +335,28 @@ function updatePagerSkipButton() {
 
     if (currentPagerPhase === "monitor") {
 
-        pagerSkipButton.innerHTML =
-            '<i data-lucide="check"></i><span>Pager übersprungen</span>';
+        setIconButtonText(
+            pagerSkipButton,
+            "check",
+            "instructor.content.pagerSkipped"
+        );
 
     } else if (pagerSkipPending) {
 
-        pagerSkipButton.innerHTML =
-            '<i data-lucide="loader-circle"></i><span>Wird übersprungen ...</span>';
+        setIconButtonText(
+            pagerSkipButton,
+            "loader-circle",
+            "instructor.content.skipping"
+        );
 
     } else {
 
-        pagerSkipButton.innerHTML =
-            '<i data-lucide="fast-forward"></i><span>Pager überspringen</span>';
+        setIconButtonText(
+            pagerSkipButton,
+            "fast-forward",
+            "instructor.content.skipPager"
+        );
     }
-
-    refreshIcons();
 }
 
 
@@ -334,7 +375,7 @@ function initializeSocket() {
             config
         );
 
-        updateConnectionStatus(false, "Keine Sitzung");
+        updateConnectionStatus(false);
 
         return;
     }
@@ -347,7 +388,7 @@ function initializeSocket() {
 
         console.error("Socket.IO: Sitzungstoken fehlt.");
 
-        updateConnectionStatus(false, "Token fehlt");
+        updateConnectionStatus(false);
 
         return;
     }
@@ -356,7 +397,7 @@ function initializeSocket() {
 
         console.error("Socket.IO-Client wurde nicht geladen.");
 
-        updateConnectionStatus(false, "Socket.IO fehlt");
+        updateConnectionStatus(false);
 
         return;
     }
@@ -380,7 +421,7 @@ function initializeSocket() {
         // Auf jeder Verbindung zuerst den autoritativen Serverzustand abwarten.
         // Bis dahin darf kein lokaler Defaultzustand gesendet werden.
         initialSimulationStateReceived = false;
-        updateConnectionStatus(true, "Verbunden");
+        updateConnectionStatus(true);
 
         // Der Server sendet den aktuellen Stand erst auf diese Anfrage.
         // Dadurch ist der Socket.IO-Handshake sicher abgeschlossen und der
@@ -413,7 +454,7 @@ function initializeSocket() {
             flushPendingHardwareState();
         } else if (!hasState) {
             // Nur eine tatsächlich leere Sitzung wird mit den Startwerten initialisiert.
-            sendSimulationData("Monitor verbunden.");
+            sendSimulationData("instructor.content.monitorConnectedByMonitorverbunden");
         }
     });
 
@@ -444,7 +485,7 @@ function initializeSocket() {
             error.message
         );
 
-        updateConnectionStatus(false, "Verbindungsfehler");
+        updateConnectionStatus(false);
     });
 
 
@@ -455,7 +496,7 @@ function initializeSocket() {
             reason
         );
 
-        updateConnectionStatus(false, "Getrennt");
+        updateConnectionStatus(false);
         pauseToggleInFlight = false;
         updatePauseButton();
     });
@@ -562,12 +603,14 @@ function applyPersistedSimulationState(state) {
         setVitalControlsDisabled(false);
         if (sendButton) {
             sendButton.classList.remove("canceling");
-            sendButton.innerHTML = '<i data-lucide="send"></i> Senden';
+            setIconButtonText(sendButton, "send", "common.content.send");
         }
         if (transferStatus) {
-            transferStatus.textContent = "Serverzustand wiederhergestellt";
+            setTranslatedText(
+                transferStatus,
+                "instructor.content.serverStateRestored"
+            );
         }
-        refreshIcons();
     }
 
     const stateVitals = state.vitals && typeof state.vitals === "object"
@@ -687,32 +730,36 @@ function applyPersistedSimulationState(state) {
         spo2SensorConnected = state.spo2SensorConnected;
     }
 
-    const setConnectionButton = (button, connected, connectedTitle, disconnectedTitle) => {
+    const setConnectionButton = (button, connected, connectedTitleKey, disconnectedTitleKey) => {
         if (!button) return;
         button.classList.toggle("connected", connected);
         button.classList.toggle("disconnected", !connected);
-        button.title = connected ? connectedTitle : disconnectedTitle;
+        setTranslatedAttribute(
+            button,
+            "title",
+            connected ? connectedTitleKey : disconnectedTitleKey
+        );
     };
 
     setConnectionButton(
         patchButton,
         ecgPatchesConnected,
-        "EKG-Patches angeschlossen",
-        "EKG-Patches nicht angeschlossen"
+        "instructor.content.ecgElectrodesConnected",
+        "instructor.content.ecgElectrodesDisconnected"
     );
     setConnectionButton(
         defibPadsButton,
         defibPadsConnected,
-        "Defibrillationselektroden angeschlossen",
-        "Defibrillationselektroden nicht angeschlossen"
+        "instructor.content.defibrillationPadsConnected",
+        "instructor.content.defibrillationPadsDisconnected"
     );
     if (spo2SensorButton) {
         spo2SensorButton.innerHTML = '<i data-lucide="activity"></i>';
         setConnectionButton(
             spo2SensorButton,
             spo2SensorConnected,
-            "SpO₂-Sensor angeschlossen",
-            "SpO₂-Sensor nicht angeschlossen"
+            "instructor.content.spo2SensorConnected",
+            "instructor.content.spo2SensorDisconnected"
         );
     }
 
@@ -785,7 +832,7 @@ function applyPersistedSimulationState(state) {
 // =========================================
 
 function sendSimulationData(
-    successMessage = "Simulation erfolgreich übertragen.",
+    successMessage = "instructor.content.simulationDataSentSuccessfully",
     silent = false,
     onComplete = null
 ) {
@@ -793,7 +840,7 @@ function sendSimulationData(
     if (!controlSocket) {
 
         if (!silent) {
-            showToast("Keine Socket-Verbindung vorhanden.");
+            showToast("instructor.content.noSocketConnectionAvailable");
         }
 
         console.error("Keine Socket.IO-Verbindung initialisiert.");
@@ -806,7 +853,7 @@ function sendSimulationData(
     if (!controlSocket.connected) {
 
         if (!silent) {
-            showToast("Verbindung zum Monitor nicht verfügbar.");
+            showToast("instructor.errors.monitorConnectionUnavailable");
         }
 
         console.error("Socket.IO ist momentan nicht verbunden.");
@@ -818,7 +865,7 @@ function sendSimulationData(
 
     if (!initialSimulationStateReceived) {
         if (!silent) {
-            showToast("Simulationszustand wird synchronisiert. Bitte kurz warten.");
+            showToast("instructor.content.synchronizingSimulationStatePleaseWait");
         }
         if (typeof onComplete === "function") {
             onComplete({ success: false, error: "Initialer Serverzustand steht noch aus." });
@@ -856,7 +903,7 @@ function sendSimulationData(
                     response
                 );
 
-                showToast("Übertragung fehlgeschlagen.");
+                showToast("instructor.errors.transferFailed");
             }
 
             if (typeof onComplete === "function") {
@@ -884,7 +931,7 @@ function sendHardwareStateUpdate(field, successMessage) {
     pendingHardwareState[field] = value;
 
     if (!controlSocket || !controlSocket.connected || !initialSimulationStateReceived) {
-        showToast("Änderung vorgemerkt und wird nach Wiederverbindung übertragen.");
+        showToast("instructor.content.changeQueuedAndWillBeSentAfterReconnection");
         return false;
     }
 
@@ -920,23 +967,33 @@ function flushPendingHardwareState() {
     if (Object.prototype.hasOwnProperty.call(pending, "ecgPatchesConnected")) {
         patchButton?.classList.toggle("connected", ecgPatchesConnected);
         patchButton?.classList.toggle("disconnected", !ecgPatchesConnected);
-        if (patchButton) patchButton.title = ecgPatchesConnected
-            ? "EKG-Patches angeschlossen"
-            : "EKG-Patches nicht angeschlossen";
+        if (patchButton) {
+            setTranslatedAttribute(
+                patchButton,
+                "title",
+                ecgPatchesConnected
+                    ? "instructor.content.ecgElectrodesConnected"
+                    : "instructor.content.ecgElectrodesDisconnected"
+            );
+        }
     }
     if (Object.prototype.hasOwnProperty.call(pending, "spo2SensorConnected")) {
         if (spo2SensorButton) {
             spo2SensorButton.innerHTML = '<i data-lucide="activity"></i>';
             spo2SensorButton.classList.toggle("connected", spo2SensorConnected);
             spo2SensorButton.classList.toggle("disconnected", !spo2SensorConnected);
-            spo2SensorButton.title = spo2SensorConnected
-                ? "SpO₂-Sensor angeschlossen"
-                : "SpO₂-Sensor nicht angeschlossen";
+            setTranslatedAttribute(
+                spo2SensorButton,
+                "title",
+                spo2SensorConnected
+                    ? "instructor.content.spo2SensorConnected"
+                    : "instructor.content.spo2SensorDisconnected"
+            );
         }
     }
     refreshIcons();
 
-    const sent = sendSimulationData("Vorgemerkte Sensoränderungen übertragen.", true, response => {
+    const sent = sendSimulationData("instructor.content.sendingQueuedSensorChanges", true, response => {
         if (response && response.success) {
             fields.forEach(field => {
                 if (pendingHardwareState[field] === pending[field]) {
@@ -973,26 +1030,32 @@ function updatePauseButton() {
     const simulationHasStarted = timerStartedAt !== null &&
         timerStartedAt !== undefined;
     pauseSimulationButton.disabled = !simulationHasStarted || pauseToggleInFlight;
-    pauseSimulationButton.title = simulationHasStarted
-        ? "Simulation pausieren oder an derselben Stelle fortsetzen"
-        : "Die Pause ist nach Beginn der Simulation verfügbar.";
+    setTranslatedAttribute(
+        pauseSimulationButton,
+        "title",
+        simulationHasStarted
+            ? "instructor.content.pauseOrResumeTheSimulationAtTheSamePoint"
+            : "instructor.content.pausingIsAvailableAfterTheSimulationHasStarted"
+    );
     pauseSimulationButton.classList.toggle("is-paused", simulationPaused);
     pauseSimulationButton.setAttribute(
         "aria-pressed",
         simulationPaused ? "true" : "false"
     );
-    pauseSimulationButton.innerHTML = simulationPaused
-        ? '<i data-lucide="play"></i><span>Simulation fortsetzen</span>'
-        : '<i data-lucide="pause"></i><span>Simulation pausieren</span>';
-
-    refreshIcons();
+    setIconButtonText(
+        pauseSimulationButton,
+        simulationPaused ? "play" : "pause",
+        simulationPaused
+            ? "instructor.content.resumeSimulation"
+            : "pages.content.pauseSimulation"
+    );
 }
 
 function toggleSimulationPause() {
     if (!pauseSimulationButton || pauseSimulationButton.disabled || pauseToggleInFlight) return;
 
     if (!controlSocket || !controlSocket.connected) {
-        showToast("Keine Verbindung zum Monitor. Pause konnte nicht übertragen werden.");
+        showToast("instructor.errors.noConnectionToTheMonitorThePauseCouldNotBeTransmitted");
         return;
     }
 
@@ -1019,8 +1082,8 @@ function toggleSimulationPause() {
     updateRuntime();
 
     const successMessage = simulationPaused
-        ? "Simulation pausiert."
-        : "Simulation wird fortgesetzt.";
+        ? "instructor.content.simulationPaused"
+        : "instructor.content.simulationIsResuming";
 
     const accepted = sendSimulationData(successMessage, false, response => {
         pauseToggleInFlight = false;
@@ -1067,16 +1130,19 @@ function refreshIcons() {
 // AUGEN-BUTTON DARSTELLUNG
 // =========================================
 
-function updateEyeButton(button, visible, label) {
+function updateEyeButton(button, visible, labelKey) {
 
-    if (!button) return;
+    if (!button || !labelKey) return;
+
+    const tooltipKey = visible
+        ? "common.accessibility.displayEnabled"
+        : "common.accessibility.displayDisabled";
+    button.title = i18n.t(tooltipKey, { label: i18n.t(labelKey) });
 
     if (visible) {
 
         button.classList.remove("inactive");
         button.classList.add("active");
-
-        button.title = `${label}: Anzeige aktiviert`;
 
         button.innerHTML = '<i data-lucide="eye"></i>';
 
@@ -1084,8 +1150,6 @@ function updateEyeButton(button, visible, label) {
 
         button.classList.remove("active");
         button.classList.add("inactive");
-
-        button.title = `${label}: Anzeige deaktiviert`;
 
         button.innerHTML = '<i data-lucide="eye-off"></i>';
     }
@@ -1101,31 +1165,31 @@ function updateEyeButton(button, visible, label) {
 const visibilityGroups = {
 
     spo2: {
-        label: "SpO₂",
+        labelKey: "instructor.content.spo2OxygenSaturation",
         vitals: ["hr", "spo2"],
         curves: ["spo2"]
     },
 
     ecg: {
-        label: "EKG",
+        labelKey: "instructor.content.ecgLead",
         vitals: [],
         curves: ["ecg"]
     },
 
     co2: {
-        label: "CO₂",
+        labelKey: "instructor.content.etco2",
         vitals: ["co2"],
         curves: ["co2"]
     },
 
     af: {
-        label: "Atemfrequenz",
+        labelKey: "instructor.content.respiratoryRate",
         vitals: ["af"],
         curves: ["resp"]
     },
 
     bp: {
-        label: "Blutdruck",
+        labelKey: "instructor.content.bloodPressure",
         vitals: ["bp"],
         curves: ["art"]
     }
@@ -1161,7 +1225,7 @@ document.querySelectorAll(".eye-button[data-visibility]").forEach(button => {
     updateEyeButton(
         button,
         isVisible(),
-        group.label
+        group.labelKey
     );
 
     button.addEventListener("click", () => {
@@ -1179,11 +1243,12 @@ document.querySelectorAll(".eye-button[data-visibility]").forEach(button => {
         updateEyeButton(
             button,
             newVisibility,
-            group.label
+            group.labelKey
         );
 
         sendSimulationData(
-            `${group.label}-Anzeige aktualisiert.`
+            "instructor.messages.vitalDisplayUpdated",
+            true
         );
     });
 });
@@ -1194,11 +1259,11 @@ document.querySelectorAll(".eye-button[data-visibility]").forEach(button => {
 // =========================================
 
 const curveLabels = {
-    ecg: "EKG",
-    spo2: "SpO₂",
-    co2: "CO₂",
-    art: "ART",
-    resp: "RESP"
+    ecg: "instructor.content.ecgLead",
+    spo2: "instructor.content.spo2OxygenSaturation",
+    co2: "instructor.content.etco2",
+    art: "instructor.status.bpArterialBloodPressure",
+    resp: "instructor.content.respiratoryRate"
 };
 
 
@@ -1209,7 +1274,7 @@ document.querySelectorAll(".eye-button[data-curve]").forEach(button => {
     updateEyeButton(
         button,
         curveVisibility[key] === true,
-        curveLabels[key] || key
+        curveLabels[key]
     );
 
     button.addEventListener("click", () => {
@@ -1221,10 +1286,32 @@ document.querySelectorAll(".eye-button[data-curve]").forEach(button => {
         updateEyeButton(
             button,
             curveVisibility[key],
-            curveLabels[key] || key
+            curveLabels[key]
         );
 
-        sendSimulationData("Kurvenanzeige aktualisiert.");
+        sendSimulationData("instructor.messages.waveformDisplayUpdated", true);
+    });
+});
+
+window.addEventListener("taviq-language-change", () => {
+    document.querySelectorAll(".eye-button[data-visibility]").forEach(button => {
+        const group = visibilityGroups[button.dataset.visibility];
+        if (!group) return;
+        const visible = [...group.vitals, ...group.curves].every(key =>
+            Object.prototype.hasOwnProperty.call(vitalVisibility, key)
+                ? vitalVisibility[key]
+                : curveVisibility[key]
+        );
+        updateEyeButton(button, visible, group.labelKey);
+    });
+
+    document.querySelectorAll(".eye-button[data-curve]").forEach(button => {
+        const key = button.dataset.curve;
+        updateEyeButton(
+            button,
+            curveVisibility[key] === true,
+            curveLabels[key]
+        );
     });
 });
 
@@ -1299,12 +1386,12 @@ function formatDuration(seconds) {
 
     seconds = Math.max(0, Math.round(seconds));
 
-    if (seconds === 0) return "0 Sekunden";
+    if (seconds === 0) return i18n.t("instructor.content.durationSeconds", { seconds: 0 });
 
     if (seconds < 60) {
         return seconds === 1
-            ? "1 Sekunde"
-            : `${seconds} Sekunden`;
+            ? i18n.t("instructor.content.durationSecond", { seconds })
+            : i18n.t("instructor.content.durationSeconds", { seconds });
     }
 
     const minutes = Math.floor(seconds / 60);
@@ -1312,11 +1399,14 @@ function formatDuration(seconds) {
 
     if (remainingSeconds === 0) {
         return minutes === 1
-            ? "1 Minute"
-            : `${minutes} Minuten`;
+            ? i18n.t("instructor.content.durationMinute", { minutes })
+            : i18n.t("instructor.content.durationMinutes", { minutes });
     }
 
-    return `${minutes} Min. ${remainingSeconds} Sek.`;
+    return i18n.t("instructor.content.durationMinutesAndSeconds", {
+        minutes,
+        seconds: remainingSeconds
+    });
 }
 
 
@@ -1339,6 +1429,8 @@ function updateDuration() {
     durationDisplay.textContent = formattedDuration;
     durationSlider.setAttribute("aria-valuetext", formattedDuration);
 }
+
+window.addEventListener("taviq-language-change", updateDuration);
 
 
 if (durationSlider) {
@@ -1527,7 +1619,7 @@ function setVitalControlsDisabled(disabled) {
 // FORTSCHRITTSANZEIGE
 // =========================================
 
-function updateTransferProgress(progress, remaining) {
+function updateTransferProgress(progress, remainingKey, remainingParams = {}) {
 
     if (!transferProgress) return;
 
@@ -1552,10 +1644,29 @@ function updateTransferProgress(progress, remaining) {
         );
     }
 
-    if (transferRemaining) {
-        transferRemaining.textContent = remaining;
+    if (remainingKey === "instructor.content.remainingDuration") {
+        transferRemainingSeconds = remainingParams.seconds;
+    } else {
+        transferRemainingSeconds = null;
+    }
+
+    if (transferRemaining && remainingKey) {
+        const params = remainingKey === "instructor.content.remainingDuration"
+            ? { duration: formatDuration(remainingParams.seconds) }
+            : remainingParams;
+        setTranslatedText(transferRemaining, remainingKey, params);
     }
 }
+
+let transferRemainingSeconds = null;
+
+window.addEventListener("taviq-language-change", () => {
+    if (transferRemainingSeconds !== null) {
+        setTranslatedText(transferRemaining, "instructor.content.remainingDuration", {
+            duration: formatDuration(transferRemainingSeconds)
+        });
+    }
+});
 
 
 // =========================================
@@ -1606,7 +1717,7 @@ function startVitalTransition() {
 
     if (!controlSocket || !controlSocket.connected) {
 
-        showToast("Keine Verbindung zum Monitor.");
+        showToast("instructor.content.noConnectionToTheMonitor");
 
         return;
     }
@@ -1640,20 +1751,22 @@ function startVitalTransition() {
         applyTransitionValues(target);
 
         sendSimulationData(
-            "Vitalwerte sofort übertragen."
+            "instructor.content.sendVitalSignsImmediately"
         );
 
         updateTransferProgress(
             1,
-            "Alle Zielwerte erreicht"
+            "instructor.content.allTargetValuesReached"
         );
 
         if (transferStatus) {
-            transferStatus.textContent =
-                "Übertragung abgeschlossen";
+            setTranslatedText(
+                transferStatus,
+                "instructor.content.transferComplete"
+            );
         }
 
-        showToast("Vitalwerte übertragen.");
+        showToast("instructor.content.vitalSignsSent");
 
         return;
     }
@@ -1672,22 +1785,22 @@ function startVitalTransition() {
 
         sendButton.classList.add("canceling");
 
-        sendButton.innerHTML =
-            '<i data-lucide="x"></i> Abbrechen';
+        setIconButtonText(sendButton, "x", "common.content.cancel");
     }
 
     if (transferStatus) {
-        transferStatus.textContent =
-            "Vitalwerte werden angepasst";
+        setTranslatedText(
+            transferStatus,
+            "instructor.content.adjustingVitalSigns"
+        );
     }
 
-    showToast("Zeitgesteuerte Übertragung gestartet.");
-
-    refreshIcons();
+    showToast("instructor.content.timedTransferStarted");
 
     updateTransferProgress(
         0,
-        `Verbleibend: ${formatDuration(durationSeconds)}`
+        "instructor.content.remainingDuration",
+        { seconds: durationSeconds }
     );
 
     updateVitalTransition();
@@ -1766,7 +1879,8 @@ function updateVitalTransition() {
 
     updateTransferProgress(
         progress,
-        `Verbleibend: ${formatDuration(remainingSeconds)}`
+        "instructor.content.remainingDuration",
+        { seconds: remainingSeconds }
     );
 
     const elapsedWholeSeconds = Math.floor(
@@ -1781,7 +1895,7 @@ function updateVitalTransition() {
         transition.lastSentSecond = elapsedWholeSeconds;
 
         sendSimulationData(
-            "Zwischenwerte übertragen.",
+            "instructor.content.intermediateValuesSent",
             true
         );
     }
@@ -1812,7 +1926,7 @@ function finishVitalTransition() {
     applyTransitionValues(target);
 
     sendSimulationData(
-        "Vitalwerte vollständig übertragen.",
+        "instructor.content.allVitalSignsTransferred",
         true
     );
 
@@ -1824,23 +1938,22 @@ function finishVitalTransition() {
 
         sendButton.classList.remove("canceling");
 
-        sendButton.innerHTML =
-            '<i data-lucide="send"></i> Senden';
+        setIconButtonText(sendButton, "send", "common.content.send");
     }
 
     if (transferStatus) {
-        transferStatus.textContent =
-            "Übertragung abgeschlossen";
+        setTranslatedText(
+            transferStatus,
+            "instructor.content.transferComplete"
+        );
     }
 
     updateTransferProgress(
         1,
-        "Alle Zielwerte erreicht"
+        "instructor.content.allTargetValuesReached"
     );
 
-    refreshIcons();
-
-    showToast("Vitalwerte vollständig übertragen.");
+    showToast("instructor.content.allVitalSignsTransferred");
 }
 
 
@@ -1889,8 +2002,7 @@ function cancelVitalTransition() {
 
         sendButton.classList.remove("canceling");
 
-        sendButton.innerHTML =
-            '<i data-lucide="send"></i> Senden';
+        setIconButtonText(sendButton, "send", "common.content.send");
     }
 
     Object.keys(vitals).forEach(key => {
@@ -1898,23 +2010,17 @@ function cancelVitalTransition() {
     });
 
     if (transferStatus) {
-        transferStatus.textContent =
-            "Übertragung abgebrochen";
+        setTranslatedText(transferStatus, "instructor.content.transferCancelled");
     }
 
-    if (transferRemaining) {
-        transferRemaining.textContent =
-            "Aktuelle Werte beibehalten";
-    }
-
-    refreshIcons();
+    setTranslatedText(transferRemaining, "instructor.content.keepCurrentValues");
 
     sendSimulationData(
-        "Aktuelle Werte beibehalten.",
+        "instructor.content.keepCurrentValues",
         true
     );
 
-    showToast("Wertübertragung abgebrochen.");
+    showToast("instructor.content.valueTransferCancelled");
 }
 
 
@@ -1947,25 +2053,33 @@ if (patchButton) {
             patchButton.classList.remove("disconnected");
             patchButton.classList.add("connected");
 
-            patchButton.title = "EKG-Patches angeschlossen";
+            setTranslatedAttribute(
+                patchButton,
+                "title",
+                "instructor.content.ecgElectrodesConnected"
+            );
 
-            showToast("EKG-Patches angeschlossen.");
+            showToast("instructor.content.ecgElectrodesConnectedByEkgpatchesangeschlossen");
 
         } else {
 
             patchButton.classList.remove("connected");
             patchButton.classList.add("disconnected");
 
-            patchButton.title = "EKG-Patches nicht angeschlossen";
+            setTranslatedAttribute(
+                patchButton,
+                "title",
+                "instructor.content.ecgElectrodesDisconnected"
+            );
 
-            showToast("EKG-Patches getrennt.");
+            showToast("instructor.content.ecgElectrodesDisconnectedByEkgpatchesgetrennt");
         }
 
         sendHardwareStateUpdate(
             "ecgPatchesConnected",
             ecgPatchesConnected
-                ? "EKG-Patches angeschlossen."
-                : "EKG-Patches getrennt."
+                ? "instructor.content.ecgElectrodesConnectedByEkgpatchesangeschlossen"
+                : "instructor.content.ecgElectrodesDisconnectedByEkgpatchesgetrennt"
         );
     });
 }
@@ -1985,22 +2099,28 @@ if (defibPadsButton) {
             defibPadsButton.classList.remove("disconnected");
             defibPadsButton.classList.add("connected");
 
-            defibPadsButton.title =
-                "Defibrillationselektroden angeschlossen";
+            setTranslatedAttribute(
+                defibPadsButton,
+                "title",
+                "instructor.content.defibrillationPadsConnected"
+            );
 
         } else {
 
             defibPadsButton.classList.remove("connected");
             defibPadsButton.classList.add("disconnected");
 
-            defibPadsButton.title =
-                "Defibrillationselektroden nicht angeschlossen";
+            setTranslatedAttribute(
+                defibPadsButton,
+                "title",
+                "instructor.content.defibrillationPadsDisconnected"
+            );
         }
 
         sendSimulationData(
             defibPadsConnected
-                ? "Defibrillationselektroden angeschlossen."
-                : "Defibrillationselektroden entfernt."
+                ? "instructor.content.defibrillationPadsConnected"
+                : "instructor.content.defibrillationPadsRemoved"
         );
     });
 }
@@ -2113,7 +2233,16 @@ document.querySelectorAll(".options-menu button").forEach(button => {
             menu.classList.remove("show");
         });
 
-        showToast(`${vital.name} angepasst.`);
+        const vitalLabelKeys = {
+            hr: "instructor.content.heartRate",
+            bp: "instructor.content.bloodPressure",
+            af: "instructor.content.respiratoryRate",
+            co2: "instructor.content.etco2",
+            spo2: "instructor.content.spo2OxygenSaturation"
+        };
+        showToast("instructor.messages.vitalAdjusted", {
+            vital: i18n.t(vitalLabelKeys[key])
+        });
     });
 });
 
@@ -2128,10 +2257,13 @@ if (ecgModeButton) {
 
         ecgMode = ecgModeButton.checked ? 12 : 6;
 
-        showToast(`EKG-Ableitung auf ${ecgMode}-Kanal gestellt.`);
+        showToast("instructor.messages.ecgLeadSetToChannels", {
+            channels: ecgMode
+        });
 
         sendSimulationData(
-            `EKG-Modus auf ${ecgMode}-Kanal gestellt.`
+            "instructor.messages.ecgLeadSetToChannels",
+            true
         );
     });
 }
@@ -2152,22 +2284,36 @@ if (spo2SensorButton) {
             spo2SensorButton.innerHTML = '<i data-lucide="activity"></i>';
             spo2SensorButton.classList.remove("disconnected");
             spo2SensorButton.classList.add("connected");
-            spo2SensorButton.title = "SpO₂-Sensor angeschlossen";
+            setTranslatedAttribute(
+                spo2SensorButton,
+                "title",
+                "instructor.content.spo2SensorConnected"
+            );
             if (window.lucide) window.lucide.createIcons();
 
-            showToast("SpO₂-Sensor angeschlossen.");
-            sendHardwareStateUpdate("spo2SensorConnected", "SpO₂-Sensor angeschlossen.");
+            showToast("instructor.content.spo2SensorConnected");
+            sendHardwareStateUpdate(
+                "spo2SensorConnected",
+                "instructor.content.spo2SensorConnected"
+            );
 
         } else {
 
             spo2SensorButton.innerHTML = '<i data-lucide="activity"></i>';
             spo2SensorButton.classList.add("disconnected");
             spo2SensorButton.classList.remove("connected");
-            spo2SensorButton.title = "SpO₂-Sensor nicht angeschlossen";
+            setTranslatedAttribute(
+                spo2SensorButton,
+                "title",
+                "instructor.content.spo2SensorDisconnected"
+            );
             if (window.lucide) window.lucide.createIcons();
 
-            showToast("SpO₂-Sensor getrennt.");
-            sendHardwareStateUpdate("spo2SensorConnected", "SpO₂-Sensor nicht angeschlossen.");
+            showToast("instructor.content.spo2SensorDisconnectedBySpo2Sensorgetrennt");
+            sendHardwareStateUpdate(
+                "spo2SensorConnected",
+                "instructor.content.spo2SensorDisconnectedBySpo2Sensornichtangeschlossen"
+            );
         }
     });
 }
@@ -2193,9 +2339,12 @@ function updateResuscitationUI() {
             resuscitationActive
         );
 
-        resusButton.textContent = resuscitationActive
-            ? "Reanimation aktiv"
-            : "Reanimation starten";
+        setTranslatedText(
+            resusButton,
+            resuscitationActive
+                ? "instructor.content.resuscitationActive"
+                : "instructor.content.startResuscitation"
+        );
 
         // Wichtig:
         // Der Button bleibt auch bei aktiver Reanimation klickbar.
@@ -2204,9 +2353,12 @@ function updateResuscitationUI() {
 
     if (resusStatus) {
 
-        resusStatus.textContent = resuscitationActive
-            ? "Reanimation aktiv"
-            : "Reanimation inaktiv";
+        setTranslatedText(
+            resusStatus,
+            resuscitationActive
+                ? "instructor.content.resuscitationActive"
+                : "instructor.content.resuscitationInactive"
+        );
 
         resusStatus.classList.toggle(
             "active",
@@ -2279,10 +2431,10 @@ function startResuscitation() {
     openResusModal();
 
     sendSimulationData(
-        "Reanimation gestartet."
+        "instructor.content.resuscitationStarted"
     );
 
-    showToast("Reanimation gestartet.");
+    showToast("instructor.content.resuscitationStarted");
 }
 
 
@@ -2301,10 +2453,10 @@ function endResuscitation() {
 
         closeResusModal();
 
-        sendSimulationData("Reanimationsrhythmus zurückgesetzt.");
+        sendSimulationData("instructor.content.resuscitationRhythmReset");
 
         showToast(
-            "Die Reanimation ist bereits beendet."
+            "instructor.content.resuscitationHasAlreadyEnded"
         );
 
         return;
@@ -2317,7 +2469,7 @@ function endResuscitation() {
     closeResusModal();
 
     sendSimulationData(
-        "Reanimation beendet; Reanimationsrhythmus zurückgesetzt."
+        "instructor.content.resuscitationEndedAndRhythmReset"
     );
 
     submitInstructorEvent(
@@ -2326,7 +2478,7 @@ function endResuscitation() {
         "Reanimation durch Dozenten beendet"
     );
 
-    showToast("Reanimation beendet.");
+    showToast("instructor.content.resuscitationEnded");
 }
 
 
@@ -2471,7 +2623,7 @@ function sendPagerAlert(alarm) {
             "Pager-Alarmierung nicht möglich: Socket nicht verbunden."
         );
 
-        showToast("Keine Verbindung zum Teilnehmer.");
+        showToast("instructor.content.noConnectionToTheParticipant");
 
         return;
     }
@@ -2493,15 +2645,13 @@ function sendPagerAlert(alarm) {
 
             if (response && response.success) {
 
-                showToast("Pager-Alarmierung gesendet.");
+                showToast("instructor.content.pagerAlertSent");
 
             } else {
 
                 console.error("Pager-Alarm fehlgeschlagen:", response);
 
-                showToast(
-                    response?.error || "Alarmierung fehlgeschlagen."
-                );
+                showToast("instructor.errors.alertFailed");
             }
         }
     );
@@ -2516,14 +2666,14 @@ function skipPagerPhase() {
 
     if (!controlSocket || !controlSocket.connected) {
 
-        showToast("Keine Verbindung zum Teilnehmer.");
+        showToast("instructor.content.noConnectionToTheParticipant");
 
         return;
     }
 
     if (currentPagerPhase !== "waiting" || pagerSkipPending) {
 
-        showToast("Die Pagerphase wurde bereits gestartet.");
+        showToast("instructor.content.thePagerPhaseHasAlreadyStarted");
 
         return;
     }
@@ -2541,7 +2691,7 @@ function skipPagerPhase() {
 
             if (response && response.success) {
 
-                showToast("Pagerphase übersprungen.");
+                showToast("instructor.content.pagerPhaseSkipped");
 
             } else {
 
@@ -2552,9 +2702,7 @@ function skipPagerPhase() {
                     response
                 );
 
-                showToast(
-                    response?.error || "Pager überspringen fehlgeschlagen."
-                );
+                showToast("instructor.errors.pagerSkipFailed");
             }
         }
     );
@@ -2577,14 +2725,14 @@ if (alarmForm) {
 
         if (!keyword || !address) {
 
-            showToast("Bitte Stichwort und Adresse eingeben.");
+            showToast("instructor.form.pleaseEnterAKeywordAndAddress");
 
             return;
         }
 
         if (currentPagerPhase !== "waiting") {
 
-            showToast("Die Pagerphase wurde bereits gestartet.");
+            showToast("instructor.content.thePagerPhaseHasAlreadyStarted");
 
             return;
         }
@@ -2613,7 +2761,7 @@ if (alarmForm) {
 
             sendPagerAlert(lastAlarm);
 
-            sendSimulationData("Alarmierungsdaten übertragen.");
+            sendSimulationData("instructor.content.alertInformationSent");
 
             closeAlarmModal();
 
@@ -2621,7 +2769,7 @@ if (alarmForm) {
 
             console.error("Fehler bei der Alarmierung:", error);
 
-            showToast("Fehler beim Übermitteln der Alarmierung.");
+            showToast("instructor.errors.errorTransmittingAlert");
         }
     });
 }
@@ -2656,7 +2804,7 @@ if (backButton) {
             window.history.back();
         } catch (error) {
             console.error("Sitzung konnte beim Verlassen nicht freigegeben werden:", error);
-            window.alert(error.message);
+            window.alert(i18n.t("monitor.errors.sessionLeaveFailed"));
             backButton.disabled = false;
         }
     });
@@ -2912,9 +3060,7 @@ if (ecgPathologyApplyButton) {
 
         ecgPathologyConfig = readECGPathologyForm();
 
-        sendSimulationData(
-            "EKG-Pathologien wurden übertragen."
-        );
+        sendSimulationData("instructor.content.ecgPathologiesSent");
 
         closeECGPathologyModal();
 
@@ -2981,7 +3127,7 @@ if (ecgPathologyResetButton) {
             );
         }
 
-        showToast("Aktuelle Kategorie zurückgesetzt.");
+        showToast("instructor.content.categoryReset");
     });
 }
 
@@ -3083,7 +3229,7 @@ function renderInstructorEvent(event) {
     time.textContent = event.runtime || "--:--";
 
     const category = document.createElement("strong");
-    category.textContent = event.category || "Dokumentation";
+    category.textContent = event.category || i18n.t("instructor.content.documentation");
 
     const title = document.createElement("span");
     title.className = "event-user-title";
@@ -3123,7 +3269,7 @@ if (addEventButton) {
 
         if (!title) {
 
-            showToast("Bitte eine Ereignisbezeichnung eingeben.");
+            showToast("instructor.form.enterEventTitle");
 
             eventTitle?.focus();
 
@@ -3132,7 +3278,7 @@ if (addEventButton) {
 
         if (!controlSocket?.connected) {
 
-            showToast("Keine Verbindung zum Server.");
+            showToast("instructor.content.noConnectionToTheServer");
 
             return;
         }
@@ -3153,10 +3299,8 @@ if (addEventButton) {
 
                 if (!response?.success) {
 
-                    showToast(
-                        response?.error ||
-                        "Ereignis konnte nicht gespeichert werden."
-                    );
+                    console.error("Ereignis konnte nicht gespeichert werden:", response.error);
+                    showToast("instructor.errors.eventCouldNotBeSaved");
 
                     return;
                 }
@@ -3167,7 +3311,7 @@ if (addEventButton) {
                     eventNote.value = "";
                 }
 
-                showToast("Ereignis wurde dokumentiert.");
+                showToast("instructor.content.eventDocumented");
             }
         );
     });
@@ -3180,21 +3324,23 @@ if (endSimulationButton) {
 
         if (!controlSocket?.connected) {
 
-            showToast("Keine Verbindung zum Monitor.");
+            showToast("instructor.content.noConnectionToTheMonitor");
 
             return;
         }
 
-        if (!confirm(
-            "Simulation für alle Teilnehmer beenden? Der Teilnehmer erhält anschließend die Auswertung."
-        )) {
+        if (!window.confirm(i18n.t(
+            "instructor.messages.endTheSimulationForAllParticipantsTheParticipantWillThenReceiveTheReport"
+        ))) {
             return;
         }
 
         endSimulationButton.disabled = true;
 
-        endSimulationButton.textContent =
-            "Beendigung wird angefordert ...";
+        setTranslatedText(
+            endSimulationButton,
+            "instructor.content.requestingTermination"
+        );
 
         controlSocket.emit(
             "simulation_end",
@@ -3204,22 +3350,24 @@ if (endSimulationButton) {
 
                     endSimulationButton.disabled = false;
 
-                    endSimulationButton.textContent =
-                        "Simulation beenden";
-
-                    showToast(
-                        response?.error ||
-                        "Simulation konnte nicht beendet werden."
+                    setTranslatedText(
+                        endSimulationButton,
+                        "instructor.content.endSimulation"
                     );
+
+                    console.error("Simulation konnte nicht beendet werden:", response.error);
+                    showToast("instructor.errors.simulationCouldNotBeEnded");
 
                     return;
                 }
 
-                endSimulationButton.textContent =
-                    "Warte auf Bestätigung des Teilnehmers";
+                setTranslatedText(
+                    endSimulationButton,
+                    "instructor.content.waitingForParticipantConfirmation"
+                );
 
                 showToast(
-                    "Beendigungsanfrage an den Monitor gesendet."
+                    "instructor.content.endRequestSentToTheMonitor"
                 );
             }
         );
@@ -3235,7 +3383,7 @@ function submitInstructorEvent(category, title, note = "") {
 
     if (!controlSocket?.connected) {
 
-        showToast("Keine Verbindung zum Server.");
+        showToast("instructor.content.noConnectionToTheServer");
 
         return;
     }
@@ -3252,15 +3400,13 @@ function submitInstructorEvent(category, title, note = "") {
 
             if (!response?.success) {
 
-                showToast(
-                    response?.error ||
-                    "Ereignis konnte nicht gespeichert werden."
-                );
+                console.error("Ereignis konnte nicht gespeichert werden:", response.error);
+                showToast("instructor.errors.eventCouldNotBeSaved");
 
                 return;
             }
 
-            showToast("Ereignis dokumentiert: " + title);
+            showToast("instructor.messages.eventDocumented", { title });
         }
     );
 }
@@ -3314,9 +3460,7 @@ document.getElementById("resusCustomEventButton")
 
         if (!value) {
 
-            showToast(
-                "Bitte zuerst eine Maßnahme oder Beobachtung eintragen."
-            );
+            showToast("instructor.form.pleaseEnterAnInterventionOrObservationFirst");
 
             return;
         }
@@ -3333,9 +3477,9 @@ document.getElementById("resusCustomEventButton")
 
 // Modulare Schnelldokumentation im Dokumentations-Popup.
 const QUICK_DOCUMENTATION_FIELDS = {
-    gcs: { label: "GCS", category: "GCS" },
-    glucose: { label: "Blutzucker", category: "Blutzucker" },
-    temperature: { label: "Temperatur", category: "Temperatur" }
+    gcs: { label: "GCS", labelKey: "instructor.content.gcs", category: "GCS" },
+    glucose: { label: "Blutzucker", labelKey: "instructor.content.bloodGlucose", category: "Blutzucker" },
+    temperature: { label: "Temperatur", labelKey: "instructor.content.temperature", category: "Temperatur" }
 };
 
 const quickDocumentationModal = document.getElementById("quickDocumentationModal");
@@ -3375,7 +3519,9 @@ document.querySelectorAll("#quickDocumentationOptions .quick-documentation-item"
     submit.addEventListener("click", () => {
         const value = input.value.trim();
         if (!value) {
-            showToast(`Bitte einen Wert für ${field.label} eingeben.`);
+            showToast("instructor.messages.enterValueForField", {
+                field: i18n.t(field.labelKey)
+            });
             input.focus();
             return;
         }
@@ -3386,23 +3532,32 @@ document.querySelectorAll("#quickDocumentationOptions .quick-documentation-item"
 });
 
 const etco2PathologyLabels = {
-    normal: "Normal",
-    obstruction: "Obstruktion",
-    cuff_leak: "Cuff undicht",
-    patient_effort: "Mitatmen"
+    normal: "common.content.normal",
+    obstruction: "instructor.content.obstruction",
+    cuff_leak: "instructor.content.cuffLeak",
+    patient_effort: "instructor.content.patientEffort"
 };
 const etco2PathologyButton = document.getElementById("etco2PathologyButton");
 const etco2PathologyMenu = document.getElementById("etco2PathologyMenu");
+let selectedEtco2Pathology = "normal";
+function updateEtco2PathologyLabel() {
+    setTranslatedText(etco2PathologyButton, "instructor.messages.waveformDescription", {
+        waveform: i18n.t(etco2PathologyLabels[selectedEtco2Pathology])
+    });
+}
 etco2PathologyButton?.addEventListener("click", () => {
     etco2PathologyMenu.hidden = !etco2PathologyMenu.hidden;
 });
+window.addEventListener("taviq-language-change", updateEtco2PathologyLabel);
+updateEtco2PathologyLabel();
 etco2PathologyMenu?.querySelectorAll("[data-etco2-pathology]").forEach(button => {
     button.addEventListener("click", () => {
         const pathology = button.dataset.etco2Pathology;
+        selectedEtco2Pathology = pathology;
         if (controlSocket?.connected) {
             controlSocket.emit("etco2_pathology_update", { pathology });
         }
-        etco2PathologyButton.textContent = `Kurvenform: ${etco2PathologyLabels[pathology]}`;
+        updateEtco2PathologyLabel();
         etco2PathologyMenu.hidden = true;
     });
 });
@@ -3430,7 +3585,7 @@ document.getElementById("quickEventButton")
 
         if (!value) {
 
-            showToast("Bitte eine kurze Notiz eingeben.");
+            showToast("instructor.form.pleaseEnterAShortNote");
 
             return;
         }
@@ -3491,9 +3646,7 @@ document.getElementById("resusApplyButton")
 
         if (!selected) {
 
-            showToast(
-                "Bitte einen Reanimationsrhythmus auswählen."
-            );
+            showToast("instructor.form.pleaseSelectAResuscitationRhythm");
 
             return;
         }
@@ -3504,7 +3657,7 @@ document.getElementById("resusApplyButton")
                 : selected.value;
 
         sendSimulationData(
-            "Reanimationsrhythmus an Monitor übertragen."
+            "instructor.content.resuscitationRhythmSentToTheMonitor"
         );
 
         const label =
@@ -3523,9 +3676,12 @@ document.getElementById("resusApplyButton")
 
             const line = document.createElement("div");
 
-            line.textContent =
-                `${runtimeDisplay?.textContent || "--:--"} · ` +
-                `Rhythmus übernommen: ${label}`;
+            line.textContent = `${runtimeDisplay?.textContent || "--:--"} · `;
+            const rhythmMessage = document.createElement("span");
+            setTranslatedText(rhythmMessage, "instructor.messages.rhythmSet", {
+                rhythm: label
+            });
+            line.append(rhythmMessage);
 
             log.prepend(line);
         }
@@ -3535,7 +3691,7 @@ document.getElementById("resusApplyButton")
             ecgPathologyConfig.rhythm
         );
 
-        showToast("Reanimationsrhythmus übertragen.");
+        showToast("instructor.content.resuscitationRhythmSentByReanimationsrhythmusubertragen");
     
 
 });
@@ -3558,8 +3714,8 @@ document.getElementById("resusApplyButton")
 
     const token = sessionStorage.getItem(`simulation:${config.id}:token`);
     if (!token) {
-        stateLabel.textContent = "Dozentenverbindung nicht verfügbar";
-        detail.textContent = "Bitte Sitzung neu laden.";
+        setTranslatedText(stateLabel, "instructor.errors.instructorConnectionUnavailable");
+        setTranslatedText(detail, "instructor.content.pleaseReloadSession");
         detail.hidden = false;
         stateButton.disabled = true;
         return;
@@ -3578,32 +3734,57 @@ document.getElementById("resusApplyButton")
                 body: JSON.stringify({ token })
             });
             const data = await response.json();
-            if (!response.ok) throw new Error(data.error || "Status nicht verfügbar");
+            if (!response.ok) {
+                console.error("Monitorstatus konnte nicht geladen werden:", data.error);
+                throw new Error(i18n.t("instructor.errors.statusUnavailable"));
+            }
 
             monitorDisconnected = !!data.reserved && !data.connected;
             panel.classList.toggle("is-disconnected", monitorDisconnected);
             panel.classList.toggle("is-reserved", !data.reserved);
 
             if (!data.reserved) {
-                stateLabel.textContent = "Kein Monitor angemeldet";
+                setTranslatedText(stateLabel, "instructor.content.noMonitorConnected");
                 detail.hidden = true;
                 stateButton.disabled = true;
-                stateButton.setAttribute("aria-label", "Kein Monitor angemeldet");
+                setTranslatedAttribute(
+                    stateButton,
+                    "aria-label",
+                    "instructor.content.noMonitorConnected"
+                );
             } else if (data.connected) {
-                stateLabel.textContent = "Verbunden";
+                setTranslatedText(stateLabel, "common.content.connected");
                 detail.hidden = true;
                 stateButton.disabled = true;
-                stateButton.setAttribute("aria-label", "Monitor verbunden");
+                setTranslatedAttribute(
+                    stateButton,
+                    "aria-label",
+                    "instructor.content.monitorConnectedByMonitorverbunden"
+                );
             } else {
-                stateLabel.textContent = "Verbindung unterbrochen · Rolle freigeben";
-                detail.textContent = `Letzter Kontakt vor ${data.age} Sekunden. Tippen, um die reservierte Monitorrolle freizugeben.`;
+                setTranslatedText(
+                    stateLabel,
+                    "instructor.content.connectionInterruptedReleaseRole"
+                );
+                const age = Math.max(0, Math.round(Number(data.age) || 0));
+                setTranslatedText(
+                    detail,
+                    age === 1
+                        ? "instructor.messages.monitorLastSeenReleaseRoleOneSecond"
+                        : "instructor.messages.monitorLastSeenReleaseRole",
+                    { seconds: age }
+                );
                 detail.hidden = false;
                 stateButton.disabled = releaseInProgress;
-                stateButton.setAttribute("aria-label", "Monitorrolle freigeben");
+                setTranslatedAttribute(
+                    stateButton,
+                    "aria-label",
+                    "instructor.actions.releaseMonitorRole"
+                );
             }
-        } catch (error) {
-            stateLabel.textContent = "Status momentan nicht abrufbar";
-            detail.textContent = error.message;
+        } catch {
+            setTranslatedText(stateLabel, "instructor.errors.statusCurrentlyUnavailable");
+            setTranslatedText(detail, "instructor.errors.statusUnavailable");
             detail.hidden = false;
             stateButton.disabled = true;
         }
@@ -3611,7 +3792,7 @@ document.getElementById("resusApplyButton")
 
     stateButton.addEventListener("click", async () => {
         if (!monitorDisconnected || releaseInProgress) return;
-        if (!window.confirm("Monitorrolle wirklich freigeben? Das bisherige Tablet muss danach neu beitreten.")) return;
+        if (!window.confirm(i18n.t("instructor.messages.confirmReleaseMonitorRole"))) return;
         releaseInProgress = true;
         stateButton.disabled = true;
         try {
@@ -3621,10 +3802,21 @@ document.getElementById("resusApplyButton")
                 body: JSON.stringify({ token })
             });
             const data = await response.json();
-            if (!response.ok) throw new Error(data.error || "Freigabe fehlgeschlagen");
-            if (typeof showToast === "function") showToast("Monitorrolle wurde freigegeben.");
-        } catch (error) {
-            window.alert(error.message);
+            if (!response.ok) {
+                const errorKey = {
+                    session_not_found: "session.content.sessionNotFound",
+                    instructor_connection_invalid: "session.errors.instructorConnectionIsInvalid",
+                    monitor_still_connected:
+                        "session.messages.theMonitorIsStillConnectedItCanOnlyBeReleasedAfterTheConnectionIsLost"
+                }[data.error_code] || "instructor.errors.releaseFailed";
+                window.alert(i18n.t(errorKey));
+                return;
+            }
+            if (typeof showToast === "function") {
+                showToast("instructor.content.monitorRoleReleased");
+            }
+        } catch (_) {
+            window.alert(i18n.t("instructor.errors.releaseFailed"));
         } finally {
             releaseInProgress = false;
             await refreshStatus();

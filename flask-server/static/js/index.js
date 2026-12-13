@@ -23,6 +23,9 @@ let caseTemplateById = new Map();
 let selectedCaseTemplateId = null;
 let pendingCaseTemplateId = null;
 let caseTemplateCatalogReady = false;
+let caseTemplateLoadResult = null;
+const setTranslatedText = (element, key, params = {}) =>
+    window.TaviqI18n.setText(element, key, params);
 const FAVORITE_CASE_TEMPLATES_KEY = "taviq.favoriteCaseTemplates";
 const RECENT_CASE_TEMPLATES_KEY = "taviq.recentCaseTemplates";
 const FAVORITE_CASE_TEMPLATES_LIMIT = 20;
@@ -97,14 +100,25 @@ function getTimeSince(timestamp) {
     const date = new Date(timestamp);
     const minutes = Math.floor((Date.now() - date.getTime()) / 60000);
 
-    if (minutes < 1) return "Gerade eben";
-    if (minutes < 60) return `Vor ${minutes} Minuten`;
+    if (minutes < 1) return t("home.time.justNow");
+    if (minutes < 60) {
+        return t(minutes === 1 ? "home.time.oneMinuteAgo" : "home.time.minutesAgo", {
+            count: minutes
+        });
+    }
 
     const hours = Math.floor(minutes / 60);
 
-    if (hours < 24) return `Vor ${hours} Stunden`;
+    if (hours < 24) {
+        return t(hours === 1 ? "home.time.oneHourAgo" : "home.time.hoursAgo", {
+            count: hours
+        });
+    }
 
-    return `Vor ${Math.floor(hours / 24)} Tagen`;
+    const days = Math.floor(hours / 24);
+    return t(days === 1 ? "home.time.oneDayAgo" : "home.time.daysAgo", {
+        count: days
+    });
 }
 
 // =========================================
@@ -187,7 +201,6 @@ function updateLanguageControls() {
 
         if (selectedLanguage && languageSelectCurrent) {
             languageSelectCurrent.textContent = selectedLanguage.label;
-            languageSelect.setAttribute("aria-label", `Sprache: ${selectedLanguage.label}`);
         }
 
         getLanguageMenuItems().forEach(item => {
@@ -302,19 +315,28 @@ function closeModal(modal) {
     }
 }
 
-async function apiRequest(url, options = {}) {
-    const response = await fetch(url, {
-        ...options,
-        headers: {
-            "Content-Type": "application/json",
-            ...(options.headers || {})
-        }
-    });
+function t(key, params = {}) {
+    return window.TaviqI18n?.t?.(key, params) ?? key;
+}
+
+async function apiRequest(url, options = {}, errorKey = null) {
+    let response;
+    try {
+        response = await fetch(url, {
+            ...options,
+            headers: {
+                "Content-Type": "application/json",
+                ...(options.headers || {})
+            }
+        });
+    } catch (_) {
+        throw new Error(t(errorKey || "common.errors.requestFailed"));
+    }
 
     const data = await response.json().catch(() => ({}));
 
     if (!response.ok) {
-        throw new Error(data.error || "Serverfehler.");
+        throw new Error(t(errorKey || "common.errors.requestFailed"));
     }
 
     return data;
@@ -408,8 +430,13 @@ function updateStatistics() {
             Number(session.monitor);
     }, 0);
 
-    sessionCount.textContent =
-        `${sessions.length} ${sessions.length === 1 ? "Sitzung" : "Sitzungen"}`;
+    setTranslatedText(
+        sessionCount,
+        sessions.length === 1
+            ? "home.content.sessionCountSingular"
+            : "home.content.sessionCount",
+        { count: sessions.length }
+    );
 }
 
 // =========================================
@@ -430,16 +457,16 @@ function updateSessionCard(card, session) {
     const canDelete = !(session.instructor && session.monitor);
 
     const statusBadge = active
-        ? '<span class="session-badge badge-active">Aktiv</span>'
-        : '<span class="session-badge badge-waiting">Wartend</span>';
+        ? `<span class="session-badge badge-active">${t("common.content.active")}</span>`
+        : `<span class="session-badge badge-waiting">${t("common.content.waiting")}</span>`;
     const roleBadge = role => {
         if (!session[role]) {
-            return '<span class="session-badge badge-waiting">Frei</span>';
+            return `<span class="session-badge badge-waiting">${t("home.content.free")}</span>`;
         }
         if (session[`${role}_connected`] === false) {
-            return '<span class="session-badge badge-waiting">Unterbrochen</span>';
+            return `<span class="session-badge badge-waiting">${t("home.content.interrupted")}</span>`;
         }
-        return '<span class="session-badge badge-active">Verbunden</span>';
+        return `<span class="session-badge badge-active">${t("common.content.connected")}</span>`;
     };
     const instructorBadge = roleBadge("instructor");
     const monitorBadge = roleBadge("monitor");
@@ -448,8 +475,8 @@ function updateSessionCard(card, session) {
         ${canDelete ? `
             <button type="button" class="session-delete-btn"
                 data-delete-session-id="${escapeHTML(session.id)}"
-                title="Simulation schließen"
-                aria-label="Simulation schließen">×</button>
+                title="${escapeHTML(t("home.content.closeSimulation"))}"
+                aria-label="${escapeHTML(t("home.content.closeSimulation"))}">×</button>
         ` : ""}
         <div class="session-top">
             <div>
@@ -465,19 +492,19 @@ function updateSessionCard(card, session) {
                 <div class="session-role-icon" aria-hidden="true">
                     <i data-lucide="user-round"></i>
                 </div>
-                <span class="session-role-name">Dozentensteuerung</span>
+                <span class="session-role-name">${t("home.content.instructorControls")}</span>
                 ${instructorBadge}
             </div>
             <div class="session-role">
                 <div class="session-role-icon" aria-hidden="true">
                     <i data-lucide="monitor"></i>
                 </div>
-                <span class="session-role-name">Patientenmonitor</span>
+                <span class="session-role-name">${t("home.content.patientMonitor")}</span>
                 ${monitorBadge}
             </div>
         </div>
         <button class="btn-join" data-session-id="${escapeHTML(session.id)}">
-            Simulation beitreten
+            ${t("home.content.joinSimulation")}
             <i data-lucide="arrow-right" class="ms-2" aria-hidden="true"></i>
         </button>
     `;
@@ -528,6 +555,8 @@ function renderSessions() {
     updateStatistics();
 }
 
+window.addEventListener("taviq-language-change", renderSessions);
+
 // =========================================
 // SIMULATION LÖSCHEN
 // =========================================
@@ -538,9 +567,7 @@ async function deleteSession(sessionId) {
     if (!session) return;
 
     const confirmed = confirm(
-        `Möchtest du die Simulation "${session.name}" wirklich schließen?\n\n` +
-        "Die Sitzung wird endgültig gelöscht. Bereits verbundene Teilnehmer " +
-        "werden getrennt."
+        t("home.confirm.closeSimulation", { name: session.name })
     );
 
     if (!confirmed) return;
@@ -548,7 +575,8 @@ async function deleteSession(sessionId) {
     try {
         await apiRequest(
             `/api/sessions/${encodeURIComponent(sessionId)}`,
-            { method: "DELETE" }
+            { method: "DELETE" },
+            "home.errors.couldNotCloseSimulation"
         );
 
         await loadSessions({ supersede: true });
@@ -562,10 +590,6 @@ async function deleteSession(sessionId) {
 // =========================================
 // NEUE SIMULATION
 // =========================================
-
-function translateCaseTemplateMessage(message) {
-    return window.TaviqI18n?.translateString?.(message) || message;
-}
 
 function readCaseTemplateIdList(key) {
     try {
@@ -630,8 +654,8 @@ function renderCaseTemplateCards(selectedId) {
         favoriteButton.className = "case-template-favorite";
         favoriteButton.setAttribute("aria-label",
             favorites.has(template.id)
-                ? translateCaseTemplateMessage("Aus Favoriten entfernen")
-                : translateCaseTemplateMessage("Als Favorit speichern"));
+                ? t("home.accessibility.removeCaseTemplateFromFavorites")
+                : t("home.accessibility.addCaseTemplateToFavorites"));
         favoriteButton.setAttribute("aria-pressed", String(favorites.has(template.id)));
         favoriteButton.textContent = favorites.has(template.id) ? "★" : "☆";
         favoriteButton.addEventListener("click", event => {
@@ -689,15 +713,13 @@ function renderCaseTemplateCards(selectedId) {
 
         const description = document.createElement("span");
         description.className = "case-template-album-description";
-        description.textContent = template.description || translateCaseTemplateMessage(
-            "Keine Beschreibung hinterlegt."
-        );
+        description.textContent = template.description || t("home.content.noDescriptionProvided");
         description.setAttribute("data-no-translate", "");
         card.appendChild(description);
 
         const selectedLabel = document.createElement("span");
         selectedLabel.className = "case-template-album-selected";
-        selectedLabel.textContent = translateCaseTemplateMessage("Ausgewählt");
+        selectedLabel.textContent = t("home.form.selected");
         selectedLabel.hidden = template.id !== selectedId;
         card.appendChild(selectedLabel);
 
@@ -711,31 +733,85 @@ function renderCaseTemplateCards(selectedId) {
 
 function updateCaseTemplateSelection() {
     const template = caseTemplateById.get(selectedCaseTemplateId);
-    document.getElementById("case-template-selection-name").textContent =
-        template?.name || translateCaseTemplateMessage("Keine Vorlage ausgewählt");
-    document.getElementById("case-template-selection-description").textContent =
-        template
-            ? template.description || translateCaseTemplateMessage("Keine Beschreibung hinterlegt.")
-            : translateCaseTemplateMessage(
-                "Wähle eine Vorlage aus, um ihre Startwerte, das EKG und die Alarmierung zu übernehmen."
-            );
+    const name = document.getElementById("case-template-selection-name");
+    const description = document.getElementById("case-template-selection-description");
+    if (template) {
+        name.removeAttribute("data-i18n-key");
+        name.dataset.noTranslate = "true";
+        name.textContent = template.name;
+        if (template.description) {
+            description.removeAttribute("data-i18n-key");
+            description.dataset.noTranslate = "true";
+            description.textContent = template.description;
+        } else {
+            description.removeAttribute("data-no-translate");
+            description.replaceChildren();
+            setTranslatedText(description, "home.content.noDescriptionProvided");
+        }
+    } else {
+        name.removeAttribute("data-no-translate");
+        setTranslatedText(name, "home.form.noTemplateSelected");
+        description.removeAttribute("data-no-translate");
+        description.replaceChildren();
+        setTranslatedText(
+            description,
+            "home.form.selectATemplateToUseItsInitialVitalSignsEcgAndDispatchAlert"
+        );
+    }
     caseTemplateClearButton.hidden = !template;
+}
+
+function updateCaseTemplateLoadStatus(result) {
+    if (!result) {
+        caseTemplateStatus.removeAttribute("data-no-translate");
+        caseTemplatePickerStatus.removeAttribute("data-no-translate");
+        setTranslatedText(caseTemplateStatus, "home.content.loadingTemplates");
+        setTranslatedText(caseTemplatePickerStatus, "home.content.loadingTemplates");
+        return;
+    }
+
+    const errorMessages = result.errors.map(item =>
+        t("home.errors.templateFileCouldNotBeRead", { file: item.file })
+    );
+    const templateCountLabel = result.templates.length === 1
+        ? "home.content.caseTemplateAvailable"
+        : "home.content.caseTemplatesAvailable";
+    const availableMessage = result.templates.length
+        ? `${result.templates.length} ${t(templateCountLabel)}.`
+        : t("home.content.noValidTemplatesFound");
+    const statusMessage = [availableMessage, ...errorMessages].join(" ");
+
+    [caseTemplateStatus, caseTemplatePickerStatus].forEach(element => {
+        element.removeAttribute("data-i18n-key");
+        element.removeAttribute("data-i18n-params");
+        element.dataset.noTranslate = "true";
+        element.textContent = statusMessage;
+    });
+    caseTemplatePickerEmpty.removeAttribute("data-no-translate");
+    setTranslatedText(
+        caseTemplatePickerEmpty,
+        "home.messages.addBpFilesToTheBlueprintsFolderBesideTaviqOrCreateTemplatesOnTheTaviqComputer"
+    );
 }
 
 async function loadCaseTemplates() {
     const requestSequence = ++caseTemplateLoadSequence;
     caseTemplateCatalogReady = false;
+    caseTemplateLoadResult = null;
     caseTemplateOpenButton.disabled = true;
-    caseTemplateStatus.textContent = translateCaseTemplateMessage("Fallvorlagen werden geladen …");
-    caseTemplatePickerStatus.textContent =
-        translateCaseTemplateMessage("Fallvorlagen werden geladen …");
+    updateCaseTemplateLoadStatus(null);
     caseTemplateAlbumGrid.replaceChildren();
     caseTemplatePickerEmpty.hidden = true;
 
     try {
-        const result = await apiRequest("/api/case-templates");
+        const result = await apiRequest(
+            "/api/case-templates",
+            {},
+            "home.errors.couldNotLoadCaseTemplates"
+        );
         if (requestSequence !== caseTemplateLoadSequence) return;
 
+        caseTemplateLoadResult = result;
         caseTemplateById = new Map(
             result.templates.map(template => [template.id, template])
         );
@@ -743,37 +819,33 @@ async function loadCaseTemplates() {
         caseTemplateOpenButton.disabled = false;
         updateCaseTemplateSelection();
         renderCaseTemplateCards(pendingCaseTemplateId);
-
-        const errorMessages = result.errors.map(item =>
-            `${item.file}: ${translateCaseTemplateMessage(item.error)}`
-        );
-        const templateCountLabel = result.templates.length === 1
-            ? "Fallvorlage verfügbar"
-            : "Fallvorlagen verfügbar";
-        const availableMessage = result.templates.length
-            ? `${result.templates.length} ${translateCaseTemplateMessage(templateCountLabel)}.`
-            : translateCaseTemplateMessage("Keine gültigen Vorlagen gefunden.");
-        const statusMessage = [availableMessage, ...errorMessages].join(" ");
-        caseTemplateStatus.textContent = statusMessage;
-        caseTemplatePickerStatus.textContent = statusMessage;
-        caseTemplatePickerEmpty.textContent = translateCaseTemplateMessage(
-            "Lege .bp-Dateien im Ordner „Blueprints“ neben TAVIQ ab oder erstelle Vorlagen über den TAVIQ-Rechner."
-        );
+        updateCaseTemplateLoadStatus(result);
     } catch (error) {
         if (requestSequence !== caseTemplateLoadSequence) return;
         caseTemplateById = new Map();
         caseTemplateCatalogReady = false;
+        caseTemplateLoadResult = null;
         caseTemplateOpenButton.disabled = true;
         updateCaseTemplateSelection();
         renderCaseTemplateCards(null);
-        const errorMessage =
-            `${translateCaseTemplateMessage("Fallvorlagen konnten nicht geladen werden:")} ${error.message}`;
-        caseTemplateStatus.textContent = errorMessage;
-        caseTemplatePickerStatus.textContent = errorMessage;
-        caseTemplatePickerEmpty.textContent =
-            translateCaseTemplateMessage("Schließe das Fenster und öffne es erneut, um es noch einmal zu versuchen.");
+        caseTemplateStatus.removeAttribute("data-no-translate");
+        caseTemplatePickerStatus.removeAttribute("data-no-translate");
+        setTranslatedText(caseTemplateStatus, "home.errors.couldNotLoadCaseTemplates");
+        setTranslatedText(caseTemplatePickerStatus, "home.errors.couldNotLoadCaseTemplates");
+        caseTemplatePickerEmpty.removeAttribute("data-no-translate");
+        setTranslatedText(caseTemplatePickerEmpty, "home.content.closeThisWindowAndReopenItToTryAgain");
     }
 }
+
+window.addEventListener("taviq-language-change", () => {
+    updateCaseTemplateSelection();
+    if (caseTemplatePickerDialog.open) {
+        renderCaseTemplateCards(pendingCaseTemplateId);
+    }
+    if (caseTemplateLoadResult) {
+        updateCaseTemplateLoadStatus(caseTemplateLoadResult);
+    }
+});
 
 caseTemplateOpenButton.addEventListener("click", () => {
     if (!caseTemplateCatalogReady || caseTemplatePickerDialog.open) return;
@@ -808,9 +880,8 @@ document.getElementById("case-template-picker-apply").addEventListener("click", 
     rememberRecentCaseTemplate(template.id);
     createRequestKey = generateIdempotencyKey();
     updateCaseTemplateSelection();
-    caseTemplateStatus.textContent = translateCaseTemplateMessage(
-        "Vorlage ausgewählt. Name und Beschreibung der Simulation bleiben unverändert."
-    );
+    caseTemplateStatus.textContent =
+        t("home.form.templateSelectedTheSimulationNameAndDescriptionRemainUnchanged");
     caseTemplatePickerDialog.close();
 });
 
@@ -843,9 +914,8 @@ caseTemplateClearButton.addEventListener("click", () => {
     pendingCaseTemplateId = null;
     createRequestKey = generateIdempotencyKey();
     updateCaseTemplateSelection();
-    caseTemplateStatus.textContent = translateCaseTemplateMessage(
-        "Vorlagenauswahl entfernt. Name und Beschreibung bleiben unverändert."
-    );
+    caseTemplateStatus.textContent =
+        t("home.form.templateSelectionRemovedTheNameAndDescriptionRemainUnchanged");
 });
 
 createButton.addEventListener("click", () => {
@@ -903,13 +973,17 @@ createForm.addEventListener("submit", async event => {
         if (selectedCaseTemplateId) {
             payload.template_id = selectedCaseTemplateId;
         }
-        await apiRequest("/api/sessions", {
-            method: "POST",
-            headers: {
-                "Idempotency-Key": idempotencyKey
+        await apiRequest(
+            "/api/sessions",
+            {
+                method: "POST",
+                headers: {
+                    "Idempotency-Key": idempotencyKey
+                },
+                body: JSON.stringify(payload)
             },
-            body: JSON.stringify(payload)
-        });
+            "home.errors.couldNotCreateSimulation"
+        );
 
         // Der erfolgreiche POST ist maßgeblich. Der optionale Listen-Refresh
         // läuft getrennt und kann die erfolgreiche Erstellung nicht entwerten.
@@ -978,11 +1052,14 @@ function updateRoleButtons() {
     instructorButton.disabled = joinInFlight || !instructorAvailable;
     monitorButton.disabled = joinInFlight || !monitorAvailable;
 
-    instructorStatus.textContent =
-        instructorAvailable ? "Verfügbar" : "Bereits belegt";
-
-    monitorStatus.textContent =
-        monitorAvailable ? "Verfügbar" : "Bereits belegt";
+    setTranslatedText(
+        instructorStatus,
+        instructorAvailable ? "common.content.available" : "home.content.alreadyAssigned"
+    );
+    setTranslatedText(
+        monitorStatus,
+        monitorAvailable ? "common.content.available" : "home.content.alreadyAssigned"
+    );
 }
 
 // =========================================
@@ -1002,7 +1079,8 @@ async function joinSession(role) {
             {
                 method: "POST",
                 body: JSON.stringify({ role })
-            }
+            },
+            "home.errors.couldNotJoinSimulation"
         );
 
         // Der Server hat die Rolle jetzt reserviert. Token sofort speichern;
@@ -1031,10 +1109,7 @@ async function joinSession(role) {
                 console.error("Reservierte Rolle konnte nach Speicherfehler nicht freigegeben werden:", releaseError);
             }
 
-            throw new Error(
-                "Das Sitzungstoken konnte in diesem Browser nicht gespeichert werden. " +
-                "Bitte erlaube den Sitzungsspeicher und versuche es erneut."
-            );
+            throw new Error(t("home.errors.sessionTokenCouldNotBeSaved"));
         }
 
         const monitorType = result.monitor_type === "k3" ||
@@ -1132,12 +1207,13 @@ async function loadServerInfo() {
         const info = await response.json();
         serverUrl = info.url;
 
-        addressElement.textContent = `iPad-IP öffnen · ${info.url}`;
-        addressElement.title = "QR-Code und Netzwerkadresse für die iPads anzeigen.";
+        setTranslatedText(addressElement, "home.content.openIpadIpAddress", {
+            url: info.url
+        });
         document.getElementById("qr-server-url").textContent = info.url;
 
     } catch (error) {
-        addressElement.textContent = "iPad-IP nicht verfügbar";
+        setTranslatedText(addressElement, "instructor.errors.ipadIpUnavailable");
         addressElement.disabled = true;
     }
 }
@@ -1156,7 +1232,7 @@ document.getElementById("server-address")?.addEventListener("click", () => {
     qrImage.onerror = () => {
         qrImage.hidden = true;
         fallback.hidden = false;
-        fallback.textContent = "QR-Code konnte nicht vom Server geladen werden.";
+        setTranslatedText(fallback, "home.errors.qrCodeCouldNotBeLoadedFromTheServer");
     };
     qrImage.onload = () => {
         qrImage.hidden = false;

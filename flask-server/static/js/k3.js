@@ -10,7 +10,15 @@ function initializeK3() {
     const softkeys = [...document.querySelectorAll(".k3-softkeys .lb15-button")];
     const labels = [...document.querySelectorAll(".k3-softkeys .k3-softkey-label")];
     const monitorLabels = [...document.querySelectorAll(".k3-monitor-softlabels span")];
-    const defaultLabels = ["EKG", "NIBP", "ALARM", "MANUAL", "PACER", "MENÜ", "ARCHIV"];
+    const defaultLabels = [
+        "monitor.status.ecg",
+        "monitor.status.nibp",
+        "monitor.status.alarm",
+        "monitor.status.manual",
+        "monitor.status.pacer",
+        "monitor.status.menu",
+        "monitor.status.archive"
+    ];
     const defaultActions = ["12-Kanal", "NIBP", "Alarm", "Synchronisation", "Pacer", "Optionen", "EKGArchiv"];
     const nibpPressure = document.getElementById("k3-nibp-pressure");
     const nibpPhase = document.getElementById("k3-nibp-phase");
@@ -30,15 +38,16 @@ function initializeK3() {
         document.querySelector(`.k3-pacer-softcontrols [data-action="${action}"]`)?.click();
     }
 
-    function setSoftkeys(names, actions = defaultActions) {
+    function setSoftkeys(labelKeys, actions = defaultActions) {
         softkeys.forEach((button, index) => {
-            const name = names[index] || "";
+            const key = labelKeys[index] || "";
+            const name = key ? window.TaviqI18n.t(key) : "";
             labels[index].textContent = name;
             monitorLabels[index].textContent = name;
             button.dataset.action = actions[index] || "";
             button.disabled = !name;
             button.classList.toggle("k3-softkey-empty", !name);
-            button.setAttribute("aria-label", name || "Ohne Funktion");
+            button.setAttribute("aria-label", name || window.TaviqI18n.t("common.content.noFunction"));
         });
     }
 
@@ -48,17 +57,29 @@ function initializeK3() {
         overlay.classList.add("function-open");
         overlay.setAttribute("aria-hidden", "false");
         mode = "nibp";
-        setSoftkeys(["START", "STOP", "INTERVALL"], ["K3NIBPStart", "K3NIBPStop", "K3NIBPInterval"]);
+        setSoftkeys(
+            ["monitor.status.start", "monitor.status.stop", "monitor.status.interval"],
+            ["K3NIBPStart", "K3NIBPStop", "K3NIBPInterval"]
+        );
         renderNIBP();
     }
 
     function updateMode() {
         if (nibpScreen.classList.contains("active")) {
             mode = "nibp";
-            setSoftkeys(["START", "STOP", "INTERVALL"], ["K3NIBPStart", "K3NIBPStop", "K3NIBPInterval"]);
+            setSoftkeys(
+                ["monitor.status.start", "monitor.status.stop", "monitor.status.interval"],
+                ["K3NIBPStart", "K3NIBPStop", "K3NIBPInterval"]
+            );
         } else if (overlay.classList.contains("function-open") && pacerContent && !pacerContent.hidden) {
             mode = "pacer";
-            setSoftkeys(["STROM", "FREQUENZ", "START", "STOP", "SYNC"]);
+            setSoftkeys([
+                "monitor.status.current",
+                "monitor.status.rate",
+                "monitor.status.start",
+                "monitor.status.stop",
+                "monitor.status.sync"
+            ]);
         } else if (overlay.classList.contains("function-open")) {
             mode = "other";
             setSoftkeys(defaultLabels);
@@ -80,20 +101,29 @@ function initializeK3() {
         }
         if (!nibpScreen.classList.contains("active")) return;
         if (nibpPressureLabel) {
-            nibpPressureLabel.textContent = !active && completedMeasurement
-                ? "MESSERGEBNIS"
-                : "MANSCHETTENDRUCK";
+            nibpPressureLabel.textContent = window.TaviqI18n.t(
+                !active && completedMeasurement
+                    ? "monitor.status.measurementResult"
+                    : "monitor.content.cuffPressure"
+            );
         }
-        const phase = !active ? (completedMeasurement || measurementStartedAt
-            ? "MESSUNG ABGESCHLOSSEN"
-            : "BEREIT FÜR MESSUNG")
-            : cuff.classList.contains("nibp-cuff-deflating") ? "BLUTDRUCK WIRD ERMITTELT"
-            : "MANSCHETTE WIRD GEFÜLLT";
+        const phaseKey = !active
+            ? completedMeasurement || measurementStartedAt
+                ? "monitor.status.nibpMeasurementComplete"
+                : "monitor.status.readyForMeasurement"
+            : cuff.classList.contains("nibp-cuff-deflating")
+                ? "monitor.status.measuringBloodPressure"
+                : "monitor.status.nibpInflatingCuff";
         nibpPressure.textContent = !active && completedMeasurement
             ? `${completedMeasurement.systolic}/${completedMeasurement.diastolic}`
             : cuffPressure;
-        nibpPhase.textContent = phase;
-        nibpFooter.textContent = `START · STOP · INTERVALL: ${intervalMinutes ? `${intervalMinutes} MIN${repeatArmed ? " · AKTIV" : " · BEREIT"}` : "MANUELL"}`;
+        nibpPhase.textContent = window.TaviqI18n.t(phaseKey);
+        nibpFooter.textContent = intervalMinutes
+            ? window.TaviqI18n.t("monitor.status.nibpFooterInterval", {
+                minutes: intervalMinutes,
+                state: window.TaviqI18n.t(repeatArmed ? "common.content.active" : "common.content.ready")
+            })
+            : window.TaviqI18n.t("monitor.status.nibpFooterManual");
         renderPoints();
     }
 
@@ -173,12 +203,17 @@ function initializeK3() {
                 );
                 const data = await response.json().catch(() => ({}));
                 if (!response.ok) {
-                    throw new Error(data.error || "Die Sitzung konnte nicht verlassen werden.");
+                    console.error("Sitzung konnte nicht verlassen werden:", data.error);
+                    throw new Error(window.TaviqI18n.t(
+                        "session.errors.theSessionCouldNotBeLeftPleaseTryAgain"
+                    ));
                 }
                 sessionStorage.removeItem(tokenKey);
             } catch (error) {
                 console.error("Sitzung konnte nicht verlassen werden:", error);
-                window.alert(error.message);
+                window.alert(window.TaviqI18n.t(
+                    "session.errors.theSessionCouldNotBeLeftPleaseTryAgain"
+                ));
             }
         }
 
@@ -237,6 +272,10 @@ function initializeK3() {
     observer.observe(overlay, { attributes: true, attributeFilter: ["class"] });
     observer.observe(pacerContent, { attributes: true, attributeFilter: ["hidden"] });
     observer.observe(nibpScreen, { attributes: true, attributeFilter: ["class"] });
+    window.addEventListener("taviq-language-change", () => {
+        updateMode();
+        renderNIBP();
+    });
     updateMode();
     progressTimer = window.setInterval(renderNIBP, 120);
     window.addEventListener("pagehide", () => {

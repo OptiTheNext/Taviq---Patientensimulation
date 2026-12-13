@@ -5,7 +5,7 @@
 
 const vitals = {
     hr: {
-        name: "Herzfrequenz",
+        labelKey: "instructor.content.heartRate",
         unit: "/min",
         current: 73,
         target: 73,
@@ -14,7 +14,7 @@ const vitals = {
     },
 
     bp: {
-        name: "Blutdruck",
+        labelKey: "instructor.content.bloodPressure",
         unit: "mmHg",
         current: 120,
         currentSecondary: 80,
@@ -27,7 +27,7 @@ const vitals = {
     },
 
     af: {
-        name: "Atemfrequenz",
+        labelKey: "instructor.content.respiratoryRate",
         unit: "/min",
         current: 16,
         target: 16,
@@ -36,7 +36,7 @@ const vitals = {
     },
 
     co2: {
-        name: "etCO₂",
+        labelKey: "instructor.content.etco2",
         unit: "mmHg",
         current: 37,
         target: 37,
@@ -45,7 +45,7 @@ const vitals = {
     },
 
     spo2: {
-        name: "SpO₂",
+        labelKey: "common.content.spo2",
         unit: "%",
         current: 98,
         target: 98,
@@ -86,6 +86,8 @@ const resusButton = document.getElementById("resus-button");
 const sendButton = document.getElementById("send-button");
 
 const toast = document.getElementById("toast-message");
+const setTranslatedText = (element, key, params = {}) =>
+    window.TaviqI18n.setText(element, key, params);
 
 
 // =========================================
@@ -211,7 +213,7 @@ function openOptions(key) {
 
     const vital = vitals[key];
 
-    dialogTitle.textContent = vital.name;
+    setTranslatedText(dialogTitle, vital.labelKey);
 
     if (key === "bp") {
 
@@ -304,7 +306,7 @@ document.getElementById("dialog-save")
             newValue > vital.max
         ) {
 
-            showToast("Bitte einen gültigen Wert eingeben.");
+            showToast("instructor.form.pleaseEnterAValidValue");
             return;
         }
 
@@ -323,7 +325,7 @@ document.getElementById("dialog-save")
                 newSecondary > (vital.maxSecondary ?? vital.max)
             ) {
 
-                showToast("Bitte einen gültigen diastolischen Wert eingeben.");
+                showToast("instructor.form.pleaseEnterAValidDiastolicValue");
                 return;
             }
 
@@ -334,7 +336,7 @@ document.getElementById("dialog-save")
 
         closeOptions();
 
-        showToast(`${vital.name} übernommen.`);
+        showToast("instructor.content.vitalParameterApplied");
     });
 
 
@@ -350,23 +352,27 @@ resusButton.addEventListener("click", () => {
 
         resusButton.classList.add("active");
 
-        resusButton.innerHTML = `
-            <span>⊙</span>
-            REA BEENDEN
-        `;
+        resusButton.replaceChildren();
+        const icon = document.createElement("span");
+        icon.textContent = "⊙";
+        const label = document.createElement("span");
+        setTranslatedText(label, "instructor.status.endCpr");
+        resusButton.append(icon, label);
 
-        showToast("Reanimation aktiviert.");
+        showToast("instructor.content.resuscitationActivated");
 
     } else {
 
         resusButton.classList.remove("active");
 
-        resusButton.innerHTML = `
-            <span>⊙</span>
-            REA STARTEN
-        `;
+        resusButton.replaceChildren();
+        const icon = document.createElement("span");
+        icon.textContent = "⊙";
+        const label = document.createElement("span");
+        setTranslatedText(label, "instructor.content.startResuscitation");
+        resusButton.append(icon, label);
 
-        showToast("Reanimation beendet.");
+        showToast("instructor.content.resuscitationEnded");
     }
 
 });
@@ -441,17 +447,17 @@ sendButton.addEventListener("click", () => {
     // durch localStorage oder ein dokumentlokales CustomEvent vortäuschen.
     // Die aktive Dozentenseite stellt den authentifizierten Socket bereit.
     if (!socket || !socket.connected) {
-        showToast("Keine aktive Dozentenverbindung zum Monitor.");
+        showToast("instructor.content.noActiveInstructorConnectionToTheMonitor");
         return;
     }
 
     socket.emit("simulation_update", simulationData, response => {
         if (response && response.success) {
             console.log("Simulationseinstellungen übertragen:", simulationData);
-            showToast("Simulationseinstellungen an den Monitor übertragen.");
+            showToast("instructor.content.simulationSettingsSentToMonitor");
         } else {
             console.error("Übertragung fehlgeschlagen:", response);
-            showToast("Fehler beim Übermitteln der Einstellungen.");
+            showToast("instructor.errors.simulationSettingsCouldNotBeSentToMonitor");
         }
     });
 
@@ -477,12 +483,12 @@ function setSimulationStatus(active) {
     if (active) {
 
         status.classList.remove("paused");
-        statusText.textContent = "SIMULATION AKTIV";
+        setTranslatedText(statusText, "instructor.status.simulationActive");
 
     } else {
 
         status.classList.add("paused");
-        statusText.textContent = "SIMULATION PAUSIERT";
+        setTranslatedText(statusText, "monitor.status.simulationPaused");
     }
 }
 
@@ -493,9 +499,9 @@ function setSimulationStatus(active) {
 
 let toastTimeout;
 
-function showToast(message) {
+function showToast(key, params = {}) {
 
-    toast.textContent = message;
+    setTranslatedText(toast, key, params);
 
     toast.classList.add("show");
 
