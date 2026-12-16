@@ -319,6 +319,21 @@ function t(key, params = {}) {
     return window.TaviqI18n?.t?.(key, params) ?? key;
 }
 
+const API_ERROR_KEYS = {
+    duplicate_filename: "caseTemplates.errors.templateNameAlreadyExists",
+    invalid_blood_pressure: "caseTemplates.errors.invalidBloodPressure",
+    invalid_template: "home.errors.couldNotCreateSimulation",
+    template_not_found: "home.errors.theTemplateCouldNotBeFound",
+    invalid_role: "home.errors.invalidSessionRole",
+    session_not_found: "home.errors.sessionNotFound",
+    session_closed: "home.errors.sessionClosed",
+    role_already_assigned: "home.errors.roleAlreadyAssigned",
+    session_name_required: "home.errors.sessionNameRequired",
+    invalid_monitor_type: "home.errors.invalidMonitorType",
+    session_input_too_long: "home.errors.sessionInputTooLong",
+    session_delete_blocked: "home.errors.sessionDeletionBlocked"
+};
+
 async function apiRequest(url, options = {}, errorKey = null) {
     let response;
     try {
@@ -336,7 +351,19 @@ async function apiRequest(url, options = {}, errorKey = null) {
     const data = await response.json().catch(() => ({}));
 
     if (!response.ok) {
-        throw new Error(t(errorKey || "common.errors.requestFailed"));
+        const error = new Error(t(
+            API_ERROR_KEYS[data.error_code] || errorKey || "common.errors.requestFailed"
+        ));
+        error.code = data.error_code;
+        error.details = data.error || null;
+        error.status = response.status;
+        console.error("API-Anfrage fehlgeschlagen:", {
+            url,
+            status: response.status,
+            code: error.code,
+            details: error.details
+        });
+        throw error;
     }
 
     return data;

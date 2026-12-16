@@ -222,6 +222,36 @@ def test_monitor_actions_and_instructor_documentation_are_shared_as_events(
         callback=True,
     )
     assert invalid_key_result["success"] is False
+    oversized_params_result = monitor.emit(
+        "participant_action",
+        {
+            "title": "Invalid",
+            "titleKey": "monitor.events.aedShockDelivered",
+            "titleParams": {"number": "x" * 257},
+        },
+        callback=True,
+    )
+    assert oversized_params_result["success"] is False
+    excessive_count_result = monitor.emit(
+        "participant_action",
+        {
+            "title": "Invalid",
+            "titleKey": "monitor.events.aedShockDelivered",
+            "titleParams": {f"p{index}": index for index in range(9)},
+        },
+        callback=True,
+    )
+    assert excessive_count_result["success"] is False
+    oversized_key_result = monitor.emit(
+        "participant_action",
+        {
+            "title": "Invalid",
+            "titleKey": "monitor.events.aedShockDelivered",
+            "titleParams": {"x" * 65: 1},
+        },
+        callback=True,
+    )
+    assert oversized_key_result["success"] is False
 
     instructor_result = instructor.emit(
         "instructor_event",
@@ -235,11 +265,30 @@ def test_monitor_actions_and_instructor_documentation_are_shared_as_events(
     assert instructor_result["success"] is True
     assert instructor_result["event"]["category"] == "Atemweg"
 
+    keyed_instructor_result = instructor.emit(
+        "instructor_event",
+        {
+            "title": "GCS: 14",
+            "titleKey": "instructor.messages.quickDocumentationValue",
+            "titleParams": {"field": "instructor.content.gcs", "value": "14"},
+            "category": "GCS",
+            "categoryKey": "instructor.content.gcs",
+        },
+        callback=True,
+    )
+    assert keyed_instructor_result["success"] is True
+    assert keyed_instructor_result["event"]["titleParams"] == {
+        "field": "instructor.content.gcs",
+        "value": "14",
+    }
+    assert keyed_instructor_result["event"]["categoryKey"] == "instructor.content.gcs"
+
     events = taviq_module.sessions[session_id]["instructor_events"]
     assert [event["title"] for event in events] == [
         "Defibrillation",
         "AED shock no. 2 delivered",
         "Atemweg gesichert",
+        "GCS: 14",
     ]
 
     broadcast = event_payloads(monitor, "instructor_event_added")

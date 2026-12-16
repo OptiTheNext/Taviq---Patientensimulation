@@ -330,7 +330,15 @@ def test_case_template_can_be_created_updated_and_deleted(
 
     duplicate = client.post("/api/case-templates", json=template)
     assert duplicate.status_code == 409
+    assert duplicate.get_json()["error_code"] == "duplicate_filename"
     assert template_path.exists()
+
+    invalid_blood_pressure = client.post(
+        "/api/case-templates",
+        json={"name": "Ungültiger Blutdruck", "startwerte": {"blutdruck": "120/110"}},
+    )
+    assert invalid_blood_pressure.status_code == 400
+    assert invalid_blood_pressure.get_json()["error_code"] == "invalid_blood_pressure"
 
     loaded = client.get(f"/api/case-templates/{template_id}")
     assert loaded.status_code == 200
@@ -464,12 +472,14 @@ def test_join_session_validates_role_session_and_duplicate_reservation(
         json={"role": "guest"},
     )
     assert invalid_role.status_code == 400
+    assert invalid_role.get_json()["error_code"] == "invalid_role"
 
     missing_session = client.post(
         "/api/sessions/SIM-MISSING1/join",
         json={"role": "monitor"},
     )
     assert missing_session.status_code == 404
+    assert missing_session.get_json()["error_code"] == "session_not_found"
 
     instructor_token = join_factory(session_id, "instructor")
     assert instructor_token
@@ -479,9 +489,38 @@ def test_join_session_validates_role_session_and_duplicate_reservation(
         json={"role": "instructor"},
     )
     assert duplicate.status_code == 409
+    assert duplicate.get_json()["error_code"] == "role_already_assigned"
 
     monitor_token = join_factory(session_id, "monitor")
     assert monitor_token != instructor_token
+
+
+def test_session_mutation_errors_include_stable_codes(client, session_factory, join_factory):
+    missing_name = client.post("/api/sessions", json={})
+    assert missing_name.status_code == 400
+    assert missing_name.get_json()["error_code"] == "session_name_required"
+
+    invalid_monitor = client.post(
+        "/api/sessions",
+        json={"name": "Fehler", "monitor_type": "unknown"},
+    )
+    assert invalid_monitor.status_code == 400
+    assert invalid_monitor.get_json()["error_code"] == "invalid_monitor_type"
+
+    long_name = client.post(
+        "/api/sessions",
+        json={"name": "X" * 61},
+    )
+    assert long_name.status_code == 400
+    assert long_name.get_json()["error_code"] == "session_input_too_long"
+
+    session = session_factory()
+    session_id = session["id"]
+    join_factory(session_id, "instructor")
+    join_factory(session_id, "monitor")
+    blocked_delete = client.delete(f"/api/sessions/{session_id}")
+    assert blocked_delete.status_code == 409
+    assert blocked_delete.get_json()["error_code"] == "session_delete_blocked"
 
 
 def test_monitor_status_requires_instructor_token_and_reports_connection(

@@ -830,7 +830,7 @@ function applyPersistedSimulationState(state) {
             const visible =
                 group.vitals.every(key => vitalVisibility[key]) &&
                 group.curves.every(key => curveVisibility[key]);
-            updateEyeButton(button, visible, group.label);
+            updateEyeButton(button, visible, group.labelKey);
         });
 
         document.querySelectorAll(".eye-button[data-curve]").forEach(button => {
@@ -1278,10 +1278,7 @@ document.querySelectorAll(".eye-button[data-visibility]").forEach(button => {
             group.labelKey
         );
 
-        sendSimulationData(
-            "instructor.messages.vitalDisplayUpdated",
-            true
-        );
+        sendSimulationData("instructor.messages.vitalDisplayUpdated");
     });
 });
 
@@ -1322,7 +1319,7 @@ document.querySelectorAll(".eye-button[data-curve]").forEach(button => {
             curveLabels[key]
         );
 
-        sendSimulationData("instructor.messages.waveformDisplayUpdated", true);
+        sendSimulationData("instructor.messages.waveformDisplayUpdated");
     });
 });
 
@@ -1534,7 +1531,7 @@ function updateMonitorPreview(key) {
 
     if (!visible) {
         element.textContent = window.TaviqI18n
-            ? window.TaviqI18n.t("ausgeblendet")
+            ? window.TaviqI18n.t("instructor.content.monitorValueHidden")
             : "ausgeblendet";
         return;
     }
@@ -2342,10 +2339,7 @@ if (ecgModeButton) {
             channels: ecgMode
         });
 
-        sendSimulationData(
-            "instructor.messages.ecgLeadSetToChannels",
-            true
-        );
+        sendSimulationData("instructor.messages.ecgLeadUpdated");
     });
 }
 
@@ -3313,6 +3307,17 @@ const eventTitle = document.getElementById("eventTitle");
 const eventNote = document.getElementById("eventNote");
 const instructorEventList = document.getElementById("instructorEventList");
 
+function resolveInstructorEventParams(params = {}) {
+    return Object.fromEntries(
+        Object.entries(params).map(([key, value]) => [
+            key,
+            typeof value === "string"
+                && /^[a-z][A-Za-z0-9]*(?:\.[a-z][A-Za-z0-9]*){2}$/.test(value)
+                ? i18n.t(value)
+                : value
+        ])
+    );
+}
 
 function renderInstructorEvent(event) {
 
@@ -3320,21 +3325,31 @@ function renderInstructorEvent(event) {
 
     const item = document.createElement("div");
     item.className = "instructor-event-item";
+    item.__instructorEvent = event;
 
     const time = document.createElement("time");
     time.textContent = event.runtime || "--:--";
 
     const category = document.createElement("strong");
-    category.textContent = event.category || i18n.t("instructor.content.documentation");
+    if (event.categoryKey) {
+        setTranslatedText(category, event.categoryKey);
+    } else {
+        category.textContent = event.category || i18n.t("instructor.content.documentation");
+        category.dataset.noTranslate = "true";
+    }
 
     const title = document.createElement("span");
     title.className = "event-user-title";
-    // Freie Dozententitel bleiben unverändert; automatisch protokollierte
-    // Monitor-/Helferaktionen dürfen übersetzt werden.
-    if (event.actor !== "Monitor / Helferbedienung") {
+    if (event.titleKey) {
+        setTranslatedText(
+            title,
+            event.titleKey,
+            resolveInstructorEventParams(event.titleParams)
+        );
+    } else {
         title.dataset.noTranslate = "true";
+        title.textContent = event.title || "";
     }
-    title.textContent = event.title || "";
 
     item.append(time, category, title);
 
@@ -3350,6 +3365,23 @@ function renderInstructorEvent(event) {
 
     instructorEventList.prepend(item);
 }
+
+window.addEventListener("taviq-language-change", () => {
+    instructorEventList?.querySelectorAll(".instructor-event-item").forEach(item => {
+        const event = item.__instructorEvent;
+        if (!event) return;
+        if (event.categoryKey) {
+            setTranslatedText(item.querySelector("strong"), event.categoryKey);
+        }
+        if (event.titleKey) {
+            setTranslatedText(
+                item.querySelector(".event-user-title"),
+                event.titleKey,
+                resolveInstructorEventParams(event.titleParams)
+            );
+        }
+    });
+});
 
 
 if (controlSocket) {
@@ -3393,9 +3425,9 @@ if (addEventButton) {
 
                 addEventButton.disabled = false;
 
-                if (!response?.success || !response.url) {
+                if (!response?.success) {
 
-                    console.error("Ereignis konnte nicht gespeichert werden:", response.error);
+                    console.error("Ereignis konnte nicht gespeichert werden:", response?.error);
                     showToast("instructor.errors.eventCouldNotBeSaved");
 
                     return;
@@ -3468,7 +3500,12 @@ if (endSimulationButton) {
 // KOMPAKTE EREIGNISERFASSUNG
 // =========================================
 
-function submitInstructorEvent(category, title, note = "") {
+function submitInstructorEvent(
+    category,
+    title,
+    note = "",
+    { titleKey = null, titleParams = {}, categoryKey = null } = {}
+) {
 
     if (!controlSocket?.connected) {
 
@@ -3480,8 +3517,13 @@ function submitInstructorEvent(category, title, note = "") {
     controlSocket.emit(
         "instructor_event",
         {
-            category,
-            title,
+            category: categoryKey ? i18n.t(categoryKey) : category,
+            title: titleKey
+                ? i18n.t(titleKey, resolveInstructorEventParams(titleParams))
+                : title,
+            titleKey,
+            titleParams,
+            categoryKey,
             note,
             runtime: runtimeDisplay?.textContent || "--:--"
         },
@@ -3489,13 +3531,17 @@ function submitInstructorEvent(category, title, note = "") {
 
             if (!response?.success) {
 
-                console.error("Ereignis konnte nicht gespeichert werden:", response.error);
+                console.error("Ereignis konnte nicht gespeichert werden:", response?.error);
                 showToast("instructor.errors.eventCouldNotBeSaved");
 
                 return;
             }
 
-            showToast("instructor.messages.eventDocumented", { title });
+            showToast("instructor.messages.eventDocumented", {
+                title: titleKey
+                    ? i18n.t(titleKey, resolveInstructorEventParams(titleParams))
+                    : title
+            });
         }
     );
 }
@@ -3515,7 +3561,11 @@ document.querySelectorAll("[data-resus-event]").forEach(button => {
         submitInstructorEvent(
             button.dataset.resusEvent,
             button.dataset.eventTitle,
-            detail
+            detail,
+            {
+                titleKey: button.dataset.eventTitleKey,
+                categoryKey: button.dataset.eventCategoryKey
+            }
         );
 
         const log = document.getElementById("resusLiveLog");
@@ -3523,11 +3573,20 @@ document.querySelectorAll("[data-resus-event]").forEach(button => {
         if (log) {
 
             const line = document.createElement("div");
-
-            line.textContent =
-                `${runtimeDisplay?.textContent || "--:--"} · ` +
-                `${button.dataset.eventTitle}` +
-                `${detail ? " – " + detail : ""}`;
+            const title = document.createElement("span");
+            if (button.dataset.eventTitleKey) {
+                setTranslatedText(title, button.dataset.eventTitleKey);
+            } else {
+                title.dataset.noTranslate = "true";
+                title.textContent = button.dataset.eventTitle;
+            }
+            line.append(
+                document.createTextNode(`${runtimeDisplay?.textContent || "--:--"} · `),
+                title
+            );
+            if (detail) {
+                line.append(document.createTextNode(` – ${detail}`));
+            }
 
             log.prepend(line);
         }
@@ -3566,9 +3625,9 @@ document.getElementById("resusCustomEventButton")
 
 // Modulare Schnelldokumentation im Dokumentations-Popup.
 const QUICK_DOCUMENTATION_FIELDS = {
-    gcs: { label: "GCS", labelKey: "instructor.content.gcs", category: "GCS" },
-    glucose: { label: "Blutzucker", labelKey: "instructor.content.bloodGlucose", category: "Blutzucker" },
-    temperature: { label: "Temperatur", labelKey: "instructor.content.temperature", category: "Temperatur" }
+    gcs: { labelKey: "instructor.content.gcs" },
+    glucose: { labelKey: "instructor.content.bloodGlucose" },
+    temperature: { labelKey: "instructor.content.temperature" }
 };
 
 const quickDocumentationModal = document.getElementById("quickDocumentationModal");
@@ -3614,7 +3673,16 @@ document.querySelectorAll("#quickDocumentationOptions .quick-documentation-item"
             input.focus();
             return;
         }
-        submitInstructorEvent(field.category, `${field.label}: ${value}`, "Schnelldokumentation");
+        submitInstructorEvent(
+            i18n.t(field.labelKey),
+            `${i18n.t(field.labelKey)}: ${value}`,
+            "Schnelldokumentation",
+            {
+                titleKey: "instructor.messages.quickDocumentationValue",
+                titleParams: { field: field.labelKey, value },
+                categoryKey: field.labelKey
+            }
+        );
         input.value = "";
         input.focus();
     });

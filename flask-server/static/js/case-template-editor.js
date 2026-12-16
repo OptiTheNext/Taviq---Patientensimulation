@@ -18,8 +18,8 @@
     let coverProcessing = false;
     let coverProcessSequence = 0;
 
-    function t(key) {
-        return window.TaviqI18n?.t?.(key) ?? key;
+    function t(key, params = {}) {
+        return window.TaviqI18n?.t?.(key, params) ?? key;
     }
 
     function setStatus(element, message, isError) {
@@ -122,6 +122,11 @@
         throw new Error(t("caseTemplates.form.thePhotoIsStillTooLargeAfterResizingChooseAnotherImage"));
     }
 
+    const API_ERROR_KEYS = {
+        duplicate_filename: "caseTemplates.errors.templateNameAlreadyExists",
+        invalid_blood_pressure: "caseTemplates.errors.invalidBloodPressure"
+    };
+
     async function apiRequest(url, options, errorKey) {
         let response;
         try {
@@ -131,7 +136,17 @@
         }
         const result = await response.json().catch(() => ({}));
         if (!response.ok) {
-            throw new Error(t(errorKey));
+            const error = new Error(t(API_ERROR_KEYS[result.error_code] || errorKey));
+            error.code = result.error_code;
+            error.details = result.error || null;
+            error.status = response.status;
+            console.error("Fallvorlagen-Anfrage fehlgeschlagen:", {
+                url,
+                status: response.status,
+                code: error.code,
+                details: error.details
+            });
+            throw error;
         }
         return result;
     }

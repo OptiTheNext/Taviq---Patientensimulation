@@ -1583,7 +1583,16 @@ function updateNIBDDisplay() {
         { titleParams = {}, categoryKey, note = "" } = {}
     ) {
         if (!monitorSocket?.connected) return;
-        const title = t(titleKey, titleParams);
+        const localizedTitleParams = Object.fromEntries(
+            Object.entries(titleParams).map(([key, value]) => [
+                key,
+                typeof value === "string"
+                    && /^[a-z][A-Za-z0-9]*(?:\.[a-z][A-Za-z0-9]*){2}$/.test(value)
+                    ? t(value)
+                    : value
+            ])
+        );
+        const title = t(titleKey, localizedTitleParams);
         const category = categoryKey ? t(categoryKey) : "";
         monitorSocket.emit("participant_action", {
             title,
@@ -1792,7 +1801,7 @@ function updateNIBDDisplay() {
                     {
                         titleParams: {
                             duration: formatAEDDuration(elapsed),
-                            reason: t(reasonKey),
+                            reason: reasonKey,
                             total: formatAEDDuration(aedTotalCPRTimeMs)
                         },
                         categoryKey: "monitor.eventCategories.cpr"
@@ -3414,12 +3423,10 @@ if (alarmNoticeActive) {
                 "monitor.events.aedAnalysisCompleted",
                 {
                     titleParams: {
-                        decision: t(
-                            shockable
-                                ? "monitor.status.shockAdvised"
-                                : "monitor.status.noShockAdvised"
-                        ),
-                        rhythm: rhythmLabel
+                        decision: shockable
+                            ? "monitor.status.shockAdvised"
+                            : "monitor.status.noShockAdvised",
+                        rhythm: rhythmLabelKey || rhythm
                     },
                     categoryKey: "monitor.eventCategories.aedAnalysis",
                     note: "Analyse Nr. " + aedAnalysisCount +
@@ -6146,7 +6153,9 @@ if (data.ecgPathologies) {
         logHelperAction(
             "monitor.events.resuscitationRhythmSet",
             {
-                titleParams: { rhythm: nextRhythm },
+                titleParams: {
+                    rhythm: AED_RHYTHM_LABELS[rhythmKey] || rhythmKey
+                },
                 categoryKey: "monitor.eventCategories.resuscitationRhythm"
             }
         );

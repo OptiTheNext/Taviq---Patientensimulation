@@ -212,6 +212,10 @@ def merge_simulation_state(old_state, new_state):
 class CaseTemplateError(ValueError):
     """Einzelne Fallvorlage kann nicht sicher gelesen oder verwendet werden."""
 
+    def __init__(self, message, code="invalid_template"):
+        super().__init__(message)
+        self.code = code
+
 
 def _decode_case_template_cover(value):
     if value is None:
@@ -345,16 +349,28 @@ def _normalize_case_template(raw, template_id):
     if "blutdruck" in start_values:
         blood_pressure = start_values["blutdruck"]
         if not isinstance(blood_pressure, str) or "/" not in blood_pressure:
-            raise CaseTemplateError("„startwerte.blutdruck“ muss im Format „120/80“ stehen.")
+            raise CaseTemplateError(
+                "„startwerte.blutdruck“ muss im Format „120/80“ stehen.",
+                code="invalid_blood_pressure",
+            )
         systolic_text, diastolic_text = blood_pressure.split("/", 1)
         if not systolic_text.strip().isdigit() or not diastolic_text.strip().isdigit():
-            raise CaseTemplateError("„startwerte.blutdruck“ muss im Format „120/80“ stehen.")
+            raise CaseTemplateError(
+                "„startwerte.blutdruck“ muss im Format „120/80“ stehen.",
+                code="invalid_blood_pressure",
+            )
         systolic = int(systolic_text.strip())
         diastolic = int(diastolic_text.strip())
         if not 0 <= systolic <= 250 or not 0 <= diastolic <= 150:
-            raise CaseTemplateError("Der Blutdruck muss innerhalb der einstellbaren Werte liegen.")
+            raise CaseTemplateError(
+                "Der Blutdruck muss innerhalb der einstellbaren Werte liegen.",
+                code="invalid_blood_pressure",
+            )
         if systolic - diastolic < 20:
-            raise CaseTemplateError("Der systolische Blutdruck muss mindestens 20 mmHg höher sein.")
+            raise CaseTemplateError(
+                "Der systolische Blutdruck muss mindestens 20 mmHg höher sein.",
+                code="invalid_blood_pressure",
+            )
         state_vitals["bp"] = {
             "currentSystolic": systolic,
             "currentDiastolic": diastolic,
@@ -457,7 +473,10 @@ def get_case_template_by_id(template_id):
     try:
         return _read_case_template(path)
     except FileNotFoundError as exc:
-        raise CaseTemplateError("Die ausgewählte Fallvorlage wurde nicht gefunden.") from exc
+        raise CaseTemplateError(
+            "Die ausgewählte Fallvorlage wurde nicht gefunden.",
+            code="template_not_found",
+        ) from exc
 
 
 def ensure_case_template_directory(directory=None, legacy_directory=None):
@@ -759,17 +778,26 @@ def get_case_template_cover(template_id):
 @app.route("/api/case-templates", methods=["POST"])
 def save_case_template():
     if not is_local_request():
-        return jsonify({"error": "Fallvorlagen können nur auf dem TAVIQ-Rechner erstellt werden."}), 403
+        return jsonify({
+            "error": "Fallvorlagen können nur auf dem TAVIQ-Rechner erstellt werden.",
+            "error_code": "local_machine_only",
+        }), 403
     if request.content_length and request.content_length > CASE_TEMPLATE_MAX_BYTES:
-        return jsonify({"error": "Die Fallvorlage ist zu groß (maximal 2 MB)."}), 413
+        return jsonify({
+            "error": "Die Fallvorlage ist zu groß (maximal 2 MB).",
+            "error_code": "template_too_large",
+        }), 413
 
     template_data = request.get_json(silent=True)
     if not isinstance(template_data, dict):
-        return jsonify({"error": "Die Vorlagendaten müssen ein JSON-Objekt sein."}), 400
+        return jsonify({
+            "error": "Die Vorlagendaten müssen ein JSON-Objekt sein.",
+            "error_code": "invalid_request",
+        }), 400
     try:
         template = _normalize_case_template(template_data, "")
     except CaseTemplateError as exc:
-        return jsonify({"error": str(exc)}), 400
+        return jsonify({"error": str(exc), "error_code": exc.code}), 400
 
     filename = _case_template_filename(template["name"])
     try:
@@ -777,9 +805,15 @@ def save_case_template():
             json.dumps(template_data, ensure_ascii=False, indent=2) + "\n"
         ).encode("utf-8")
     except UnicodeEncodeError:
-        return jsonify({"error": "Die Vorlagendaten enthalten ungültige Textzeichen."}), 400
+        return jsonify({
+            "error": "Die Vorlagendaten enthalten ungültige Textzeichen.",
+            "error_code": "invalid_request",
+        }), 400
     if len(content) > CASE_TEMPLATE_MAX_BYTES:
-        return jsonify({"error": "Die Fallvorlage ist zu groß (maximal 2 MB)."}), 413
+        return jsonify({
+            "error": "Die Fallvorlage ist zu groß (maximal 2 MB).",
+            "error_code": "template_too_large",
+        }), 413
 
     directory = Path(app.config["CASE_TEMPLATE_DIR"])
     try:
@@ -787,10 +821,16 @@ def save_case_template():
         with (directory / filename).open("xb") as template_file:
             template_file.write(content)
     except FileExistsError:
-        return jsonify({"error": "Eine Vorlage mit diesem Dateinamen existiert bereits."}), 409
+        return jsonify({
+            "error": "Eine Vorlage mit diesem Dateinamen existiert bereits.",
+            "error_code": "duplicate_filename",
+        }), 409
     except OSError:
         app.logger.exception("Fallvorlage konnte nicht gespeichert werden.")
-        return jsonify({"error": "Die Fallvorlage konnte nicht gespeichert werden."}), 500
+        return jsonify({
+            "error": "Die Fallvorlage konnte nicht gespeichert werden.",
+            "error_code": "storage_failure",
+        }), 500
 
     return jsonify({
         "template": {
@@ -804,11 +844,14 @@ def save_case_template():
 @app.route("/api/case-templates/<template_id>", methods=["GET", "PUT", "DELETE"])
 def manage_case_template(template_id):
     if not is_local_request():
-        return jsonify({"error": "Fallvorlagen können nur auf dem TAVIQ-Rechner verwaltet werden."}), 403
+        return jsonify({
+            "error": "Fallvorlagen können nur auf dem TAVIQ-Rechner verwaltet werden.",
+            "error_code": "local_machine_only",
+        }), 403
     try:
         path = _case_template_path(template_id)
     except CaseTemplateError as exc:
-        return jsonify({"error": str(exc)}), 400
+        return jsonify({"error": str(exc), "error_code": exc.code}), 400
 
     if request.method == "GET":
         try:
@@ -816,8 +859,11 @@ def manage_case_template(template_id):
             _normalize_case_template(template_data, path.name)
         except CaseTemplateError as exc:
             if not path.exists():
-                return jsonify({"error": "Die Fallvorlage wurde nicht gefunden."}), 404
-            return jsonify({"error": str(exc)}), 400
+                return jsonify({
+                    "error": "Die Fallvorlage wurde nicht gefunden.",
+                    "error_code": "template_not_found",
+                }), 404
+            return jsonify({"error": str(exc), "error_code": exc.code}), 400
         return jsonify({"template": template_data})
 
     if request.method == "DELETE":
@@ -831,25 +877,40 @@ def manage_case_template(template_id):
         return jsonify({"success": True, "deleted": template_id})
 
     if request.content_length and request.content_length > CASE_TEMPLATE_MAX_BYTES:
-        return jsonify({"error": "Die Fallvorlage ist zu groß (maximal 2 MB)."}), 413
+        return jsonify({
+            "error": "Die Fallvorlage ist zu groß (maximal 2 MB).",
+            "error_code": "template_too_large",
+        }), 413
 
     template_data = request.get_json(silent=True)
     if not isinstance(template_data, dict):
-        return jsonify({"error": "Die Vorlagendaten müssen ein JSON-Objekt sein."}), 400
+        return jsonify({
+            "error": "Die Vorlagendaten müssen ein JSON-Objekt sein.",
+            "error_code": "invalid_request",
+        }), 400
     try:
         template = _normalize_case_template(template_data, template_id)
     except CaseTemplateError as exc:
-        return jsonify({"error": str(exc)}), 400
+        return jsonify({"error": str(exc), "error_code": exc.code}), 400
     try:
         content = (
             json.dumps(template_data, ensure_ascii=False, indent=2) + "\n"
         ).encode("utf-8")
     except UnicodeEncodeError:
-        return jsonify({"error": "Die Vorlagendaten enthalten ungültige Textzeichen."}), 400
+        return jsonify({
+            "error": "Die Vorlagendaten enthalten ungültige Textzeichen.",
+            "error_code": "invalid_request",
+        }), 400
     if len(content) > CASE_TEMPLATE_MAX_BYTES:
-        return jsonify({"error": "Die Fallvorlage ist zu groß (maximal 2 MB)."}), 413
+        return jsonify({
+            "error": "Die Fallvorlage ist zu groß (maximal 2 MB).",
+            "error_code": "template_too_large",
+        }), 413
     if path.is_symlink() or not path.is_file():
-        return jsonify({"error": "Die Fallvorlage wurde nicht gefunden."}), 404
+        return jsonify({
+            "error": "Die Fallvorlage wurde nicht gefunden.",
+            "error_code": "template_not_found",
+        }), 404
 
     temporary_path = path.with_name(f".{path.name}.{uuid4().hex}.tmp")
     try:
@@ -858,7 +919,10 @@ def manage_case_template(template_id):
         os.replace(temporary_path, path)
     except OSError:
         app.logger.exception("Fallvorlage konnte nicht aktualisiert werden.")
-        return jsonify({"error": "Die Fallvorlage konnte nicht aktualisiert werden."}), 500
+        return jsonify({
+            "error": "Die Fallvorlage konnte nicht aktualisiert werden.",
+            "error_code": "storage_failure",
+        }), 500
     finally:
         if temporary_path.exists():
             try:
@@ -912,23 +976,26 @@ def create_session():
         try:
             template_state = get_case_template_by_id(template_id)["initial_state"]
         except CaseTemplateError as exc:
-            return jsonify({"error": str(exc)}), 400
+            return jsonify({"error": str(exc), "error_code": exc.code}), 400
         initial_state = merge_simulation_state(initial_state, template_state)
         state_initialized = bool(template_state)
 
     if not name:
         return jsonify({
-            "error": "Ein Sitzungsname ist erforderlich."
+            "error": "Ein Sitzungsname ist erforderlich.",
+            "error_code": "session_name_required",
         }), 400
 
     if monitor_type not in ("lb15", "k3"):
         return jsonify({
-            "error": "Bitte wähle Taviq LB15 oder Taviq K3 als Monitor aus."
+            "error": "Bitte wähle Taviq LB15 oder Taviq K3 als Monitor aus.",
+            "error_code": "invalid_monitor_type",
         }), 400
 
     if len(name) > 60 or len(description) > 250:
         return jsonify({
-            "error": "Die Eingabe ist zu lang."
+            "error": "Die Eingabe ist zu lang.",
+            "error_code": "session_input_too_long",
         }), 400
 
     session_id = f"SIM-{uuid4().hex[:8].upper()}"
@@ -999,7 +1066,8 @@ def delete_session(session_id):
         if not session:
             return jsonify({
                 "success": False,
-                "error": "Sitzung nicht gefunden."
+                "error": "Sitzung nicht gefunden.",
+                "error_code": "session_not_found",
             }), 404
 
         instructor_connected = session["roles"]["instructor"] is not None
@@ -1008,7 +1076,8 @@ def delete_session(session_id):
         if instructor_connected and monitor_connected:
             return jsonify({
                 "success": False,
-                "error": "Beide Teilnehmer sind noch verbunden."
+                "error": "Beide Teilnehmer sind noch verbunden.",
+                "error_code": "session_delete_blocked",
             }), 409
 
         del sessions[session_id]
@@ -1047,22 +1116,30 @@ def join_session(session_id):
     role = data.get("role")
 
     if role not in ("instructor", "monitor"):
-        return jsonify({"error": "Ungültige Rolle."}), 400
+        return jsonify({
+            "error": "Ungültige Rolle.",
+            "error_code": "invalid_role",
+        }), 400
 
     with sessions_lock:
         session = sessions.get(session_id)
 
         if not session:
-            return jsonify({"error": "Sitzung nicht gefunden."}), 404
+            return jsonify({
+                "error": "Sitzung nicht gefunden.",
+                "error_code": "session_not_found",
+            }), 404
 
         if session.get("closed"):
             return jsonify({
-                "error": "Diese Sitzung wurde bereits geschlossen."
+                "error": "Diese Sitzung wurde bereits geschlossen.",
+                "error_code": "session_closed",
             }), 410
 
         if session["roles"][role] is not None:
             return jsonify({
-                "error": "Diese Rolle ist bereits belegt."
+                "error": "Diese Rolle ist bereits belegt.",
+                "error_code": "role_already_assigned",
             }), 409
 
         token = uuid4().hex
@@ -1586,11 +1663,24 @@ def handle_participant_action(data):
             "success": False,
             "error": "Aktion ohne Bezeichnung."
         }
+    if not isinstance(title_params, dict) or (
+        len(title_params) > 8
+        or any(
+            not isinstance(key, str)
+            or len(key) > 64
+            or not isinstance(value, (str, int, float))
+            or (isinstance(value, str) and len(value) > 256)
+            or (isinstance(value, float) and not math.isfinite(value))
+            for key, value in title_params.items()
+        )
+    ):
+        return {
+            "success": False,
+            "error": "Ungültige Übersetzungsparameter für die Aktion."
+        }
     if title_key is not None and (
         not isinstance(title_key, str)
         or title_key not in TAVIQ_TRANSLATIONS["de"]
-        or not isinstance(title_params, dict)
-        or any(not isinstance(value, (str, int, float)) for value in title_params.values())
     ):
         return {
             "success": False,
@@ -1664,11 +1754,45 @@ def handle_instructor_event(data):
     title = str(data.get("title", "")).strip()[:120]
     category = str(data.get("category", "Dokumentation")).strip()[:60]
     note = str(data.get("note", "")).strip()[:1000]
+    title_key = data.get("titleKey")
+    title_params = data.get("titleParams", {})
+    category_key = data.get("categoryKey")
 
     if not title:
         return {
             "success": False,
             "error": "Bitte eine Ereignisbezeichnung eingeben."
+        }
+    if not isinstance(title_params, dict) or (
+        len(title_params) > 8
+        or any(
+            not isinstance(key, str)
+            or len(key) > 64
+            or not isinstance(value, (str, int, float))
+            or (isinstance(value, str) and len(value) > 256)
+            or (isinstance(value, float) and not math.isfinite(value))
+            for key, value in title_params.items()
+        )
+    ):
+        return {
+            "success": False,
+            "error": "Ungültige Übersetzungsparameter."
+        }
+    if title_key is not None and (
+        not isinstance(title_key, str)
+        or title_key not in TAVIQ_TRANSLATIONS["de"]
+    ):
+        return {
+            "success": False,
+            "error": "Ungültiger Übersetzungsschlüssel für den Titel."
+        }
+    if category_key is not None and (
+        not isinstance(category_key, str)
+        or category_key not in TAVIQ_TRANSLATIONS["de"]
+    ):
+        return {
+            "success": False,
+            "error": "Ungültiger Übersetzungsschlüssel für die Kategorie."
         }
 
     event = {
@@ -1679,6 +1803,11 @@ def handle_instructor_event(data):
         "title": title,
         "note": note
     }
+    if title_key:
+        event["titleKey"] = title_key
+        event["titleParams"] = title_params
+    if category_key:
+        event["categoryKey"] = category_key
 
     with sessions_lock:
         session = sessions.get(client["session_id"])

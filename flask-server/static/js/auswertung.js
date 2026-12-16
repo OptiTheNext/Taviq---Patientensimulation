@@ -14,6 +14,15 @@
     const t = (key, params = {}) => window.TaviqI18n.t(key, params);
     const setTranslatedText = (element, key, params = {}) =>
         window.TaviqI18n.setText(element, key, params);
+    const resolveEventTitleParams = params => Object.fromEntries(
+        Object.entries(params || {}).map(([key, value]) => [
+            key,
+            typeof value === "string"
+                && /^[a-z][A-Za-z0-9]*(?:\.[a-z][A-Za-z0-9]*){2}$/.test(value)
+                ? t(value)
+                : value
+        ])
+    );
 
     // =====================================
     // HILFSFUNKTIONEN
@@ -43,6 +52,83 @@
     // =====================================
 
     function getEventStyle(event) {
+
+        const titleKey = event.titleKey || "";
+        const categoryKey = event.categoryKey || "";
+        if (titleKey === "instructor.content.criticalEvent") {
+            return {
+                color: "#ff4545",
+                background: "rgba(255, 69, 69, 0.20)",
+                labelKey: "report.events.criticalLabel"
+            };
+        }
+        if (titleKey === "instructor.content.airwayPlaced") {
+            return {
+                color: "#c084fc",
+                background: "rgba(192, 132, 252, 0.16)",
+                labelKey: "report.events.airwayLabel"
+            };
+        }
+        if (
+            categoryKey === "monitor.eventCategories.defibrillation"
+            || titleKey === "monitor.content.shockDelivered"
+            || titleKey === "monitor.events.aedShockDelivered"
+            || titleKey === "monitor.events.aedShockRecommended"
+            || titleKey === "monitor.events.shockDelivered"
+        ) {
+            return {
+                color: "#ffb547",
+                background: "rgba(255, 181, 71, 0.12)",
+                labelKey: "report.events.shockLabel"
+            };
+        }
+        if (
+            categoryKey === "monitor.eventCategories.aedAnalysis"
+            || [
+                "monitor.events.aedAnalysisCompleted",
+                "monitor.events.aedAnalysisStarted",
+                "monitor.events.aedAnalysisUnavailable",
+                "monitor.events.aedAnalysisCancelledOnExit",
+                "monitor.events.aedAnalysisCancelledPadsRemoved"
+            ].includes(titleKey)
+        ) {
+            return {
+                color: "#36baff",
+                background: "rgba(54, 186, 255, 0.12)",
+                labelKey: "report.events.analysisLabel"
+            };
+        }
+        if (
+            categoryKey === "monitor.eventCategories.resuscitationRhythm"
+            || titleKey === "monitor.events.resuscitationRhythmSet"
+        ) {
+            return {
+                color: "#36baff",
+                background: "rgba(54, 186, 255, 0.12)",
+                labelKey: "report.events.rhythmLabel"
+            };
+        }
+        if (
+            titleKey === "monitor.events.aedModeEnded"
+            || titleKey === "monitor.events.aedModeEndedByMonitorPowerOff"
+            || titleKey === "monitor.events.cprCycleEnded"
+        ) {
+            return {
+                color: "#ff6262",
+                background: "rgba(255, 98, 98, 0.12)",
+                labelKey: "report.events.endLabel"
+            };
+        }
+        if (
+            categoryKey === "monitor.eventCategories.aedCpr"
+            || titleKey === "monitor.events.cprModeActivated"
+        ) {
+            return {
+                color: "#00e86b",
+                background: "rgba(0, 232, 107, 0.12)",
+                labelKey: "report.events.cprStartLabel"
+            };
+        }
 
         const title = (event.title || "").toLowerCase().trim();
         const category = (event.category || "").toLowerCase().trim();
@@ -448,7 +534,9 @@
         }
 
         if (chartNote) {
-            setTranslatedText(chartNote, "report.chart.scaleDescription", {
+            chartNote.removeAttribute("data-i18n-key");
+            chartNote.removeAttribute("data-i18n-params");
+            chartNote.textContent = t("report.chart.scaleDescription", {
                 label,
                 unit: def.unit,
                 min: range.min,
@@ -596,7 +684,14 @@
                 } else if (index === 2 && event.categoryKey) {
                     setTranslatedText(cell, event.categoryKey);
                 } else if (index === 3 && event.titleKey) {
-                    setTranslatedText(cell, event.titleKey, event.titleParams || {});
+                    const title = document.createElement("span");
+                    title.__reportEvent = event;
+                    setTranslatedText(
+                        title,
+                        event.titleKey,
+                        resolveEventTitleParams(event.titleParams)
+                    );
+                    cell.append(title);
                 } else {
                     cell.textContent = value;
                 }
@@ -651,6 +746,18 @@
         });
 
     }
+
+    window.addEventListener("taviq-language-change", () => {
+        eventsBody?.querySelectorAll("span").forEach(title => {
+            const event = title.__reportEvent;
+            if (!event) return;
+            setTranslatedText(
+                title,
+                event.titleKey,
+                resolveEventTitleParams(event.titleParams)
+            );
+        });
+    });
 
     if (el("events-empty")) {
         el("events-empty").hidden = events.length > 0;
