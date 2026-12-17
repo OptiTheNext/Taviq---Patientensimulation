@@ -206,6 +206,19 @@ Laufzeit-Abhängigkeiten.
 Weitere Informationen: [`SECURITY.md`](SECURITY.md) ·
 [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
 
+## Monitor-Dummy
+
+Im Rahmen der Entwicklung von Taviq wurde ein Monitorgehäuse für ein IPad-5 entwickelt und mit einem 3D Drucker hergestellt. Datein
+zu freien Verwendung finden sich hier: 
+
+<p align="center">
+  <a href="https://www.thingiverse.com/thing:7453994"><strong>Thingiverse</a>
+</p>
+
+<p align="center">
+  <a href="https://www.printables.com/model/1963184-dummy-for-patient-monitor-in-ems-ipad-inlet"><strong>Printables</a>
+</p>
+
 ## TAVIQ unterstützen
 
 Wenn TAVIQ bei Ausbildung, Training oder Simulation hilft und du die
