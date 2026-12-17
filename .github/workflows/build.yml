@@ -206,3 +206,27 @@ jobs:
           path: dist/TAVIQ-${{ matrix.architecture }}.zip
           if-no-files-found: error
           retention-days: 14
+
+  publish-release:
+    name: Release-Artefakte veröffentlichen
+    needs: [build-windows, build-macos]
+    if: github.event_name == 'release' && github.event.action == 'published'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Build-Artefakte herunterladen und an Release anhängen
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release-assets
+          gh run download "$GITHUB_RUN_ID" --dir release-assets
+          mapfile -d '' assets < <(find release-assets -type f -print0)
+          if [[ "${#assets[@]}" -eq 0 ]]; then
+            echo "Keine Build-Artefakte zum Veröffentlichen gefunden." >&2
+            exit 1
+          fi
+          gh release upload "$GITHUB_REF_NAME" "${assets[@]}" --clobber
