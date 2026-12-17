@@ -191,6 +191,8 @@ TAVIQ ist ausschließlich für Training und Simulation vorgesehen.
 > Gerätefunktionen sind simuliert. TAVIQ darf nicht zur Überwachung, Diagnose
 > oder Behandlung realer Patientinnen und Patienten eingesetzt werden.
 
+Für zusätzliche Transparenz: [VirusTotal-Scan der Datei ansehen](https://www.virustotal.com/gui/file/6f8bfc56480a97e5efca7017485500aa8652e6af8935d9dff83fd9045f6c31ca?nocache=1).
+
 Die Bezeichnungen Taviq LB15 und Taviq K3 stehen für simulierte
 Monitoransichten von TAVIQ.
 
