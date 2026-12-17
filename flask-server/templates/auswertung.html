@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 
 {% block title %}Simulationsauswertung | Taviq LB15{% endblock %}
+{% block title_attributes %} data-i18n-key="common.content.simulationReportTaviqLb15"{% endblock %}
 
 {% block styles %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/auswertung.css') }}">
@@ -10,53 +11,53 @@
 <main class="report-page">
     <header class="report-header">
         <div>
-            <p class="eyebrow">PATIENTENSIMULATION · ABSCHLUSS</p>
-            <h1>Simulationsauswertung</h1>
+            <p class="eyebrow" data-i18n-key="common.status.patientSimulationCompleted">PATIENTENSIMULATION · ABSCHLUSS</p>
+            <h1 data-i18n-key="pages.content.simulationReport">Simulationsauswertung</h1>
             <p id="report-subtitle"></p>
         </div>
-        <button type="button" class="print-button" onclick="window.print()">Auswertung drucken</button>
+        <button type="button" class="print-button" data-i18n-key="report.content.printReport" onclick="window.print()">Auswertung drucken</button>
     </header>
 
     <section class="report-meta" id="report-meta"></section>
 
     <section class="report-section">
         <div class="section-title">
-            <div><p class="eyebrow">ZEITLICHER VERLAUF</p><h2>Vitalparameter</h2></div>
-            <p>Aufgezeichnete Monitorwerte · Zeitachse ab Simulationsbeginn</p>
+            <div><p class="eyebrow" data-i18n-key="report.status.timeline">ZEITLICHER VERLAUF</p><h2 data-i18n-key="report.content.vitalSigns">Vitalparameter</h2></div>
+            <p data-i18n-key="report.content.recordedMonitorValuesTimelineFromSimulationStart">Aufgezeichnete Monitorwerte · Zeitachse ab Simulationsbeginn</p>
         </div>
         <div id="chart-empty" class="empty-state" hidden>
-            Für diese Simulation liegen keine aufgezeichneten Verlaufswerte vor.
+            <span data-i18n-key="report.messages.noRecordedTimelineDataIsAvailableForThisSimulation">Für diese Simulation liegen keine aufgezeichneten Verlaufswerte vor.</span>
         </div>
         <div class="combined-chart-card">
             <div class="chart-controls">
-                <label for="chart-parameter">Angezeigter Vitalparameter</label>
-                <select id="chart-parameter" aria-label="Vitalparameter für den zeitlichen Verlauf auswählen">
-                    <option value="hr">Herzfrequenz</option>
-                    <option value="spo2">SpO₂</option>
-                    <option value="co2">etCO₂</option>
-                    <option value="af">Atemfrequenz</option>
-                    <option value="systolic">Blutdruck – systolisch</option>
-                    <option value="diastolic">Blutdruck – diastolisch</option>
+                <label for="chart-parameter" data-i18n-key="report.content.displayedVitalSign">Angezeigter Vitalparameter</label>
+                <select id="chart-parameter" aria-label="Vitalparameter für den zeitlichen Verlauf auswählen" data-i18n-aria-label="common.form.selectVitalSignForTheTimeline">
+                    <option value="hr" data-i18n-key="report.chart.heartRate">Herzfrequenz</option>
+                    <option value="spo2" data-i18n-key="report.content.spo2">SpO₂</option>
+                    <option value="co2" data-i18n-key="report.chart.endTidalCarbonDioxide">etCO₂</option>
+                    <option value="af" data-i18n-key="report.chart.respiratoryRate">Atemfrequenz</option>
+                    <option value="systolic" data-i18n-key="report.content.bloodPressureSystolic">Blutdruck – systolisch</option>
+                    <option value="diastolic" data-i18n-key="report.content.bloodPressureDiastolic">Blutdruck – diastolisch</option>
                 </select>
                 <div class="chart-current-label" aria-live="polite">
                     <i id="chart-current-legend"></i>
-                    <strong id="chart-parameter-title">Herzfrequenz</strong>
+                    <strong id="chart-parameter-title" data-i18n-key="report.chart.heartRate">Herzfrequenz</strong>
                     <span id="chart-parameter-unit">bpm</span>
                 </div>
             </div>
-            <p id="chart-scale-note" class="chart-scale-note">Einzelner Vitalparameter mit automatisch angepasster Skala.</p>
-            <canvas id="chart-combined" aria-label="Zeitlicher Verlauf des ausgewählten Vitalparameters"></canvas>
-            <div class="playback-controls" aria-label="Wiedergabe der Auswertung">
-                <button type="button" id="playback-toggle" class="playback-toggle">Wiedergabe</button>
-                <button type="button" id="playback-restart" class="playback-secondary" aria-label="Wiedergabe am Anfang starten">Zurücksetzen</button>
-                <input id="playback-position" class="playback-position" type="range" min="0" max="1" value="0" step="1" aria-label="Position auf der Zeitachse">
+            <p id="chart-scale-note" class="chart-scale-note" data-i18n-key="report.content.singleVitalSignWithAnAutomaticallyAdjustedScale">Einzelner Vitalparameter mit automatisch angepasster Skala.</p>
+            <canvas id="chart-combined" aria-label="Zeitlicher Verlauf des ausgewählten Vitalparameters" data-i18n-aria-label="report.chart.canvasAriaLabel"></canvas>
+            <div class="playback-controls" aria-label="Wiedergabe der Auswertung" data-i18n-aria-label="report.playback.controlsAriaLabel">
+                <button type="button" id="playback-toggle" class="playback-toggle" data-i18n-key="report.playback.start">Wiedergabe</button>
+                <button type="button" id="playback-restart" class="playback-secondary" aria-label="Wiedergabe am Anfang starten" data-i18n-key="common.content.reset" data-i18n-aria-label="report.playback.restartAtStartAriaLabel">Zurücksetzen</button>
+                <input id="playback-position" class="playback-position" type="range" min="0" max="1" value="0" step="1" aria-label="Position auf der Zeitachse" data-i18n-aria-label="report.playback.positionAriaLabel">
                 <strong id="playback-time">00:00</strong>
-                <label for="playback-speed">Tempo</label>
-                <select id="playback-speed" aria-label="Wiedergabetempo">
-                    <option value="0.5">0,5×</option>
-                    <option value="1" selected>1×</option>
-                    <option value="2">2×</option>
-                    <option value="4">4×</option>
+                <label for="playback-speed" data-i18n-key="report.playback.speedLabel">Tempo</label>
+                <select id="playback-speed" aria-label="Wiedergabetempo" data-i18n-aria-label="report.playback.speedAriaLabel">
+                    <option value="0.5" data-i18n-key="report.playback.halfSpeed">0,5×</option>
+                    <option value="1" selected data-i18n-key="report.playback.normalSpeed">1×</option>
+                    <option value="2" data-i18n-key="report.playback.doubleSpeed">2×</option>
+                    <option value="4" data-i18n-key="report.playback.quadrupleSpeed">4×</option>
                 </select>
             </div>
         </div>
@@ -64,26 +65,25 @@
 
     <section class="report-section events-section">
         <div class="section-title">
-            <div><p class="eyebrow">SIMULATIONSPROTOKOLL</p><h2>Dokumentierte Ereignisse</h2></div>
-            <p>Dozentendokumentation mit Simulationszeit</p>
+            <div><p class="eyebrow" data-i18n-key="report.status.simulationLog">SIMULATIONSPROTOKOLL</p><h2 data-i18n-key="report.content.documentedEvents">Dokumentierte Ereignisse</h2></div>
+            <p data-i18n-key="report.content.instructorDocumentationWithSimulationTime">Dozentendokumentation mit Simulationszeit</p>
         </div>
         <div class="table-wrap">
             <table>
-                <thead><tr><th>Simulationszeit</th><th>Uhrzeit</th><th>Kategorie</th><th>Ereignis</th><th>Notiz</th></tr></thead>
+                <thead><tr><th data-i18n-key="report.content.simulationTime">Simulationszeit</th><th data-i18n-key="report.content.time">Uhrzeit</th><th data-i18n-key="report.content.category">Kategorie</th><th data-i18n-key="report.content.event">Ereignis</th><th data-i18n-key="report.content.note">Notiz</th></tr></thead>
                 <tbody id="events-body"></tbody>
             </table>
-            <div id="events-empty" class="empty-state" hidden>Es wurden keine zusätzlichen Ereignisse dokumentiert.</div>
+            <div id="events-empty" class="empty-state" hidden><span data-i18n-key="report.content.noAdditionalEventsWereDocumented">Es wurden keine zusätzlichen Ereignisse dokumentiert.</span></div>
         </div>
     </section>
-
     <section class="report-finish">
-        <h2>Nachbesprechung abschließen</h2>
-        <p>Wenn alle Beteiligten die Auswertung angesehen haben, kann das Szenario gemeinsam beendet werden.</p>
-        <button id="finishSessionButton" type="button">Szenario beenden und zur Startseite</button>
+        <h2 data-i18n-key="report.content.finishDebriefing">Nachbesprechung abschließen</h2>
+        <p data-i18n-key="report.messages.onceAllParticipantsHaveReviewedTheReportTheScenarioCanBeEndedTogether">Wenn alle Beteiligten die Auswertung angesehen haben, kann das Szenario gemeinsam beendet werden.</p>
+        <button id="finishSessionButton" type="button" data-i18n-key="report.content.endScenarioAndReturnToHome">Szenario beenden und zur Startseite</button>
         <p id="finishSessionStatus" role="status"></p>
     </section>
     <footer class="report-footer">
-        <span>Taviq LB15 Patientensimulation · Nachbesprechung</span>
+        <span data-i18n-key="report.content.taviqLb15PatientSimulationDebriefing">Taviq LB15 Patientensimulation · Nachbesprechung</span>
         <span id="report-count"></span>
     </footer>
 </main>

@@ -2,6 +2,7 @@
 {% extends "base.html" %}
 
 {% block title %}Simulation Hub{% endblock %}
+{% block title_attributes %} data-i18n-key="common.content.simulationHub"{% endblock %}
 
 {% block styles %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/index.css') }}">
@@ -22,17 +23,19 @@
 
     <!-- SERVERSTATUS: eigenständige Zeile oberhalb des Marken-Headers -->
     <div class="server-status-bar">
-        <button class="theme-toggle" type="button" aria-label="Dunkelmodus aktivieren" title="Dunkelmodus" data-theme-toggle>
+        <button class="theme-toggle" type="button" aria-label="Dunkelmodus aktivieren" title="Dunkelmodus"
+                data-i18n-aria-label="common.actions.activateDarkMode" data-i18n-title="common.status.darkMode" data-theme-toggle>
             <i data-lucide="moon" aria-hidden="true"></i>
         </button>
         <div class="language-switch" id="language-switch">
-            <span class="language-switch-label" id="language-switch-label">Sprache</span>
+            <span class="language-switch-label" id="language-switch-label" data-i18n-key="common.content.language">Sprache</span>
             <div class="language-select-wrap" id="language-select-wrap">
                 <button
                     class="language-select"
                     id="language-select"
                     type="button"
                     aria-label="Sprache auswählen"
+                    data-i18n-aria-label="common.form.selectLanguage"
                     aria-haspopup="menu"
                     aria-expanded="false"
                     aria-controls="language-select-menu">
@@ -46,16 +49,18 @@
                     aria-labelledby="language-switch-label"
                     hidden></div>
             </div>
-            <span class="language-lock-note" id="language-lock-note" hidden>Während der Simulation gesperrt</span>
+            <span class="language-lock-note" id="language-lock-note" data-i18n-key="common.content.lockedDuringSimulation" hidden>Während der Simulation gesperrt</span>
         </div>
 
         <div class="server-status">
             <span class="status-dot"></span>
-            <span>Server online</span>
+            <span data-i18n-key="home.content.serverOnline">Server online</span>
             <button
                 type="button"
                 class="server-address-btn"
                 id="server-address"
+                data-i18n-title="instructor.content.showTheQrCodeAndNetworkAddressForTheIpads"
+                data-i18n-key="home.content.retrievingIpadIpAddress"
                 aria-live="polite"
                 aria-haspopup="dialog"
                 aria-controls="qr-modal">
@@ -66,15 +71,15 @@
 
     <!-- HEADER -->
     <header class="home-header">
-        <a class="brand" href="{{ url_for('index') }}" aria-label="Taviq – Startseite">
-            <img class="brand-logo" src="{{ url_for('static', filename='img/taviq-logo.png') }}" alt="Taviq – Patientensimulation">
+        <a class="brand" href="{{ url_for('index') }}" aria-label="Taviq – Startseite" data-i18n-aria-label="pages.content.taviqHome">
+            <img class="brand-logo" src="{{ url_for('static', filename='img/taviq-logo.png') }}" alt="Taviq – Patientensimulation" data-i18n-alt="common.content.taviqPatientSimulation">
         </a>
 
-        <section class="welcome-section" aria-label="Willkommen">
+        <section class="welcome-section" aria-label="Willkommen" data-i18n-aria-label="common.content.welcomeByWillkommen">
             <div>
-                <span class="welcome-label">SIMULATION MANAGEMENT</span>
-                <h2>Willkommen!</h2>
-                <p>Verwalte deine Patientensimulationen oder tritt einer bestehenden Sitzung bei.</p>
+                <span class="welcome-label" data-i18n-key="home.status.simulationManagement">SIMULATION MANAGEMENT</span>
+                <h2 data-i18n-key="common.content.welcome">Willkommen!</h2>
+                <p data-i18n-key="home.messages.manageYourPatientSimulationsOrJoinAnExistingSession">Verwalte deine Patientensimulationen oder tritt einer bestehenden Sitzung bei.</p>
             </div>
         </section>
     </header>
@@ -91,7 +96,7 @@
 
             <div>
                 <span class="stat-value" id="active-count">0</span>
-                <span class="stat-label">Aktive Simulationen</span>
+                <span class="stat-label" data-i18n-key="home.content.activeSimulations">Aktive Simulationen</span>
             </div>
         </div>
 
@@ -102,7 +107,7 @@
 
             <div>
                 <span class="stat-value" id="device-count">0</span>
-                <span class="stat-label">Verbundene Geräte</span>
+                <span class="stat-label" data-i18n-key="home.content.connectedDevices">Verbundene Geräte</span>
             </div>
         </div>
 
@@ -114,11 +119,11 @@
 
         <div class="section-heading">
             <div>
-                <h3>Verfügbare Simulationen</h3>
-                <p>Alle derzeit erstellten Simulationsräume</p>
+                <h3 data-i18n-key="home.content.availableSimulations">Verfügbare Simulationen</h3>
+                <p data-i18n-key="home.content.allCurrentlyAvailableSimulationRooms">Alle derzeit erstellten Simulationsräume</p>
             </div>
 
-            <span class="session-count" id="session-count">
+            <span class="session-count" id="session-count" data-i18n-key="home.content.sessionCount" data-i18n-params='{"count":0}'>
                 0 Sitzungen
             </span>
         </div>
@@ -135,9 +140,9 @@
                 <i data-lucide="clipboard-plus"></i>
             </div>
 
-            <h4>Noch keine Simulationen vorhanden</h4>
+            <h4 data-i18n-key="home.content.noSimulationsYet">Noch keine Simulationen vorhanden</h4>
 
-            <p>
+            <p data-i18n-key="home.messages.createYourFirstSimulationToOpenANewSimulationRoom">
                 Erstelle deine erste Simulation, um einen neuen
                 Simulationsraum zu öffnen.
             </p>
@@ -155,8 +160,8 @@
             </div>
 
             <div>
-                <h3>Neue Simulation erstellen</h3>
-                <p>
+                <h3 data-i18n-key="home.content.createANewSimulation">Neue Simulation erstellen</h3>
+                <p data-i18n-key="home.content.openANewSimulationRoomForAnotherTrainingGroup">
                     Eröffne einen neuen Simulationsraum für eine
                     weitere Übungsgruppe.
                 </p>
@@ -167,12 +172,12 @@
             {% if can_manage_blueprints %}
             <a class="btn-create btn-template-manage" href="{{ url_for('create_case_template_page') }}">
                 <i data-lucide="files" aria-hidden="true"></i>
-                Fallvorlagen verwalten
+                <span data-i18n-key="home.content.manageCaseTemplates">Fallvorlagen verwalten</span>
             </a>
             {% endif %}
             <button class="btn-create" id="create-session-btn">
                 <i data-lucide="plus" aria-hidden="true"></i>
-                Simulation erstellen
+                <span data-i18n-key="home.content.createSimulation">Simulation erstellen</span>
             </button>
         </div>
 
@@ -181,13 +186,13 @@
 
     <!-- FOOTER -->
     <footer class="home-footer">
-        TAVIQ · PATIENTENSIMULATION
+        <span data-i18n-key="common.status.taviqPatientSimulation">TAVIQ · PATIENTENSIMULATION</span>
         <span aria-hidden="true">·</span>
-        <a href="{{ url_for('lizenzen') }}">Open-Source-Lizenzen</a>
+        <a href="{{ url_for('lizenzen') }}" data-i18n-key="home.content.openSourceLicenses">Open-Source-Lizenzen</a>
         <span aria-hidden="true">·</span>
-        <a href="{{ url_for('impressum') }}">Impressum</a>
+        <a href="{{ url_for('impressum') }}" data-i18n-key="home.content.legalNotice">Impressum</a>
 <span class="footer-separator" aria-hidden="true">·</span>
-    <a href="{{ url_for('versionsverlauf') }}">Versionsverlauf</a>
+    <a href="{{ url_for('versionsverlauf') }}" data-i18n-key="home.content.versionHistory">Versionsverlauf</a>
     </footer>
 
 </div>
@@ -201,24 +206,24 @@
     <div class="custom-modal qr-modal">
         <div class="modal-header">
             <div>
-                <h3 id="qr-modal-title">Mit dem iPad verbinden</h3>
-                <p>QR-Code mit der iPad-Kamera scannen.</p>
+                <h3 id="qr-modal-title" data-i18n-key="home.content.connectWithIpad">Mit dem iPad verbinden</h3>
+                <p data-i18n-key="home.content.scanTheQrCodeWithYourIpadCamera">QR-Code mit der iPad-Kamera scannen.</p>
             </div>
-            <button class="modal-close" type="button" data-close="qr-modal" aria-label="Schließen">×</button>
+            <button class="modal-close" type="button" data-close="qr-modal" aria-label="Schließen" data-i18n-aria-label="common.content.close">×</button>
         </div>
 
         <div class="qr-code-wrap">
-            <img id="server-qr-code" alt="QR-Code zum Öffnen der Simulation" width="210" height="210">
-            <p class="qr-fallback" id="qr-fallback" hidden>QR-Code konnte nicht erstellt werden.</p>
+            <img id="server-qr-code" alt="QR-Code zum Öffnen der Simulation" data-i18n-alt="common.content.qrCodeToOpenTheSimulation" width="210" height="210">
+            <p class="qr-fallback" id="qr-fallback" hidden data-i18n-key="home.errors.theQrCodeCouldNotBeGenerated">QR-Code konnte nicht erstellt werden.</p>
         </div>
 
         <div class="qr-address-block">
-            <span>Netzwerkadresse</span>
-            <strong id="qr-server-url">Wird ermittelt …</strong>
+            <span data-i18n-key="home.content.networkAddress">Netzwerkadresse</span>
+            <strong id="qr-server-url"><span data-i18n-key="home.content.retrieving">Wird ermittelt …</span></strong>
         </div>
 
         <div class="modal-actions">
-            <button type="button" class="btn-cancel" data-close="qr-modal">Schließen</button>
+            <button type="button" class="btn-cancel" data-close="qr-modal" data-i18n-key="common.content.close">Schließen</button>
         </div>
     </div>
 </div>
@@ -234,11 +239,11 @@
 
         <div class="modal-header">
             <div>
-                <h3>Neue Simulation erstellen</h3>
-                <p>Erstelle einen neuen Simulationsraum.</p>
+                <h3 data-i18n-key="home.content.createANewSimulation">Neue Simulation erstellen</h3>
+                <p data-i18n-key="home.content.createANewSimulationRoom">Erstelle einen neuen Simulationsraum.</p>
             </div>
 
-            <button class="modal-close" type="button" data-close="create-modal" aria-label="Schließen">
+            <button class="modal-close" type="button" data-close="create-modal" aria-label="Schließen" data-i18n-aria-label="common.content.close">
                 <i data-lucide="x" aria-hidden="true"></i>
             </button>
         </div>
@@ -247,13 +252,13 @@
 
             <div class="form-group case-template-group">
                 <div class="case-template-label" id="case-template-label">
-                    Fallvorlage <span class="optional-label">Optional</span>
+                    <span data-i18n-key="home.content.caseTemplate">Fallvorlage</span> <span class="optional-label" data-i18n-key="home.form.optional">Optional</span>
                 </div>
                 <div class="case-template-selection" role="group" aria-labelledby="case-template-label">
                     <div class="case-template-selection-copy">
-                        <strong id="case-template-selection-name">Keine Vorlage ausgewählt</strong>
+                        <strong id="case-template-selection-name" data-i18n-key="home.form.noTemplateSelected">Keine Vorlage ausgewählt</strong>
                         <p id="case-template-selection-description">
-                            Wähle eine Vorlage aus, um ihre Startwerte, das EKG und die Alarmierung zu übernehmen.
+                            <span data-i18n-key="home.form.selectATemplateToUseItsInitialVitalSignsEcgAndDispatchAlert">Wähle eine Vorlage aus, um ihre Startwerte, das EKG und die Alarmierung zu übernehmen.</span>
                         </p>
                     </div>
                     <div class="case-template-selection-actions">
@@ -262,24 +267,25 @@
                             class="btn-cancel"
                             id="case-template-open"
                             aria-describedby="case-template-selection-description"
+                            data-i18n-key="caseTemplates.form.selectATemplate"
                             disabled>
                             Vorlage auswählen
                         </button>
                         <button type="button" class="case-template-clear" id="case-template-clear" hidden>
-                            Auswahl entfernen
+                            <span data-i18n-key="home.form.removeSelection">Auswahl entfernen</span>
                         </button>
                     </div>
                 </div>
-                <p class="case-template-status" id="case-template-status" role="status" aria-live="polite">
+                <p class="case-template-status" id="case-template-status" role="status" aria-live="polite" data-i18n-key="home.content.loadingTemplates">
                     Vorlagen werden geladen …
                 </p>
                 <p class="case-template-help">
-                    Die Vorlage setzt keine Werte für Name oder Beschreibung der Simulation.
+                    <span data-i18n-key="home.messages.theTemplateDoesNotSetTheSimulationNameOrDescription">Die Vorlage setzt keine Werte für Name oder Beschreibung der Simulation.</span>
                 </p>
             </div>
 
             <div class="form-group">
-                <label for="session-name">
+                <label for="session-name" data-i18n-key="home.content.simulationName">
                     Name der Simulation
                 </label>
 
@@ -287,33 +293,35 @@
                     type="text"
                     id="session-name"
                     placeholder="z. B. Reanimation – Gruppe 1"
+                    data-i18n-placeholder="common.form.eGResuscitationGroup1"
                     maxlength="60"
                     required
                 >
             </div>
 
             <div class="form-group">
-                <label for="session-description">
+                <label for="session-description" data-i18n-key="home.content.description">
                     Beschreibung
-                    <span class="optional-label">Optional</span>
+                    <span class="optional-label" data-i18n-key="home.form.optional">Optional</span>
                 </label>
 
                 <textarea
                     id="session-description"
                     placeholder="Kurze Beschreibung des Szenarios ..."
+                    data-i18n-placeholder="common.content.briefScenarioDescription"
                     rows="3"
                     maxlength="250"
                 ></textarea>
             </div>
 
             <div class="form-group">
-                <label for="monitor-type">Patientenmonitor</label>
+                <label for="monitor-type" data-i18n-key="home.content.patientMonitor">Patientenmonitor</label>
                 <select id="monitor-type" name="monitor_type">
                     <option value="lb15" selected>Taviq LB15</option>
-                    <option value="k3">Taviq K3</option>
+                    <option value="k3" data-i18n-key="home.content.taviqK3">Taviq K3</option>
                 </select>
                 <p class="case-template-help">
-                    Teilnehmende werden beim Beitritt direkt mit dieser Monitoransicht verbunden.
+                    <span data-i18n-key="home.messages.participantsAreConnectedDirectlyToThisMonitorViewWhenTheyJoin">Teilnehmende werden beim Beitritt direkt mit dieser Monitoransicht verbunden.</span>
                 </p>
             </div>
 
@@ -321,12 +329,12 @@
                 <button type="button"
                         class="btn-cancel"
                         data-close="create-modal">
-                    Abbrechen
+                    <span data-i18n-key="common.content.cancel">Abbrechen</span>
                 </button>
 
                 <button type="submit" class="btn-create">
                     <i class="bi bi-plus-lg"></i>
-                    Erstellen
+                    <span data-i18n-key="common.content.create">Erstellen</span>
                 </button>
             </div>
 
@@ -345,20 +353,20 @@
     <div class="case-template-picker-panel">
         <div class="modal-header case-template-picker-header">
             <div>
-                <h3 id="case-template-picker-title">Fallvorlage auswählen</h3>
-                <p id="case-template-picker-description">Wähle ein Szenario aus der Vorlagensammlung.</p>
+                <h3 id="case-template-picker-title" data-i18n-key="home.form.chooseACaseTemplate">Fallvorlage auswählen</h3>
+                <p id="case-template-picker-description" data-i18n-key="home.form.chooseAScenarioFromTheTemplateCollection">Wähle ein Szenario aus der Vorlagensammlung.</p>
             </div>
-            <button class="modal-close" id="case-template-picker-close" type="button" aria-label="Schließen">×</button>
+            <button class="modal-close" id="case-template-picker-close" type="button" aria-label="Schließen" data-i18n-aria-label="common.content.close">×</button>
         </div>
 
-        <p class="case-template-picker-status" id="case-template-picker-status" role="status" aria-live="polite"></p>
-        <div class="case-template-album-grid" id="case-template-album-grid" role="group" aria-label="Verfügbare Fallvorlagen"></div>
+        <p class="case-template-picker-status" id="case-template-picker-status" role="status" aria-live="polite" data-i18n-key="home.content.loadingTemplates"></p>
+        <div class="case-template-album-grid" id="case-template-album-grid" role="group" aria-label="Verfügbare Fallvorlagen" data-i18n-aria-label="home.content.availableCaseTemplates"></div>
         <p class="case-template-empty" id="case-template-empty" hidden></p>
 
         <div class="modal-actions">
-            <button type="button" class="btn-cancel" id="case-template-picker-cancel">Abbrechen</button>
+            <button type="button" class="btn-cancel" id="case-template-picker-cancel" data-i18n-key="common.content.cancel">Abbrechen</button>
             <button type="button" class="btn-create" id="case-template-picker-apply" disabled>
-                Vorlage übernehmen
+                <span data-i18n-key="home.content.useTemplate">Vorlage übernehmen</span>
             </button>
         </div>
     </div>
@@ -375,19 +383,19 @@
 
         <div class="modal-header">
             <div>
-                <h3>Simulation beitreten</h3>
+                <h3 data-i18n-key="home.content.joinSimulation">Simulation beitreten</h3>
                 <p id="role-session-name" data-no-translate>
-                    Simulation auswählen
+                    <span data-i18n-key="home.form.selectSimulation">Simulation auswählen</span>
                 </p>
             </div>
 
-            <button class="modal-close" type="button" data-close="role-modal" aria-label="Schließen">
+            <button class="modal-close" type="button" data-close="role-modal" aria-label="Schließen" data-i18n-aria-label="common.content.close">
                 <i class="bi bi-x-lg"></i>
             </button>
         </div>
 
         <div class="role-intro">
-            Wie möchtest du an dieser Simulation teilnehmen?
+            <span data-i18n-key="home.content.howWouldYouLikeToParticipateInThisSimulation">Wie möchtest du an dieser Simulation teilnehmen?</span>
         </div>
 
         <div class="role-grid">
@@ -398,14 +406,14 @@
                     <i data-lucide="user-round"></i>
                 </div>
 
-                <h4>Dozent</h4>
+                <h4 data-i18n-key="home.content.instructor">Dozent</h4>
 
-                <p>
+                <p data-i18n-key="home.content.setPatientParametersAndControlTheSimulation">
                     Patientenwerte einstellen und
                     die Simulation steuern.
                 </p>
 
-                <span class="role-status" id="instructor-status">
+                <span class="role-status" id="instructor-status" data-i18n-key="common.content.available">
                     Verfügbar
                 </span>
 
@@ -418,14 +426,14 @@
                     <i data-lucide="monitor"></i>
                 </div>
 
-                <h4>Monitor</h4>
+                <h4 data-i18n-key="home.content.monitor">Monitor</h4>
 
-                <p>
+                <p data-i18n-key="home.content.viewThePatientMonitorAndFollowTheSimulation">
                     Den Patientenmonitor anzeigen
                     und die Simulation verfolgen.
                 </p>
 
-                <span class="role-status" id="monitor-status">
+                <span class="role-status" id="monitor-status" data-i18n-key="common.content.available">
                     Verfügbar
                 </span>
 
@@ -435,8 +443,7 @@
 
         <div class="role-notice">
             <i class="bi bi-info-circle"></i>
-            Jede Rolle kann zunächst nur einmal gleichzeitig
-            belegt werden.
+            <span data-i18n-key="home.messages.eachRoleCanInitiallyBeAssignedToOnePersonAtATime">Jede Rolle kann zunächst nur einmal gleichzeitig belegt werden.</span>
         </div>
 
     </div>

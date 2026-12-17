@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 
+{% block title_attributes %} data-i18n-key="common.content.versionHistoryTaviq"{% endblock %}
 {% block title %}Versionsverlauf | Taviq{% endblock %}
 
 {% block styles %}
@@ -8,12 +9,12 @@
 
 {% block content %}
 <section class="version-page">
-    <a class="version-back" href="{{ url_for('index') }}">&larr; Zurück zur Startseite</a>
+    <a class="version-back" href="{{ url_for('index') }}" data-i18n-key="pages.content.backToHomePage">&larr; Zurück zur Startseite</a>
 
     <header class="version-heading">
-        <span class="version-eyebrow">TAVIQ &middot; PATIENTENSIMULATION</span>
-        <h1>Versionsverlauf</h1>
-        <p>Alle wichtigen Neuerungen, Erweiterungen und Entwicklungsschritte von Taviq auf einen Blick.</p>
+        <span class="version-eyebrow" data-i18n-key="common.status.taviqPatientSimulation">TAVIQ &middot; PATIENTENSIMULATION</span>
+        <h1 data-i18n-key="home.content.versionHistory">Versionsverlauf</h1>
+        <p data-i18n-key="pages.messages.anOverviewOfAllImportantUpdatesEnhancementsAndDevelopmentMilestonesOfTaviq">Alle wichtigen Neuerungen, Erweiterungen und Entwicklungsschritte von Taviq auf einen Blick.</p>
     </header>
 
     <div class="version-timeline">
@@ -21,19 +22,19 @@
             <div class="version-marker" aria-hidden="true"></div>
             <div class="version-card">
                 <div class="version-entry-top">
-                    <span class="version-tag">K3-Monitor und Bedienoberfläche</span>
-                    <time datetime="2026-11-30">30. November 2026</time>
+                    <span class="version-tag" data-i18n-key="versionHistory.beta15.releaseTag">K3-Monitor und Bedienoberfläche</span>
+                    <time datetime="2026-11-30" data-i18n-key="versionHistory.beta15.releaseDate">30. November 2026</time>
                 </div>
 
                 <div class="version-release-heading">
                     <div>
-                        <span class="version-number-label">BETA-UPDATE</span>
-                        <h2>Version Beta 1.5</h2>
+                        <span class="version-number-label" data-i18n-key="pages.status.betaUpdate">BETA-UPDATE</span>
+                        <h2 data-i18n-key="versionHistory.beta15.versionTitle">Version Beta 1.5</h2>
                     </div>
-                    <span class="version-release-mark" aria-label="Version Beta 1.5">Beta 1.5</span>
+                    <span class="version-release-mark" data-i18n-key="versionHistory.beta15.badgeLabel" data-i18n-aria-label="versionHistory.beta15.versionTitle" aria-label="Version Beta 1.5">Beta 1.5</span>
                 </div>
 
-                <p class="version-intro">
+                <p class="version-intro" data-i18n-key="versionHistory.beta15.introduction">
                     Beta 1.5 ergänzt den Taviq K3 als zweiten Monitortyp und verbessert
                     Bedienbarkeit, Sitzungsverbindung und Darstellung auf unterschiedlichen Bildschirmgrößen.
                 </p>
@@ -44,11 +45,11 @@
                             <i data-lucide="monitor"></i>
                         </div>
                         <div class="version-feature-content">
-                            <h3>Taviq K3-Monitorsimulation</h3>
+                            <h3 data-i18n-key="versionHistory.beta15.k3FeatureTitle">Taviq K3-Monitorsimulation</h3>
                             <ul>
-                                <li>Eigenständige K3-Oberfläche mit NIBP-, AED- und Pacer-Bedienung</li>
-                                <li>Skalierbare Blutdruckanzeige mit Ergebnisdarstellung nach der Messung</li>
-                                <li>Startseiten-Taste führt bei ausgeschaltetem Monitor zurück zur Startseite</li>
+                                <li data-i18n-key="versionHistory.beta15.k3FeatureItem1">Eigenständige K3-Oberfläche mit NIBP-, AED- und Pacer-Bedienung</li>
+                                <li data-i18n-key="versionHistory.beta15.k3FeatureItem2">Skalierbare Blutdruckanzeige mit Ergebnisdarstellung nach der Messung</li>
+                                <li data-i18n-key="versionHistory.beta15.k3FeatureItem3">Startseiten-Taste führt bei ausgeschaltetem Monitor zurück zur Startseite</li>
                             </ul>
                         </div>
                     </section>
@@ -58,19 +59,20 @@
                             <i data-lucide="moon"></i>
                         </div>
                         <div class="version-feature-content">
-                            <h3>Dunkelmodus und Sitzungsübersicht</h3>
+                            <h3 data-i18n-key="versionHistory.beta15.sessionFeatureTitle">Dunkelmodus und Sitzungsübersicht</h3>
                             <ul>
-                                <li>Dunkelmodus für die zentrale Benutzeroberfläche</li>
-                                <li>Sitzungen können nach einem Neuladen direkt wieder aufgenommen werden</li>
-                                <li>Der Dozent sieht den Verbindungsstatus des Monitors und kann unterbrochene Rollen freigeben</li>
+                                <li data-i18n-key="versionHistory.beta15.sessionFeatureItem1">Dunkelmodus für die zentrale Benutzeroberfläche</li>
+                                <li data-i18n-key="versionHistory.beta15.sessionFeatureItem2">Sitzungen können nach einem Neuladen direkt wieder aufgenommen werden</li>
+                                <li data-i18n-key="versionHistory.beta15.sessionFeatureItem3">Der Dozent sieht den Verbindungsstatus des Monitors und kann unterbrochene Rollen freigeben</li>
                             </ul>
                         </div>
                     </section>
                 </div>
 
                 <div class="version-footnote">
-                    <strong>Schwerpunkt:</strong> Eine zuverlässige Sitzungsfortsetzung und eine
-                    größenanpassbare Monitorbedienung für LB15 und K3.
+                    <strong data-i18n-key="pages.content.focus">Schwerpunkt:</strong>
+                    <span data-i18n-key="versionHistory.beta15.focusText">Eine zuverlässige Sitzungsfortsetzung und eine
+                    größenanpassbare Monitorbedienung für LB15 und K3.</span>
                 </div>
             </div>
         </article>
@@ -79,19 +81,19 @@
             <div class="version-marker" aria-hidden="true"></div>
             <div class="version-card">
                 <div class="version-entry-top">
-                    <span class="version-tag">Fallvorlagen und Szenarioalbum</span>
-                    <time datetime="2026-11-23">23. November 2026</time>
+                    <span class="version-tag" data-i18n-key="pages.content.caseTemplatesAndScenarioAlbum">Fallvorlagen und Szenarioalbum</span>
+                    <time datetime="2026-11-23" data-i18n-key="pages.content.november232026">23. November 2026</time>
                 </div>
 
                 <div class="version-release-heading">
                     <div>
-                        <span class="version-number-label">BETA-UPDATE</span>
-                        <h2>Version Beta 1.4</h2>
+                        <span class="version-number-label" data-i18n-key="pages.status.betaUpdate">BETA-UPDATE</span>
+                        <h2 data-i18n-key="pages.content.versionBeta14">Version Beta 1.4</h2>
                     </div>
-                    <span class="version-release-mark" aria-label="Version Beta 1.4">Beta 1.4</span>
+                    <span class="version-release-mark" data-i18n-key="pages.content.beta14" data-i18n-aria-label="pages.content.versionBeta14" aria-label="Version Beta 1.4">Beta 1.4</span>
                 </div>
 
-                <p class="version-intro">
+                <p class="version-intro" data-i18n-key="pages.form.beta14AddsLocalCaseTemplatesThatInstructorsCanCreateThemselvesAndSelectFromAnAlbumStyleViewWhenSettingUpANewSimulation">
                     Beta 1.4 ergänzt TAVIQ um lokale Fallvorlagen, die Dozenten selbst erstellen
                     und in einer Albumansicht für neue Simulationen auswählen können.
                 </p>
@@ -102,11 +104,11 @@
                             <i data-lucide="file-pen-line"></i>
                         </div>
                         <div class="version-feature-content">
-                            <h3>Vorlagen erstellen und verwalten</h3>
+                            <h3 data-i18n-key="pages.content.createAndManageTemplates">Vorlagen erstellen und verwalten</h3>
                             <ul>
-                                <li>Fragebogen für Szenario, Startvitalwerte, EKG und Alarmierung</li>
-                                <li>Vorlagen auf einer eigenen Seite erstellen, bearbeiten und löschen</li>
-                                <li>Die Vorlagenverwaltung ist auf dem TAVIQ-Rechner verfügbar</li>
+                                <li data-i18n-key="pages.content.questionnaireForTheScenarioInitialVitalSignsEcgAndDispatchAlert">Fragebogen für Szenario, Startvitalwerte, EKG und Alarmierung</li>
+                                <li data-i18n-key="pages.content.createEditAndDeleteTemplatesOnADedicatedPage">Vorlagen auf einer eigenen Seite erstellen, bearbeiten und löschen</li>
+                                <li data-i18n-key="pages.content.templateManagementIsAvailableOnTheTaviqComputer">Die Vorlagenverwaltung ist auf dem TAVIQ-Rechner verfügbar</li>
                             </ul>
                         </div>
                     </section>
@@ -116,11 +118,11 @@
                             <i data-lucide="images"></i>
                         </div>
                         <div class="version-feature-content">
-                            <h3>Szenarioalbum im Erstellen-Popup</h3>
+                            <h3 data-i18n-key="pages.content.scenarioAlbumInTheCreationDialog">Szenarioalbum im Erstellen-Popup</h3>
                             <ul>
-                                <li>Vorlagen mit Titel und Beschreibung auswählen</li>
-                                <li>Optionales Albumfoto wird als Titelbild angezeigt; ohne Foto erscheinen die Initialen</li>
-                                <li>Vitalwerte, EKG und Alarmierung werden übernommen, Name und Beschreibung der Simulation bleiben frei</li>
+                                <li data-i18n-key="pages.form.chooseTemplatesByTitleAndDescription">Vorlagen mit Titel und Beschreibung auswählen</li>
+                                <li data-i18n-key="pages.form.optionalAlbumPhotosAppearAsCoversInitialsAppearWhenNoPhotoIsProvided">Optionales Albumfoto wird als Titelbild angezeigt; ohne Foto erscheinen die Initialen</li>
+                                <li data-i18n-key="pages.content.vitalSignsEcgAndDispatchAlertAreAppliedWhileTheSimulationNameAndDescriptionRemainUpToTheUser">Vitalwerte, EKG und Alarmierung werden übernommen, Name und Beschreibung der Simulation bleiben frei</li>
                             </ul>
                         </div>
                     </section>
@@ -130,19 +132,20 @@
                             <i data-lucide="folder-open"></i>
                         </div>
                         <div class="version-feature-content">
-                            <h3>Einfach teilbare .bp-Dateien</h3>
+                            <h3 data-i18n-key="pages.content.easyToShareBpFiles">Einfach teilbare .bp-Dateien</h3>
                             <ul>
-                                <li>Vorlagen liegen als JSON-Dateien im Ordner „Blueprints“</li>
-                                <li>Fehlt der Ordner, legt TAVIQ ihn mit einer Beispielvorlage an</li>
-                                <li>Albumfotos werden in der Vorlagendatei gespeichert; vorhandene ältere Vorlagen werden übernommen</li>
+                                <li data-i18n-key="pages.content.templatesAreStoredAsJsonFilesInTheBlueprintsFolder">Vorlagen liegen als JSON-Dateien im Ordner „Blueprints“</li>
+                                <li data-i18n-key="pages.content.ifTheFolderIsMissingTaviqCreatesItWithASampleTemplate">Fehlt der Ordner, legt TAVIQ ihn mit einer Beispielvorlage an</li>
+                                <li data-i18n-key="pages.content.albumPhotosAreEmbeddedInTheTemplateFileExistingLegacyTemplatesAreImported">Albumfotos werden in der Vorlagendatei gespeichert; vorhandene ältere Vorlagen werden übernommen</li>
                             </ul>
                         </div>
                     </section>
                 </div>
 
                 <div class="version-footnote">
-                    <strong>Schwerpunkt:</strong> Wiederverwendbare Szenarien schnell vorbereiten,
-                    übersichtlich auswählen und mit eigenen Albumfotos kennzeichnen.
+                    <strong data-i18n-key="pages.content.focus">Schwerpunkt:</strong>
+                    <span data-i18n-key="pages.form.prepareReusableScenariosQuicklyChooseThemAtAGlanceAndDistinguishThemWithCustomAlbumPhotos">Wiederverwendbare Szenarien schnell vorbereiten,
+                    übersichtlich auswählen und mit eigenen Albumfotos kennzeichnen.</span>
                 </div>
             </div>
         </article>
@@ -151,19 +154,19 @@
             <div class="version-marker" aria-hidden="true"></div>
             <div class="version-card">
                 <div class="version-entry-top">
-                    <span class="version-tag">Mehrsprachigkeit und Bedienkomfort</span>
-                    <time datetime="2026-11-10">10. November 2026</time>
+                    <span class="version-tag" data-i18n-key="pages.content.multilingualSupportAndUsability">Mehrsprachigkeit und Bedienkomfort</span>
+                    <time datetime="2026-11-10" data-i18n-key="pages.content.november102026">10. November 2026</time>
                 </div>
 
                 <div class="version-release-heading">
                     <div>
-                        <span class="version-number-label">BETA-UPDATE</span>
-                        <h2>Version Beta 1.3</h2>
+                        <span class="version-number-label" data-i18n-key="pages.status.betaUpdate">BETA-UPDATE</span>
+                        <h2 data-i18n-key="versionHistory.beta13.versionTitle">Version Beta 1.3</h2>
                     </div>
-                    <span class="version-release-mark" aria-label="Version Beta 1.3">Beta 1.3</span>
+                    <span class="version-release-mark" data-i18n-key="versionHistory.beta13.badgeLabel" data-i18n-aria-label="versionHistory.beta13.versionTitle" aria-label="Version Beta 1.3">Beta 1.3</span>
                 </div>
 
-                <p class="version-intro">
+                <p class="version-intro" data-i18n-key="pages.messages.beta13AddsCentralizedMultilingualSupportToTaviqTheUserInterfaceCanBeUsedInGermanOrEnglishTheLanguageSystemIsDesignedSoThatAdditionalLanguagesCanBeAddedLater">
                     Beta 1.3 erweitert Taviq um eine zentrale Mehrsprachigkeitsfunktion.
                     Die Benutzeroberfläche kann auf Deutsch oder Englisch verwendet werden.
                     Die Sprachverwaltung ist so aufgebaut, dass weitere Sprachen später ergänzt werden können.
@@ -175,11 +178,11 @@
                             <i data-lucide="languages"></i>
                         </div>
                         <div class="version-feature-content">
-                            <h3>Flexible Sprachauswahl</h3>
+                            <h3 data-i18n-key="pages.form.flexibleLanguageSelection">Flexible Sprachauswahl</h3>
                             <ul>
-                                <li>Sprachauswahl als Dropdown-Menü auf der Startseite</li>
-                                <li>Deutsch und Englisch als verfügbare Oberflächensprachen</li>
-                                <li>Die gewählte Sprache wird auf dem jeweiligen Gerät gespeichert</li>
+                                <li data-i18n-key="pages.form.languageSelectionViaADropdownMenuOnTheHomePage">Sprachauswahl als Dropdown-Menü auf der Startseite</li>
+                                <li data-i18n-key="pages.content.germanAndEnglishAvailableAsInterfaceLanguages">Deutsch und Englisch als verfügbare Oberflächensprachen</li>
+                                <li data-i18n-key="pages.form.theSelectedLanguageIsSavedOnEachDevice">Die gewählte Sprache wird auf dem jeweiligen Gerät gespeichert</li>
                             </ul>
                         </div>
                     </section>
@@ -189,11 +192,11 @@
                             <i data-lucide="globe"></i>
                         </div>
                         <div class="version-feature-content">
-                            <h3>Erweiterbare Sprachverwaltung</h3>
+                            <h3 data-i18n-key="pages.content.extensibleLanguageManagement">Erweiterbare Sprachverwaltung</h3>
                             <ul>
-                                <li>Zentrale Verwaltung der verfügbaren Sprachen und Übersetzungen</li>
-                                <li>Weitere Sprachen können später ergänzt werden</li>
-                                <li>Fehlende Übersetzungen werden automatisch auf Deutsch zurückgeführt</li>
+                                <li data-i18n-key="pages.content.centralManagementOfAvailableLanguagesAndTranslations">Zentrale Verwaltung der verfügbaren Sprachen und Übersetzungen</li>
+                                <li data-i18n-key="pages.content.additionalLanguagesCanBeAddedLater">Weitere Sprachen können später ergänzt werden</li>
+                                <li data-i18n-key="pages.content.missingTranslationsAutomaticallyFallBackToGerman">Fehlende Übersetzungen werden automatisch auf Deutsch zurückgeführt</li>
                             </ul>
                         </div>
                     </section>
@@ -203,19 +206,20 @@
                             <i data-lucide="lock-keyhole"></i>
                         </div>
                         <div class="version-feature-content">
-                            <h3>Sprachsperre während der Simulation</h3>
+                            <h3 data-i18n-key="pages.content.languageLockedDuringTheSimulation">Sprachsperre während der Simulation</h3>
                             <ul>
-                                <li>Nach dem Beitritt zu einer Simulation ist die Sprachauswahl gesperrt</li>
-                                <li>Die Auswahl wird nach dem vollständigen Sitzungsabschluss wieder freigegeben</li>
-                                <li>Dozent und Teilnehmer können ihre Sprache unabhängig voneinander wählen</li>
+                                <li data-i18n-key="pages.form.languageSelectionIsLockedAfterJoiningASimulation">Nach dem Beitritt zu einer Simulation ist die Sprachauswahl gesperrt</li>
+                                <li data-i18n-key="pages.form.languageSelectionIsUnlockedAfterTheSessionHasBeenFullyCompleted">Die Auswahl wird nach dem vollständigen Sitzungsabschluss wieder freigegeben</li>
+                                <li data-i18n-key="pages.form.instructorAndParticipantCanChooseTheirLanguagesIndependently">Dozent und Teilnehmer können ihre Sprache unabhängig voneinander wählen</li>
                             </ul>
                         </div>
                     </section>
                 </div>
 
                 <div class="version-footnote">
-                    <strong>Schwerpunkt:</strong> Eine durchgängige und erweiterbare Sprachumschaltung,
-                    ohne die Simulationsabläufe oder die Synchronisierung der Sitzungsdaten zu verändern.
+                    <strong data-i18n-key="pages.content.focus">Schwerpunkt:</strong>
+                    <span data-i18n-key="pages.messages.aConsistentAndExtensibleLanguageSwitchWithoutChangingSimulationWorkflowsOrSessionDataSynchronization">Eine durchgängige und erweiterbare Sprachumschaltung,
+                    ohne die Simulationsabläufe oder die Synchronisierung der Sitzungsdaten zu verändern.</span>
                 </div>
             </div>
         </article>
@@ -224,19 +228,19 @@
             <div class="version-marker" aria-hidden="true"></div>
             <div class="version-card">
                 <div class="version-entry-top">
-                    <span class="version-tag">Stabilitäts- und Funktionsupdate</span>
-                    <time datetime="2026-11-10">10. November 2026</time>
+                    <span class="version-tag" data-i18n-key="pages.content.stabilityAndFunctionalityUpdate">Stabilitäts- und Funktionsupdate</span>
+                    <time datetime="2026-11-10" data-i18n-key="pages.content.november102026">10. November 2026</time>
                 </div>
 
                 <div class="version-release-heading">
                     <div>
-                        <span class="version-number-label">BETA-UPDATE</span>
-                        <h2>Version Beta 1.2</h2>
+                        <span class="version-number-label" data-i18n-key="pages.status.betaUpdate">BETA-UPDATE</span>
+                        <h2 data-i18n-key="pages.content.versionBeta12">Version Beta 1.2</h2>
                     </div>
-                    <span class="version-release-mark" aria-label="Version Beta 1.2">Beta 1.2</span>
+                    <span class="version-release-mark" data-i18n-key="pages.content.beta12" data-i18n-aria-label="pages.content.versionBeta12" aria-label="Version Beta 1.2">Beta 1.2</span>
                 </div>
 
-                <p class="version-intro">
+                <p class="version-intro" data-i18n-key="versionHistory.beta12.introduction">
                     Beta 1.2 verbessert die Zuverlässigkeit der Sitzungsverwaltung,
                     die Steuerung der Simulation und die Verbindung zwischen Dozentenansicht
                     und LB15-Monitor.
@@ -248,11 +252,11 @@
                             <i data-lucide="shield-check"></i>
                         </div>
                         <div class="version-feature-content">
-                            <h3>Sitzungsverwaltung</h3>
+                            <h3 data-i18n-key="pages.content.sessionManagement">Sitzungsverwaltung</h3>
                             <ul>
-                                <li>Stabilerer Sitzungsbeitritt und Schutz vor doppelten Sitzungen</li>
-                                <li>Verbesserte Aktualisierung der Sitzungsliste</li>
-                                <li>Zuverlässige Wiederherstellung nach Browsernavigation und Rückkehr zur Seite</li>
+                                <li data-i18n-key="pages.content.moreReliableSessionJoiningAndProtectionAgainstDuplicateSessions">Stabilerer Sitzungsbeitritt und Schutz vor doppelten Sitzungen</li>
+                                <li data-i18n-key="pages.content.improvedSessionListUpdates">Verbesserte Aktualisierung der Sitzungsliste</li>
+                                <li data-i18n-key="pages.content.reliableRecoveryAfterBrowserNavigationAndReturningToThePage">Zuverlässige Wiederherstellung nach Browsernavigation und Rückkehr zur Seite</li>
                             </ul>
                         </div>
                     </section>
@@ -262,11 +266,11 @@
                             <i data-lucide="pause"></i>
                         </div>
                         <div class="version-feature-content">
-                            <h3>Simulation pausieren</h3>
+                            <h3 data-i18n-key="pages.content.pauseSimulation">Simulation pausieren</h3>
                             <ul>
-                                <li>Neuer Pausieren-/Fortsetzen-Button auf der Dozentenseite</li>
-                                <li>Pausenanzeige auf dem LB15-Monitor</li>
-                                <li>Fortsetzung an der zuvor pausierten Stelle</li>
+                                <li data-i18n-key="pages.content.newPauseResumeButtonOnTheInstructorPage">Neuer Pausieren-/Fortsetzen-Button auf der Dozentenseite</li>
+                                <li data-i18n-key="versionHistory.beta12.pauseIndicatorItem">Pausenanzeige auf dem LB15-Monitor</li>
+                                <li data-i18n-key="pages.content.resumeFromThePointWhereTheSimulationWasPaused">Fortsetzung an der zuvor pausierten Stelle</li>
                             </ul>
                         </div>
                     </section>
@@ -276,10 +280,10 @@
                             <i data-lucide="monitor"></i>
                         </div>
                         <div class="version-feature-content">
-                            <h3>Monitor und Gerätefunktionen</h3>
+                            <h3 data-i18n-key="pages.content.monitorAndDeviceFunctions">Monitor und Gerätefunktionen</h3>
                             <ul>
-                                <li>Sauberes Beenden laufender AED- und Reanimationsabläufe beim Ausschalten</li>
-                                <li>Pacing und NIBP werden beim Ausschalten zuverlässig deaktiviert</li>
+                                <li data-i18n-key="pages.content.properlyStopOngoingAedAndResuscitationProcessesWhenSwitchingOff">Sauberes Beenden laufender AED- und Reanimationsabläufe beim Ausschalten</li>
+                                <li data-i18n-key="pages.content.pacingAndNibpAreReliablyDisabledWhenSwitchingOff">Pacing und NIBP werden beim Ausschalten zuverlässig deaktiviert</li>
                             </ul>
                         </div>
                     </section>
@@ -289,11 +293,11 @@
                             <i data-lucide="refresh-cw"></i>
                         </div>
                         <div class="version-feature-content">
-                            <h3>Verbindung und Synchronisierung</h3>
+                            <h3 data-i18n-key="pages.content.connectionAndSynchronization">Verbindung und Synchronisierung</h3>
                             <ul>
-                                <li>Gespeicherte Simulationseinstellungen bleiben nach einer Wiederverbindung erhalten</li>
-                                <li>EKG-Patch- und SpO₂-Sensoränderungen werden zuverlässig übertragen</li>
-                                <li>Aktuelle Monitor- und Sitzungsdaten werden beim Verbinden zuverlässig abgeglichen</li>
+                                <li data-i18n-key="pages.content.savedSimulationSettingsAreRetainedAfterReconnection">Gespeicherte Simulationseinstellungen bleiben nach einer Wiederverbindung erhalten</li>
+                                <li data-i18n-key="pages.content.ecgElectrodeAndSpo2SensorChangesAreReliablyTransmitted">EKG-Patch- und SpO₂-Sensoränderungen werden zuverlässig übertragen</li>
+                                <li data-i18n-key="pages.content.currentMonitorAndSessionDataAreReliablySynchronizedOnConnection">Aktuelle Monitor- und Sitzungsdaten werden beim Verbinden zuverlässig abgeglichen</li>
                             </ul>
                         </div>
                     </section>
@@ -303,18 +307,19 @@
                             <i data-lucide="sliders-horizontal"></i>
                         </div>
                         <div class="version-feature-content">
-                            <h3>Einstellungen und Eingaben</h3>
+                            <h3 data-i18n-key="pages.content.settingsAndInputs">Einstellungen und Eingaben</h3>
                             <ul>
-                                <li>Simulationseinstellungen werden korrekt an den Monitor übermittelt</li>
-                                <li>Verbesserte Blutdruckprüfung mit separater Grenze für den diastolischen Wert</li>
+                                <li data-i18n-key="pages.content.simulationSettingsAreCorrectlyTransmittedToTheMonitor">Simulationseinstellungen werden korrekt an den Monitor übermittelt</li>
+                                <li data-i18n-key="pages.content.improvedBloodPressureValidationWithASeparateLimitForTheDiastolicValue">Verbesserte Blutdruckprüfung mit separater Grenze für den diastolischen Wert</li>
                             </ul>
                         </div>
                     </section>
                 </div>
 
                 <div class="version-footnote">
-                    <strong>Schwerpunkt:</strong> Mehr Stabilität im laufenden Betrieb und eine
-                    zuverlässigere Zusammenarbeit zwischen Dozenten-PC und Monitor.
+                    <strong data-i18n-key="pages.content.focus">Schwerpunkt:</strong>
+                    <span data-i18n-key="pages.messages.greaterRuntimeStabilityAndMoreReliableInteractionBetweenTheInstructorPcAndMonitor">Mehr Stabilität im laufenden Betrieb und eine
+                    zuverlässigere Zusammenarbeit zwischen Dozenten-PC und Monitor.</span>
                 </div>
             </div>
         </article>
@@ -322,19 +327,19 @@
             <div class="version-marker" aria-hidden="true"></div>
             <div class="version-card">
                 <div class="version-entry-top">
-                    <span class="version-tag">Design- und Funktionserweiterung</span>
-                    <time datetime="2026-11-07">07. November 2026</time>
+                    <span class="version-tag" data-i18n-key="pages.content.designAndFunctionalityImprovements">Design- und Funktionserweiterung</span>
+                    <time datetime="2026-11-07" data-i18n-key="pages.content.november72026">07. November 2026</time>
                 </div>
 
                 <div class="version-release-heading">
                     <div>
-                        <span class="version-number-label">BETA-UPDATE</span>
-                        <h2>Version Beta 1.1</h2>
+                        <span class="version-number-label" data-i18n-key="pages.status.betaUpdate">BETA-UPDATE</span>
+                        <h2 data-i18n-key="pages.content.versionBeta11">Version Beta 1.1</h2>
                     </div>
-                    <span class="version-release-mark" aria-label="Version Beta 1.1">Beta 1.1</span>
+                    <span class="version-release-mark" data-i18n-key="versionHistory.beta11.badgeLabel" data-i18n-aria-label="pages.content.versionBeta11" aria-label="Version Beta 1.1">Beta 1.1</span>
                 </div>
 
-                <p class="version-intro">
+                <p class="version-intro" data-i18n-key="pages.messages.beta11AddsImprovementsToTheInstructorInterfaceAndAdditionalFeaturesForPhysiologicalSimulation">
                     Beta 1.1 erweitert Taviq um Verbesserungen an der Dozentenoberfläche
                     und zusätzliche Funktionen für die physiologische Simulation.
                 </p>
@@ -345,9 +350,9 @@
                             <i data-lucide="palette"></i>
                         </div>
                         <div class="version-feature-content">
-                            <h3>Dozentenseite</h3>
+                            <h3 data-i18n-key="pages.content.instructorPage">Dozentenseite</h3>
                             <ul>
-                                <li>Anpassen des Designs der Dozentenseite</li>
+                                <li data-i18n-key="pages.content.updatedInstructorPageDesign">Anpassen des Designs der Dozentenseite</li>
                             </ul>
                         </div>
                     </section>
@@ -357,9 +362,9 @@
                             <i data-lucide="droplet"></i>
                         </div>
                         <div class="version-feature-content">
-                            <h3>SpO₂-Sensor</h3>
+                            <h3 data-i18n-key="pages.content.spo2Sensor">SpO₂-Sensor</h3>
                             <ul>
-                                <li>Hinzufügen der Funktionalität des losen SpO₂-Sensors</li>
+                                <li data-i18n-key="pages.content.addedSupportForADisconnectedSpo2Sensor">Hinzufügen der Funktionalität des losen SpO₂-Sensors</li>
                             </ul>
                         </div>
                     </section>
@@ -369,17 +374,18 @@
                             <i data-lucide="wind"></i>
                         </div>
                         <div class="version-feature-content">
-                            <h3>etCO₂</h3>
+                            <h3 data-i18n-key="monitor.content.etco2">etCO₂</h3>
                             <ul>
-                                <li>Anpassung und Ergänzung der Kurvenformen und Pathologien des etCO₂</li>
+                                <li data-i18n-key="pages.content.adjustedAndExpandedEtco2WaveformsAndPathologies">Anpassung und Ergänzung der Kurvenformen und Pathologien des etCO₂</li>
                             </ul>
                         </div>
                     </section>
                 </div>
 
                 <div class="version-footnote">
-                    <strong>Schwerpunkt:</strong> Verbesserte Bedienbarkeit und realistischere
-                    Darstellung zusätzlicher physiologischer Zustände.
+                    <strong data-i18n-key="pages.content.focus">Schwerpunkt:</strong>
+                    <span data-i18n-key="pages.messages.improvedUsabilityAndMoreRealisticRepresentationOfAdditionalPhysiologicalStates">Verbesserte Bedienbarkeit und realistischere
+                    Darstellung zusätzlicher physiologischer Zustände.</span>
                 </div>
             </div>
         </article>
@@ -388,19 +394,19 @@
             <div class="version-marker" aria-hidden="true"></div>
             <div class="version-card">
                 <div class="version-entry-top">
-                    <span class="version-tag">Erstveröffentlichung</span>
-                    <time datetime="2026-11-06">06. November 2026</time>
+                    <span class="version-tag" data-i18n-key="pages.content.initialRelease">Erstveröffentlichung</span>
+                    <time datetime="2026-11-06" data-i18n-key="pages.content.november62026">06. November 2026</time>
                 </div>
 
                 <div class="version-release-heading">
                     <div>
-                        <span class="version-number-label">RELEASE</span>
-                        <h2>Version Beta 1.0</h2>
+                        <span class="version-number-label" data-i18n-key="pages.status.release">RELEASE</span>
+                        <h2 data-i18n-key="pages.content.versionBeta10">Version Beta 1.0</h2>
                     </div>
-                    <span class="version-release-mark" aria-label="Version Beta 1.0">Beta 1.0</span>
+                    <span class="version-release-mark" data-i18n-key="pages.content.beta10" data-i18n-aria-label="pages.content.versionBeta10" aria-label="Version Beta 1.0">Beta 1.0</span>
                 </div>
 
-                <p class="version-intro">
+                <p class="version-intro" data-i18n-key="pages.messages.beta10IsTheFirstCompleteBaselineVersionOfTaviqItCombinesSessionManagementExtensiveInstructorControlsASimulatedTaviqLb15MonitorAndStructuredSimulationReportingInOneApplication">
                     Mit Version Beta 1.0 erscheint die erste vollständige Grundversion von Taviq.
                     Sie verbindet die Sitzungsverwaltung, eine umfangreiche Dozentensteuerung,
                     einen nachgebildeten Taviq LB15-Monitor und die strukturierte Auswertung
@@ -413,11 +419,11 @@
                             <i data-lucide="folder-kanban"></i>
                         </div>
                         <div class="version-feature-content">
-                            <h3>Startseite &amp; Sitzungsverwaltung</h3>
+                            <h3 data-i18n-key="pages.content.homePageSessionManagement">Startseite &amp; Sitzungsverwaltung</h3>
                             <ul>
-                                <li>Zentrale Startseite als Simulation Hub</li>
-                                <li>Erstellen und Verwalten von Simulationssitzungen</li>
-                                <li>Getrennte Zugänge für Dozenten- und Monitoransicht</li>
+                                <li data-i18n-key="pages.content.centralHomePageAsTheSimulationHub">Zentrale Startseite als Simulation Hub</li>
+                                <li data-i18n-key="pages.content.createAndManageSimulationSessions">Erstellen und Verwalten von Simulationssitzungen</li>
+                                <li data-i18n-key="pages.content.separateAccessForInstructorAndMonitorViews">Getrennte Zugänge für Dozenten- und Monitoransicht</li>
                             </ul>
                         </div>
                     </section>
@@ -427,13 +433,13 @@
                             <i data-lucide="sliders-horizontal"></i>
                         </div>
                         <div class="version-feature-content">
-                            <h3>Dozentenansicht</h3>
+                            <h3 data-i18n-key="pages.content.instructorView">Dozentenansicht</h3>
                             <ul>
-                                <li>Steuerung und Anpassung der Vitalparameter</li>
-                                <li>Simulation verschiedener EKG-Pathologien</li>
-                                <li>Steuerung von Reanimationsmaßnahmen</li>
-                                <li>Dokumentationsmöglichkeiten während der Simulation</li>
-                                <li>Pager-Alarmierung mit individuellen Einsatzinformationen</li>
+                                <li data-i18n-key="pages.content.controlAndAdjustVitalSigns">Steuerung und Anpassung der Vitalparameter</li>
+                                <li data-i18n-key="pages.content.simulateVariousEcgPathologies">Simulation verschiedener EKG-Pathologien</li>
+                                <li data-i18n-key="pages.content.controlResuscitationProcedures">Steuerung von Reanimationsmaßnahmen</li>
+                                <li data-i18n-key="pages.content.documentationOptionsDuringTheSimulation">Dokumentationsmöglichkeiten während der Simulation</li>
+                                <li data-i18n-key="pages.content.pagerAlertsWithCustomIncidentInformation">Pager-Alarmierung mit individuellen Einsatzinformationen</li>
                             </ul>
                         </div>
                     </section>
@@ -443,12 +449,12 @@
                             <i data-lucide="monitor"></i>
                         </div>
                         <div class="version-feature-content">
-                            <h3>Taviq LB15-Monitorsimulation</h3>
+                            <h3 data-i18n-key="pages.content.taviqLb15MonitorSimulation">Taviq LB15-Monitorsimulation</h3>
                             <ul>
-                                <li>Bedienoberfläche angelehnt an den Taviq LB15</li>
-                                <li>Darstellung von fünf physiologischen Kurven</li>
-                                <li>6-Kanal- und 12-Kanal-EKG</li>
-                                <li>Simulierte Defibrillation und Schrittmacherfunktion (Pacer)</li>
+                                <li data-i18n-key="pages.content.userInterfaceModeledOnTheTaviqLb15">Bedienoberfläche angelehnt an den Taviq LB15</li>
+                                <li data-i18n-key="pages.content.displayOfFivePhysiologicalWaveforms">Darstellung von fünf physiologischen Kurven</li>
+                                <li data-i18n-key="pages.content.value6Leadand12Leadecg">6-Kanal- und 12-Kanal-EKG</li>
+                                <li data-i18n-key="pages.content.simulatedDefibrillationAndPacingFunction">Simulierte Defibrillation und Schrittmacherfunktion (Pacer)</li>
                             </ul>
                         </div>
                     </section>
@@ -458,27 +464,28 @@
                             <i data-lucide="chart-no-axes-column-increasing"></i>
                         </div>
                         <div class="version-feature-content">
-                            <h3>Simulationsauswertung</h3>
+                            <h3 data-i18n-key="pages.content.simulationReport">Simulationsauswertung</h3>
                             <ul>
-                                <li>Auswertungsseite zur Nachbereitung der Simulation</li>
-                                <li>Simulationsprotokoll mit dokumentiertem Verlauf und relevanten Ereignissen</li>
+                                <li data-i18n-key="pages.content.reportPageForSimulationDebriefing">Auswertungsseite zur Nachbereitung der Simulation</li>
+                                <li data-i18n-key="pages.content.simulationLogWithRecordedTimelineAndRelevantEvents">Simulationsprotokoll mit dokumentiertem Verlauf und relevanten Ereignissen</li>
                             </ul>
                         </div>
                     </section>
                 </div>
 
                 <div class="version-footnote">
-                    <strong>Meilenstein:</strong> Version Beta 1.0 schafft die technische und funktionale Grundlage
-                    für die weitere Entwicklung von Taviq.
+                    <strong data-i18n-key="pages.content.milestone">Meilenstein:</strong>
+                    <span data-i18n-key="pages.messages.beta10EstablishesTheTechnicalAndFunctionalFoundationForTheFurtherDevelopmentOfTaviq">Version Beta 1.0 schafft die technische und funktionale Grundlage
+                    für die weitere Entwicklung von Taviq.</span>
                 </div>
             </div>
         </article>
     </div>
 
     <footer class="version-footer">
-        <a href="{{ url_for('impressum') }}">Impressum</a>
+        <a href="{{ url_for('impressum') }}" data-i18n-key="home.content.legalNotice">Impressum</a>
         <span aria-hidden="true">&middot;</span>
-        <a href="{{ url_for('index') }}">Taviq &ndash; Startseite</a>
+        <a href="{{ url_for('index') }}" data-i18n-key="pages.content.taviqHome">Taviq &ndash; Startseite</a>
     </footer>
 </section>
 {% endblock %}

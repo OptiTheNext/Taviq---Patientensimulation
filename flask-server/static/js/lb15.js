@@ -1,4 +1,5 @@
 function initializeLB15() {
+    const t = (key, params = {}) => window.TaviqI18n.t(key, params);
 
     /* =====================================
        HTML-ELEMENTE
@@ -90,11 +91,11 @@ function initializeLB15() {
         : null;
 
     const curveNames = [
-        "ECG - ELEKTROKARDIOGRAMM",
-        "SpO2 - SAUERSTOFFSÄTTIGUNG",
-        "CO2 - KAPNOGRAPHIE",
-        "AF - ATEMBEWEGUNG",
-        "RR - ARTERIELLER BLUTDRUCK"
+        "monitor.content.ecgWaveformName",
+        "monitor.content.spo2WaveformName",
+        "monitor.content.co2WaveformName",
+        "monitor.content.respiratoryWaveformName",
+        "monitor.content.arterialBloodPressureWaveformName"
     ];
 
 
@@ -253,31 +254,31 @@ function updateResuscitationRhythm(pathologies) {
 
     const vitalConfig = {
         HR: {
-            label: "HERZFREQUENZ",
+            labelKey: "monitor.content.heartRate",
             min: 20,
             max: 250
         },
 
         SpO2: {
-            label: "SAUERSTOFFSÄTTIGUNG",
+            labelKey: "monitor.content.oxygenSaturation",
             min: 0,
             max: 100
         },
 
         CO2: {
-            label: "ETCO2",
+            labelKey: "monitor.content.etco2",
             min: 0,
             max: 100
         },
 
         AF: {
-            label: "ATEMFREQUENZ",
+            labelKey: "monitor.content.respiratoryRate",
             min: 1,
             max: 60
         },
 
         NIBP: {
-            label: "BLUTDRUCK",
+            labelKey: "monitor.content.bloodPressure",
             min: 1,
             max: 250
         }
@@ -546,9 +547,9 @@ function updateResuscitationRhythm(pathologies) {
         ) {
 
             pagerMessageText.textContent = [
-                "STICHWORT: " + keyword,
-                "INFO: " + info,
-                "ADRESSE: " + address
+                `${t("monitor.status.keyword")}: ${keyword}`,
+                `${t("monitor.status.info")}: ${info}`,
+                `${t("monitor.status.incidentAddress")}: ${address}`
             ].join("\n\n");
         }
     }
@@ -619,7 +620,7 @@ function updateResuscitationRhythm(pathologies) {
                 stopPagerCountdown();
 
                 if (pagerTimer) {
-                    pagerTimer.textContent = "ENDE";
+                    pagerTimer.textContent = t("monitor.status.exit");
                 }
             }
         }
@@ -701,7 +702,7 @@ function setPagerPhase(data) {
     if (pagerPhase === "waiting") {
 
         if (pagerStatus) {
-            pagerStatus.textContent = "BEREITSCHAFT";
+            pagerStatus.textContent = t("monitor.status.standby");
             pagerStatus.classList.remove("alarm-active");
         }
 
@@ -712,7 +713,7 @@ function setPagerPhase(data) {
         }
 
         if (pagerSignal) {
-            pagerSignal.innerHTML = "<span></span> EMPFANG BEREIT";
+            pagerSignal.innerHTML = `<span></span> ${t("monitor.status.readyToReceive")}`;
         }
 
         pagerScreen.style.display = "flex";
@@ -740,14 +741,14 @@ function setPagerPhase(data) {
     if (pagerPhase === "alerting") {
 
         if (pagerStatus) {
-            pagerStatus.textContent = "ALARM";
+            pagerStatus.textContent = t("monitor.status.alarm");
             pagerStatus.classList.add("alarm-active");
         }
 
         updatePagerDetails(data);
 
         if (pagerSignal) {
-            pagerSignal.innerHTML = "<span></span> ALARMIERUNG";
+            pagerSignal.innerHTML = `<span></span> ${t("monitor.status.pagerAlerting")}`;
         }
 
         pagerScreen.style.display = "flex";
@@ -777,18 +778,18 @@ function setPagerPhase(data) {
     if (pagerPhase === "message") {
 
         if (pagerStatus) {
-            pagerStatus.textContent = "BEREITSCHAFT";
+            pagerStatus.textContent = t("monitor.status.standby");
             pagerStatus.classList.remove("alarm-active");
         }
 
         updatePagerDetails(data);
 
         if (pagerSignal) {
-            pagerSignal.innerHTML = "<span></span> ALARMIERUNG BEENDET";
+            pagerSignal.innerHTML = `<span></span> ${t("monitor.status.alertEnded")}`;
         }
 
         if (pagerTimer) {
-            pagerTimer.textContent = "ENDE";
+            pagerTimer.textContent = t("monitor.status.exit");
         }
 
         pagerScreen.style.display = "flex";
@@ -842,7 +843,7 @@ function setPagerPhase(data) {
         startMonitorTimeline();
 
         if (displayMessage) {
-            displayMessage.textContent = "SYSTEM BEREIT";
+            displayMessage.textContent = t("monitor.status.systemReady");
         }
 
         return;
@@ -972,7 +973,7 @@ function setPagerPhase(data) {
         }));
 
         if (displayMessage) {
-            displayMessage.textContent = "NIBP-MESSUNG ABGESCHLOSSEN";
+            displayMessage.textContent = t("monitor.status.nibpMeasurementComplete");
         }
 
         console.log(
@@ -1032,7 +1033,7 @@ function updateNIBDDisplay() {
         bpElement.textContent = "--/--";
 
         if (mapElement) {
-            mapElement.textContent = "MAP --";
+            mapElement.textContent = t("monitor.content.mapValue", { value: "--" });
         }
 
         if (timestampElement) {
@@ -1064,8 +1065,9 @@ function updateNIBDDisplay() {
         diastolic = lastNIBPMeasurement.diastolic;
 
         if (timestampElement) {
-            timestampElement.textContent =
-                "Letzte Messung: " + lastNIBPMeasurement.time;
+            timestampElement.textContent = t("monitor.content.lastMeasurementAtTime", {
+                time: lastNIBPMeasurement.time
+            });
         }
     }
 
@@ -1077,11 +1079,11 @@ function updateNIBDDisplay() {
         bpElement.textContent = "--/--";
 
         if (mapElement) {
-            mapElement.textContent = "MAP --";
+            mapElement.textContent = t("monitor.content.mapValue", { value: "--" });
         }
 
         if (timestampElement && !curveVisibility.rr) {
-            timestampElement.textContent = "Letzte Messung: --";
+            timestampElement.textContent = t("monitor.content.lastMeasurement");
         }
 
         return;
@@ -1094,7 +1096,7 @@ function updateNIBDDisplay() {
     );
 
     if (mapElement) {
-        mapElement.textContent = "MAP " + map;
+        mapElement.textContent = t("monitor.content.mapValue", { value: map });
     }
 }
 
@@ -1329,8 +1331,8 @@ function updateNIBDDisplay() {
 
         if (displayMessage) {
             displayMessage.textContent = pacerIsActive
-                ? "PACER EINGESCHALTET"
-                : "PACER AUSGESCHALTET";
+                ? t("monitor.status.pacerOn")
+                : t("monitor.status.pacerOff");
         }
     }
 
@@ -1345,7 +1347,7 @@ function updateNIBDDisplay() {
             }
         }
         if (pacerRunning) {
-            stopPacing("Pacing pausiert.");
+            stopPacing("monitor.messages.pacingPaused");
         } else {
             startPacing();
         }
@@ -1376,8 +1378,14 @@ function updateNIBDDisplay() {
         pacerViewActive = view === "PACER";
         if (cprAEDContent) cprAEDContent.hidden = pacerViewActive;
         if (cprPacerContent) cprPacerContent.hidden = !pacerViewActive;
-        if (cprWindowTitle) cprWindowTitle.textContent = pacerViewActive ? "TRANSCUTANEOUS PACING" : "CPR / AED";
-        if (cprWindowFooter) cprWindowFooter.textContent = pacerViewActive ? "PACER-STEUERUNG · RATE / CURRENT · SYNC · PAUSE" : "AED / REANIMATIONS-MODUS";
+        if (cprWindowTitle) cprWindowTitle.textContent = t(
+            pacerViewActive ? "monitor.status.transcutaneousPacing" : "monitor.status.cprAed"
+        );
+        if (cprWindowFooter) cprWindowFooter.textContent = t(
+            pacerViewActive
+                ? "monitor.status.pacerControlRateCurrentSyncPause"
+                : "monitor.status.aedResuscitationMode"
+        );
 
         // AED-Reanimationsübersicht im PACER-Modus ausblenden.
         const aedProgressPanel = document.getElementById("aed-cpr-stats");
@@ -1397,8 +1405,8 @@ function updateNIBDDisplay() {
         renderPacerControls();
         if (pacerHint) {
             pacerHint.textContent = parameter === "current"
-                ? "STROM ausgewählt – Drehrad drehen, anschließend drücken."
-                : "FREQUENZ ausgewählt – Drehrad drehen, anschließend drücken.";
+                ? t("monitor.form.currentSelectedTurnTheDialThenPress")
+                : t("monitor.form.rateSelectedTurnTheDialThenPress");
         }
     }
 
@@ -1421,7 +1429,9 @@ function updateNIBDDisplay() {
         pacerSelectedParameter = null;
         pacerDraftValue = null;
         renderPacerControls();
-        if (pacerHint) pacerHint.textContent = (selected === "current" ? "Stromstärke" : "Pacing-Frequenz") + " übernommen.";
+        if (pacerHint) pacerHint.textContent = t("monitor.messages.pacerParameterApplied", {
+            parameter: t(selected === "current" ? "monitor.content.current" : "instructor.content.pacingRate")
+        });
         if (pacerRunning) sendPacerState();
         return true;
     }
@@ -1429,7 +1439,13 @@ function updateNIBDDisplay() {
     function renderPacerControls() {
         if (pacerCurrentValue) pacerCurrentValue.textContent = String(pacerSelectedParameter === "current" && pacerDraftValue !== null ? pacerDraftValue : pacerCurrent);
         if (pacerRateValue) pacerRateValue.textContent = String(pacerSelectedParameter === "rate" && pacerDraftValue !== null ? pacerDraftValue : pacerRate);
-        if (pacerStatus) pacerStatus.textContent = pacerRunning ? (pacerCurrent > pacerThreshold + 10 ? "PACING AKTIV · CAPTURE" : "PACING AKTIV · KEIN CAPTURE") : "Pacer bereit / pausiert";
+        if (pacerStatus) pacerStatus.textContent = t(
+            pacerRunning
+                ? pacerCurrent > pacerThreshold + 10
+                    ? "monitor.status.pacingActiveCapture"
+                    : "monitor.status.pacingActiveNoCapture"
+                : "monitor.content.pacerReadyPaused"
+        );
         if (pacerCurrentSelect) pacerCurrentSelect.classList.toggle("pacer-value-selected", pacerSelectedParameter === "current");
         if (pacerRateSelect) pacerRateSelect.classList.toggle("pacer-value-selected", pacerSelectedParameter === "rate");
     }
@@ -1446,7 +1462,8 @@ function updateNIBDDisplay() {
         if (monitorSocket && monitorSocket.connected) {
             monitorSocket.emit("pacer_control", state, response => {
                 if (response && response.success === false) {
-                    if (pacerHint) pacerHint.textContent = response.error || "Pacer-Befehl fehlgeschlagen.";
+                    console.error("Pacer-Befehl fehlgeschlagen:", response.error);
+                    if (pacerHint) pacerHint.textContent = t("instructor.errors.pacerCommandFailed");
                 }
             });
         }
@@ -1457,28 +1474,32 @@ function updateNIBDDisplay() {
 
     function startPacing() {
         if (!pacerSyncEnabled) {
-            if (pacerHint) pacerHint.textContent = "Bitte zuerst SYNC aktivieren.";
+            if (pacerHint) pacerHint.textContent = t("monitor.content.pleaseActivateSyncFirst");
             return;
         }
         if (!defibPadsConnected) {
-            if (pacerHint) pacerHint.textContent = "Pacing nicht möglich: Defibrillationselektroden sind nicht angeschlossen.";
-            if (displayMessage) displayMessage.textContent = "ELEKTRODEN ANSCHLIESSEN";
+            if (pacerHint) pacerHint.textContent = t(
+                "monitor.errors.pacingUnavailableDefibrillationPadsAreNotConnected"
+            );
+            if (displayMessage) displayMessage.textContent = t("monitor.status.connectPads");
             return;
         }
         pacerRunning = true;
         setPacerState(true);
         const capture = pacerCurrent > pacerThreshold + 10;
         if (pacerHint) pacerHint.textContent = capture
-            ? `Elektrischer Capture erreicht. Ziel-HF: ${pacerRate}/min.`
-            : "Noch kein Capture. Stromstärke anpassen.";
+            ? t("monitor.messages.electricalCaptureReachedTargetHeartRate", {
+                rate: pacerRate
+            })
+            : t("monitor.content.noCaptureYetAdjustCurrent");
         renderPacerControls();
         sendPacerState();
     }
 
-    function stopPacing(message = "Pacing beendet – ursprünglicher Rhythmus wiederhergestellt.") {
+    function stopPacing(messageKey = "monitor.content.pacingEndedOriginalRhythmRestored") {
         pacerRunning = false;
         setPacerState(false);
-        if (pacerHint) pacerHint.textContent = message;
+        if (pacerHint) pacerHint.textContent = t(messageKey);
         renderPacerControls();
         sendPacerState();
     }
@@ -1488,7 +1509,7 @@ function updateNIBDDisplay() {
     document.querySelector('[data-action="Strom"]')?.addEventListener("click", () => selectPacerParameter("current"));
     document.querySelector('[data-action="Pause"]')?.addEventListener("click", () => {
         if (pacerRunning) {
-            stopPacing("Pacing pausiert – ursprünglicher Rhythmus wiederhergestellt. PAUSE erneut drücken zum Neustart.");
+            stopPacing("monitor.messages.pacingPausedOriginalRhythmRestoredPressPauseAgainToRestart");
         } else {
             startPacing();
         }
@@ -1496,7 +1517,9 @@ function updateNIBDDisplay() {
     document.querySelector('[data-action="Synchronisation"]')?.addEventListener("click", () => {
         pacerSyncEnabled = !pacerSyncEnabled;
         renderPacerControls();
-        if (pacerHint) pacerHint.textContent = pacerSyncEnabled ? "SYNC aktiviert." : "SYNC deaktiviert.";
+        if (pacerHint) pacerHint.textContent = t(
+            pacerSyncEnabled ? "monitor.status.syncEnabled" : "monitor.status.syncDisabled"
+        );
         sendPacerState();
     });
 
@@ -1519,13 +1542,13 @@ function updateNIBDDisplay() {
     ];
 
     const AED_RHYTHM_LABELS = {
-        VF_LOW: "Niedervoltage-Kammerflimmern",
-        VF: "Kammerflimmern",
-        PVT: "Pulslose ventrikuläre Tachykardie",
-        TORSADES: "Torsade de pointes",
-        P_ASYSTOLE: "P-Wellen-Asystolie",
-        ASYSTOLE: "Asystolie",
-        NONE: "Kein Reanimationsrhythmus"
+        VF_LOW: "monitor.rhythms.lowVoltageVentricularFibrillation",
+        VF: "monitor.rhythms.ventricularFibrillation",
+        PVT: "monitor.rhythms.pulselessVentricularTachycardia",
+        TORSADES: "monitor.rhythms.torsadesDePointes",
+        P_ASYSTOLE: "monitor.rhythms.pWaveAsystole",
+        ASYSTOLE: "monitor.rhythms.asystole",
+        NONE: "monitor.rhythms.noResuscitationRhythm"
     };
 
     let currentAEDRhythm = "NONE";
@@ -1555,10 +1578,30 @@ function updateNIBDDisplay() {
     let aedShockCountText = null;
 
 
-    function logHelperAction(title, category = "Helferhandlung", note = "") {
+    function logHelperAction(
+        titleKey,
+        { titleParams = {}, categoryKey, note = "" } = {}
+    ) {
         if (!monitorSocket?.connected) return;
+        const localizedTitleParams = Object.fromEntries(
+            Object.entries(titleParams).map(([key, value]) => [
+                key,
+                typeof value === "string"
+                    && /^[a-z][A-Za-z0-9]*(?:\.[a-z][A-Za-z0-9]*){2}$/.test(value)
+                    ? t(value)
+                    : value
+            ])
+        );
+        const title = t(titleKey, localizedTitleParams);
+        const category = categoryKey ? t(categoryKey) : "";
         monitorSocket.emit("participant_action", {
-            title, category, note, runtime: formatSimulationRuntime()
+            title,
+            titleKey,
+            titleParams,
+            category,
+            categoryKey,
+            note,
+            runtime: formatSimulationRuntime()
         }, response => {
             if (!response?.success) console.warn("Aktion nicht protokolliert:", response?.error);
         });
@@ -1604,7 +1647,7 @@ function updateNIBDDisplay() {
         });
 
         const heading = document.createElement("div");
-        heading.textContent = "REANIMATION – ÜBERSICHT";
+        heading.textContent = t("monitor.status.resuscitationOverview");
         Object.assign(heading.style, {
             fontSize: "12px",
             fontWeight: "700",
@@ -1622,7 +1665,7 @@ function updateNIBDDisplay() {
         });
 
         const timerLabel = document.createElement("span");
-        timerLabel.textContent = "CPR bis Rhythmusanalyse";
+        timerLabel.textContent = t("monitor.content.cprUntilRhythmAnalysis");
         aedCPRRemainingText = document.createElement("strong");
         aedCPRRemainingText.textContent = "02:00";
         timerRow.append(timerLabel, aedCPRRemainingText);
@@ -1658,7 +1701,7 @@ function updateNIBDDisplay() {
 
         const totalBox = document.createElement("div");
         const totalLabel = document.createElement("span");
-        totalLabel.textContent = "Reanimationszeit";
+        totalLabel.textContent = t("monitor.content.resuscitationTime");
         totalLabel.style.display = "block";
         aedCPRTotalText = document.createElement("strong");
         aedCPRTotalText.textContent = "00:00";
@@ -1666,7 +1709,7 @@ function updateNIBDDisplay() {
 
         const analysisBox = document.createElement("div");
         const analysisLabel = document.createElement("span");
-        analysisLabel.textContent = "AED-Analysen";
+        analysisLabel.textContent = t("monitor.content.aedAnalyses");
         analysisLabel.style.display = "block";
         aedAnalysisCountText = document.createElement("strong");
         aedAnalysisCountText.textContent = "0";
@@ -1674,7 +1717,7 @@ function updateNIBDDisplay() {
 
         const shockBox = document.createElement("div");
         const shockLabel = document.createElement("span");
-        shockLabel.textContent = "Abgegebene Schocks";
+        shockLabel.textContent = t("monitor.content.deliveredShocks");
         shockLabel.style.display = "block";
         aedShockCountText = document.createElement("strong");
         aedShockCountText.textContent = "0";
@@ -1708,7 +1751,7 @@ function updateNIBDDisplay() {
 
         if (aedCPRRemainingText) {
             aedCPRRemainingText.textContent = aedCPRPromptPending
-                ? "ANALYSE"
+                ? t("monitor.status.analyze")
                 : formatAEDDuration(remaining);
         }
         if (aedCPRProgressBar) {
@@ -1737,7 +1780,7 @@ function updateNIBDDisplay() {
         }
     }
 
-    function stopAEDCPRCycle(reason = "") {
+    function stopAEDCPRCycle(reasonKey = "") {
         if (aedCPRCycleInterval !== null) {
             clearInterval(aedCPRCycleInterval);
             aedCPRCycleInterval = null;
@@ -1752,13 +1795,17 @@ function updateNIBDDisplay() {
             aedCPRCycleStartedAt = null;
             aedCPRCycleEndsAt = null;
 
-            if (reason) {
+            if (reasonKey) {
                 logHelperAction(
-                    "CPR-Zyklus nach " + formatAEDDuration(elapsed) +
-                    " beendet: " + reason +
-                    "; kumulierte Reanimationszeit: " +
-                    formatAEDDuration(aedTotalCPRTimeMs),
-                    "CPR"
+                    "monitor.events.cprCycleEnded",
+                    {
+                        titleParams: {
+                            duration: formatAEDDuration(elapsed),
+                            reason: reasonKey,
+                            total: formatAEDDuration(aedTotalCPRTimeMs)
+                        },
+                        categoryKey: "monitor.eventCategories.cpr"
+                    }
                 );
             }
         }
@@ -1774,9 +1821,11 @@ function updateNIBDDisplay() {
         aedCPRCycleEndsAt = aedCPRCycleStartedAt + AED_CPR_CYCLE_DURATION;
 
         logHelperAction(
-            "120-Sekunden-CPR-Zyklus gestartet.",
-            "CPR",
-            reason
+            "monitor.events.cprCycleStarted",
+            {
+                categoryKey: "monitor.eventCategories.cpr",
+                note: reason
+            }
         );
 
         updateAEDCPRStatsDisplay();
@@ -1802,17 +1851,19 @@ function updateNIBDDisplay() {
 
                 if (displayMessage) {
                     displayMessage.textContent =
-                        "AED: RHYTHMUSANALYSE ERNEUT DURCHFÜHREN";
+                        t("monitor.status.aedRepeatRhythmAnalysis");
                 }
 
                 logHelperAction(
-                    "120-Sekunden-CPR-Zyklus abgeschlossen – erneute AED-Rhythmusanalyse erforderlich.",
-                    "CPR",
-                    "Kumulierte Reanimationszeit: " +
-                    formatAEDDuration(aedTotalCPRTimeMs)
+                    "monitor.events.cprCycleCompleted",
+                    {
+                        categoryKey: "monitor.eventCategories.cpr",
+                        note: "Kumulierte Reanimationszeit: " +
+                            formatAEDDuration(aedTotalCPRTimeMs)
+                    }
                 );
                 announceAED(
-                    "Zwei Minuten Reanimation abgeschlossen. Rhythmus erneut analysieren. Patienten nicht berühren."
+                    "monitor.messages.twoMinutesOfCprCompletedAnalyzeTheRhythmAgainDoNotTouchThePatient"
                 );
                 return;
             }
@@ -1822,7 +1873,7 @@ function updateNIBDDisplay() {
     }
 
     function exitAEDMode() {
-        stopAEDCPRCycle("AED-Modus verlassen");
+        stopAEDCPRCycle("monitor.reasons.aedModeExited");
 
         if (aedAnalysisTimeout !== null) {
             clearTimeout(aedAnalysisTimeout);
@@ -1831,8 +1882,8 @@ function updateNIBDDisplay() {
 
         if (aedAnalysisInProgress) {
             logHelperAction(
-                "AED-Analyse beim Beenden des AED-Modus abgebrochen.",
-                "AED"
+                "monitor.events.aedAnalysisCancelledOnExit",
+                { categoryKey: "monitor.eventCategories.aed" }
             );
         }
 
@@ -1865,17 +1916,19 @@ function updateNIBDDisplay() {
         closeFunctionOverlay();
 
         logHelperAction(
-            "AED-Modus beendet. Reanimationszeit und AED-Statistik bleiben erhalten.",
-            "AED",
-            "Reanimationszeit: " + formatAEDDuration(aedTotalCPRTimeMs) +
-            "; Analysen: " + aedAnalysisCount +
-            "; Schocks: " + aedShockCount
+            "monitor.events.aedModeEnded",
+            {
+                categoryKey: "monitor.eventCategories.aed",
+                note: "Reanimationszeit: " + formatAEDDuration(aedTotalCPRTimeMs) +
+                    "; Analysen: " + aedAnalysisCount +
+                    "; Schocks: " + aedShockCount
+            }
         );
 
         updateAEDCPRStatsDisplay();
 
         if (displayMessage) {
-            displayMessage.textContent = "AED-MODUS BEENDET";
+            displayMessage.textContent = t("monitor.status.aedModeEnded");
         }
     }
 
@@ -1993,7 +2046,7 @@ let alarmNoticeActive = false;
 let alarmNoticeTimeout = null;
 
 
-function showAlarmNotice(message, duration = 3000) {
+function showAlarmNotice(messageKey, duration = 3000) {
 
     if (!alarmBanner || !alarmMessage) return;
 
@@ -2003,7 +2056,7 @@ function showAlarmNotice(message, duration = 3000) {
         clearTimeout(alarmNoticeTimeout);
     }
 
-    alarmMessage.textContent = message;
+    alarmMessage.textContent = t(messageKey);
 
     alarmBanner.classList.remove("alarm-visible");
     alarmBanner.classList.add("alarm-notice-visible");
@@ -2045,7 +2098,7 @@ function showAlarmNotice(message, duration = 3000) {
                 value: vitalValues.HR,
                 limit: settings.HR.upper,
                 condition: vitalValues.HR > settings.HR.upper,
-                message: "HF HOCH",
+                messageKey: "monitor.alarms.heartRateHigh",
                 unit: "bpm"
             },
 
@@ -2056,7 +2109,7 @@ function showAlarmNotice(message, duration = 3000) {
                 value: vitalValues.HR,
                 limit: settings.HR.lower,
                 condition: vitalValues.HR < settings.HR.lower,
-                message: "HF NIEDRIG",
+                messageKey: "monitor.alarms.heartRateLow",
                 unit: "bpm"
             },
 
@@ -2066,7 +2119,7 @@ function showAlarmNotice(message, duration = 3000) {
                 value: vitalValues.SpO2,
                 limit: settings.SpO2.upper,
                 condition: vitalValues.SpO2 > settings.SpO2.upper,
-                message: "SpO2 HOCH",
+                messageKey: "monitor.alarms.oxygenSaturationHigh",
                 unit: "%"
             },
 
@@ -2076,7 +2129,7 @@ function showAlarmNotice(message, duration = 3000) {
                 value: vitalValues.SpO2,
                 limit: settings.SpO2.lower,
                 condition: vitalValues.SpO2 < settings.SpO2.lower,
-                message: "SpO2 NIEDRIG",
+                messageKey: "monitor.alarms.oxygenSaturationLow",
                 unit: "%"
             },
 
@@ -2086,7 +2139,7 @@ function showAlarmNotice(message, duration = 3000) {
                 value: vitalValues.CO2,
                 limit: settings.CO2.upper,
                 condition: vitalValues.CO2 > settings.CO2.upper,
-                message: "ETCO2 HOCH",
+                messageKey: "monitor.alarms.etco2High",
                 unit: "mmHg"
             },
 
@@ -2096,7 +2149,7 @@ function showAlarmNotice(message, duration = 3000) {
                 value: vitalValues.CO2,
                 limit: settings.CO2.lower,
                 condition: vitalValues.CO2 < settings.CO2.lower,
-                message: "ETCO2 NIEDRIG",
+                messageKey: "monitor.alarms.etco2Low",
                 unit: "mmHg"
             },
 
@@ -2106,7 +2159,7 @@ function showAlarmNotice(message, duration = 3000) {
                 value: vitalValues.NIBP.systolic,
                 limit: settings.NIBP.upper,
                 condition: vitalValues.NIBP.systolic > settings.NIBP.upper,
-                message: "NIBP HOCH",
+                messageKey: "monitor.alarms.nibpHigh",
                 unit: "mmHg"
             },
 
@@ -2116,7 +2169,7 @@ function showAlarmNotice(message, duration = 3000) {
                 value: vitalValues.NIBP.systolic,
                 limit: settings.NIBP.lower,
                 condition: vitalValues.NIBP.systolic < settings.NIBP.lower,
-                message: "NIBP NIEDRIG",
+                messageKey: "monitor.alarms.nibpLow",
                 unit: "mmHg"
             }
 
@@ -2139,7 +2192,7 @@ function showAlarmNotice(message, duration = 3000) {
                 alarmStates[check.id] = {
                     active: true,
                     acknowledged: false,
-                    message: check.message,
+                    messageKey: check.messageKey,
                     value: check.value,
                     limit: check.limit,
                     unit: check.unit
@@ -2147,7 +2200,7 @@ function showAlarmNotice(message, duration = 3000) {
 
                 console.warn(
                     "TAVIQ LB15 ALARM:",
-                    check.message,
+                    t(check.messageKey),
                     check.value,
                     check.unit
                 );
@@ -2244,7 +2297,7 @@ if (alarmNoticeActive) {
         }
 
         const messages = unacknowledgedAlarms.map(
-            alarm => alarm.message
+            alarm => t(alarm.messageKey)
         );
 
         alarmMessage.textContent =
@@ -2257,7 +2310,7 @@ if (alarmNoticeActive) {
         }
 
         if (displayMessage) {
-            displayMessage.textContent = "ALARM AKTIV";
+            displayMessage.textContent = t("monitor.status.alarmActive");
         }
     }
 
@@ -2274,7 +2327,7 @@ if (alarmNoticeActive) {
         if (activeAlarms.length === 0) {
 
             if (displayMessage) {
-                displayMessage.textContent = "KEIN AKTIVER ALARM";
+                displayMessage.textContent = t("monitor.status.noActiveAlarm");
             }
 
             return;
@@ -2291,7 +2344,7 @@ if (alarmNoticeActive) {
         updateAlarmDisplay();
 
         if (displayMessage) {
-            displayMessage.textContent = "ALARM QUITTIERT";
+            displayMessage.textContent = t("monitor.status.alarmAcknowledged");
         }
     }
 
@@ -2355,8 +2408,9 @@ if (alarmNoticeActive) {
 
             if (displayMessage) {
                 displayMessage.textContent =
-                    "KURVE AUSGEWÄHLT: " +
-                    curveNames[selectedIndex];
+                    t("monitor.messages.waveformSelected", {
+                        waveform: t(curveNames[selectedIndex])
+                    });
             }
 
         } else {
@@ -2370,8 +2424,9 @@ if (alarmNoticeActive) {
             selectedVital = vital;
 
             if (displayMessage && vitalConfig[vital]) {
-                displayMessage.textContent =
-                    vitalConfig[vital].label + " AUSGEWÄHLT";
+                displayMessage.textContent = t("monitor.messages.vitalSelected", {
+                    vital: t(vitalConfig[vital].labelKey)
+                });
             }
         }
     }
@@ -2405,7 +2460,7 @@ if (alarmNoticeActive) {
     ===================================== */
 
     function createNumberOptions(
-        label,
+        labelKey,
         key,
         min,
         max,
@@ -2414,7 +2469,7 @@ if (alarmNoticeActive) {
         startValue = min
     ) {
         return {
-            label,
+            labelKey,
             key,
             type: "number",
             min,
@@ -2432,19 +2487,19 @@ if (alarmNoticeActive) {
 
             return [
                 createNumberOptions(
-                    "QRS-Lautstärke",
+                    "monitor.content.qrsVolume",
                     "qrsVolume",
                     1, 10, 1, "", 1
                 ),
 
                 createNumberOptions(
-                    "Obere Grenze",
+                    "monitor.form.upperLimit",
                     "upper",
                     50, 200, 5, " bpm", 50
                 ),
 
                 createNumberOptions(
-                    "Untere Grenze",
+                    "monitor.form.lowerLimit",
                     "lower",
                     0, 150, 5, " bpm", 0
                 )
@@ -2455,13 +2510,13 @@ if (alarmNoticeActive) {
 
             return [
                 createNumberOptions(
-                    "Obere Grenze",
+                    "monitor.form.upperLimit",
                     "upper",
                     50, 100, 1, " %", 50
                 ),
 
                 createNumberOptions(
-                    "Untere Grenze",
+                    "monitor.form.lowerLimit",
                     "lower",
                     50, 100, 1, " %", 50
                 )
@@ -2472,13 +2527,13 @@ if (alarmNoticeActive) {
 
             return [
                 createNumberOptions(
-                    "Obere Grenze",
+                    "monitor.form.upperLimit",
                     "upper",
                     20, 80, 1, " mmHg", 20
                 ),
 
                 createNumberOptions(
-                    "Untere Grenze",
+                    "monitor.form.lowerLimit",
                     "lower",
                     0, 50, 1, " mmHg", 0
                 )
@@ -2489,13 +2544,13 @@ if (alarmNoticeActive) {
 
             return [
                 createNumberOptions(
-                    "Obere Grenze",
+                    "monitor.form.upperLimit",
                     "upper",
                     10, 60, 1, " /min", 10
                 ),
 
                 createNumberOptions(
-                    "Untere Grenze",
+                    "monitor.form.lowerLimit",
                     "lower",
                     1, 40, 1, " /min", 1
                 )
@@ -2506,14 +2561,14 @@ if (alarmNoticeActive) {
 
             return [
                 {
-                    label: "START-MESSUNG",
+                    labelKey: "monitor.status.start",
                     key: "start",
                     type: "action",
                     unit: ""
                 },
 
                 {
-                    label: "Messintervall",
+                    labelKey: "monitor.form.measurementInterval",
                     key: "interval",
                     type: "select",
                     values: [1, 2, 3, 5, 10, 15, 30],
@@ -2521,20 +2576,20 @@ if (alarmNoticeActive) {
                 },
 
                 {
-                    label: "Initialdruck",
+                    labelKey: "monitor.form.initialPressure",
                     key: "initialPressure",
                     type: "readonly",
                     unit: " mmHg"
                 },
 
                 createNumberOptions(
-                    "Obere systolische Grenze",
+                    "monitor.form.upperSystolicLimit",
                     "upper",
                     50, 200, 5, " mmHg", 50
                 ),
 
                 createNumberOptions(
-                    "Untere systolische Grenze",
+                    "monitor.form.lowerSystolicLimit",
                     "lower",
                     0, 200, 5, " mmHg", 0
                 )
@@ -2545,13 +2600,17 @@ if (alarmNoticeActive) {
 
             return [
                 {
-                    label: "Kurvendarstellung",
+                    labelKey: "monitor.form.waveformSelection",
                     key: "lead",
                     type: "select",
                     values: [
                         "Alle EKG-Ableitungen",
                         "Defi-Elektroden"
                     ],
+                    valueLabelKeys: {
+                        "Alle EKG-Ableitungen": "monitor.content.allEcgLeads",
+                        "Defi-Elektroden": "monitor.content.defibrillationPads"
+                    },
                     unit: ""
                 }
             ];
@@ -2582,12 +2641,13 @@ if (alarmNoticeActive) {
 
         if (context === "ECG") {
 
-            overlayTitle.textContent = "EKG-EINSTELLUNGEN";
+            overlayTitle.textContent = t("monitor.status.ecgSettings");
 
         } else {
 
-            overlayTitle.textContent =
-                vitalConfig[context].label + " - EINSTELLUNGEN";
+            overlayTitle.textContent = t("monitor.messages.vitalSettings", {
+                vital: t(vitalConfig[context].labelKey)
+            });
         }
 
         overlay.classList.add("overlay-open");
@@ -2596,7 +2656,7 @@ if (alarmNoticeActive) {
         renderOverlay();
 
         if (displayMessage) {
-            displayMessage.textContent = "EINSTELLUNGEN GEÖFFNET";
+            displayMessage.textContent = t("monitor.status.settingsOpened");
         }
     }
 
@@ -2608,7 +2668,7 @@ if (alarmNoticeActive) {
         closeOverlaySilently();
 
         if (displayMessage) {
-            displayMessage.textContent = "EINSTELLUNGEN GESCHLOSSEN";
+            displayMessage.textContent = t("monitor.status.settingsClosed");
         }
 
         updateSelection();
@@ -2657,7 +2717,8 @@ if (alarmNoticeActive) {
                 return value + item.unit;
             }
 
-            return value;
+            const valueLabelKey = item.valueLabelKeys?.[value];
+            return valueLabelKey ? t(valueLabelKey) : value;
         }
 
         return value + item.unit;
@@ -2697,7 +2758,7 @@ if (alarmNoticeActive) {
             }
 
             const label = document.createElement("span");
-            label.textContent = item.label;
+            label.textContent = t(item.labelKey);
 
             const value = document.createElement("span");
             value.className = "option-value";
@@ -2711,17 +2772,13 @@ if (alarmNoticeActive) {
 
         if (overlayEditing) {
 
-            overlayMode.textContent = "WERT ÄNDERN";
-
-            overlayHint.textContent =
-                "DREHEN: WERT ÄNDERN · DRÜCKEN: ÜBERNEHMEN";
+            overlayMode.textContent = t("monitor.status.changeValue");
+            overlayHint.textContent = t("monitor.form.turnChangeValuePressApply");
 
         } else {
 
-            overlayMode.textContent = "AUSWAHL";
-
-            overlayHint.textContent =
-                "DREHEN: AUSWÄHLEN · DRÜCKEN: BEARBEITEN";
+            overlayMode.textContent = t("monitor.form.select");
+            overlayHint.textContent = t("monitor.form.turnSelectPressEdit");
         }
     }
 
@@ -2815,8 +2872,7 @@ if (alarmNoticeActive) {
         if (nibpMeasurementActive) {
 
             if (displayMessage) {
-                displayMessage.textContent =
-                    "NIBP-MESSUNG BEREITS AKTIV";
+                displayMessage.textContent = t("monitor.status.nibpMeasurementAlreadyActive");
             }
 
             return;
@@ -2848,7 +2904,7 @@ if (alarmNoticeActive) {
         let deflationAnimationStarted = false;
 
         if (displayMessage) {
-            displayMessage.textContent = "NIBP-MESSUNG GESTARTET";
+            displayMessage.textContent = t("monitor.status.nibpMeasurementStarted");
         }
 
         if (bpCuffPressure) {
@@ -2883,8 +2939,7 @@ if (alarmNoticeActive) {
                 );
 
                 if (displayMessage) {
-                    displayMessage.textContent =
-                        "NIBP – MANSCHETTE WIRD GEFÜLLT";
+                    displayMessage.textContent = t("monitor.status.nibpInflatingCuff");
                 }
 
                 if (bpCuffPressure) {
@@ -2923,7 +2978,7 @@ if (alarmNoticeActive) {
                 );
 
                 if (displayMessage) {
-                    displayMessage.textContent = "NIBP – MESSUNG LÄUFT";
+                    displayMessage.textContent = t("monitor.status.nibpMeasurementInProgress");
                 }
 
                 if (!deflationAnimationStarted) {
@@ -2951,8 +3006,9 @@ if (alarmNoticeActive) {
 
             if (bpCuffPressure) {
 
-                bpCuffPressure.textContent =
-                    "CUFF " + cuffPressure + " mmHg";
+                bpCuffPressure.textContent = t("monitor.content.cuffPressureValue", {
+                    pressure: cuffPressure
+                });
             }
 
         }, 50);
@@ -2969,7 +3025,7 @@ if (alarmNoticeActive) {
             bpCuffPressure.style.display = "none";
             bpCuffPressure.textContent = "";
         }
-        if (displayMessage) displayMessage.textContent = "NIBP-MESSUNG ABGEBROCHEN";
+        if (displayMessage) displayMessage.textContent = t("monitor.status.nibpMeasurementCancelled");
     }
 
 
@@ -2992,9 +3048,10 @@ if (alarmNoticeActive) {
         if (item.type === "readonly") {
 
             if (displayMessage) {
-                displayMessage.textContent =
-                    item.label.toUpperCase() + ": " +
-                    getOptionValue(item);
+                displayMessage.textContent = t("monitor.messages.settingValue", {
+                    setting: t(item.labelKey),
+                    value: getOptionValue(item)
+                });
             }
 
             return;
@@ -3012,8 +3069,9 @@ if (alarmNoticeActive) {
         renderOverlay();
 
         if (displayMessage) {
-            displayMessage.textContent =
-                item.label.toUpperCase() + " ÜBERNOMMEN";
+            displayMessage.textContent = t("monitor.messages.settingApplied", {
+                setting: t(item.labelKey)
+            });
         }
     }
 
@@ -3090,17 +3148,16 @@ if (alarmNoticeActive) {
         }
 
         if (chargingStatus) {
-            chargingStatus.textContent = "LADE...";
+            chargingStatus.textContent = t("monitor.status.chargingInProgress");
         }
 
         if (shockInstruction) {
-            shockInstruction.textContent = "SCHOCK ABGEBEN";
+            shockInstruction.textContent = t("monitor.status.deliverShock");
             shockInstruction.classList.remove("shock-delivered");
         }
 
         if (shockHint) {
-            shockHint.textContent =
-                "SCHOCKTASTE 1 SEKUNDEN GEDRÜCKT HALTEN";
+            shockHint.textContent = t("monitor.status.holdTheShockButtonFor1Second");
 
             shockHint.classList.remove("shock-delivered");
         }
@@ -3130,10 +3187,8 @@ if (alarmNoticeActive) {
 
         if (!defibPadsConnected) {
             cprElectrodeIcon.textContent = "🩹 🫀 🩹";
-            cprElectrodeState.textContent =
-                "DEFIBRILLATIONSELEKTRODEN ANSCHLIESSEN";
-            cprElectrodeInstruction.textContent =
-                "Elektroden auf dem Brustkorb anlegen";
+            cprElectrodeState.textContent = t("monitor.status.connectDefibrillationPads");
+            cprElectrodeInstruction.textContent = t("monitor.content.placeThePadsOnThePatientSChest");
             return;
         }
 
@@ -3141,46 +3196,44 @@ if (alarmNoticeActive) {
         cprElectrodeState.classList.add("electrodes-connected");
 
         if (aedAnalysisInProgress) {
-            cprElectrodeState.textContent = "ANALYSE LÄUFT";
+            cprElectrodeState.textContent = t("monitor.status.analysisInProgress");
             cprElectrodeState.classList.add("aed-analysis");
-            cprElectrodeInstruction.textContent =
-                "PATIENTEN NICHT BERÜHREN";
+            cprElectrodeInstruction.textContent = t("monitor.status.doNotTouchThePatient");
             return;
         }
 
         if (aedCPRPromptPending) {
-            cprElectrodeState.textContent = "ERNEUTE ANALYSE ERFORDERLICH";
+            cprElectrodeState.textContent = t("monitor.status.repeatAnalysisRequired");
             cprElectrodeState.classList.add("aed-analysis");
-            cprElectrodeInstruction.textContent =
-                "2 MINUTEN CPR ABGESCHLOSSEN – RHYTHMUS ANALYSIEREN";
+            cprElectrodeInstruction.textContent = t("monitor.status.cprCycleCompleteAnalyzeRhythm");
             return;
         }
 
         if (aedCPRResumeRequired) {
-            cprElectrodeState.textContent = "SCHOCK ABGEGEBEN";
+            cprElectrodeState.textContent = t("monitor.status.shockDelivered");
             cprElectrodeState.classList.add("aed-nonshockable");
-            cprElectrodeInstruction.textContent = "CPR SOFORT FORTSETZEN";
+            cprElectrodeInstruction.textContent = t("monitor.status.resumeCprImmediately");
             return;
         }
 
         if (aedLastDecision) {
             if (aedLastDecision.shockable) {
-                cprElectrodeState.textContent = "SCHOCK EMPFOHLEN";
+                cprElectrodeState.textContent = t("monitor.status.shockAdvised");
                 cprElectrodeState.classList.add("aed-shockable");
             } else {
-                cprElectrodeState.textContent = "KEIN SCHOCK EMPFOHLEN";
+                cprElectrodeState.textContent = t("monitor.status.noShockAdvised");
                 cprElectrodeState.classList.add("aed-nonshockable");
             }
 
-            cprElectrodeInstruction.textContent =
-                AED_RHYTHM_LABELS[aedLastDecision.rhythm] ||
-                aedLastDecision.rhythm;
+            const rhythmLabelKey = AED_RHYTHM_LABELS[aedLastDecision.rhythm];
+            cprElectrodeInstruction.textContent = rhythmLabelKey
+            ? t(rhythmLabelKey)
+            : aedLastDecision.rhythm;
             return;
         }
 
-        cprElectrodeState.textContent =
-            "DEFIBRILLATIONSELEKTRODEN ANGESCHLOSSEN";
-        cprElectrodeInstruction.textContent = "BEREIT FÜR ANALYSE";
+        cprElectrodeState.textContent = t("monitor.status.defibrillationPadsConnected");
+        cprElectrodeInstruction.textContent = t("monitor.status.readyForAnalysis");
     }
 
 
@@ -3217,7 +3270,7 @@ if (alarmNoticeActive) {
         const speech = window.speechSynthesis;
         speech.cancel();
 
-        const spokenMessage = window.TaviqI18n?.t(message) ?? message;
+        const spokenMessage = t(message);
         const utterance = new SpeechSynthesisUtterance(spokenMessage);
         utterance.lang = window.TaviqI18n?.locale?.() || "de-DE";
         utterance.rate = 0.95;
@@ -3254,17 +3307,17 @@ if (alarmNoticeActive) {
 
         if (!defibPadsConnected) {
             playAEDWarningTone();
-            announceAED("Defibrillationselektroden anschließen.");
+            announceAED("monitor.content.connectTheDefibrillationPads");
 
             logHelperAction(
-                "AED-Analyse nicht möglich: Defibrillationselektroden nicht angeschlossen.",
-                "AED"
+                "monitor.events.aedAnalysisUnavailable",
+                { categoryKey: "monitor.eventCategories.aed" }
             );
 
             updateCPRElectrodeDisplay();
 
             if (displayMessage) {
-                displayMessage.textContent = "ELEKTRODEN ANSCHLIESSEN";
+                displayMessage.textContent = t("monitor.status.connectPads");
             }
             return;
         }
@@ -3273,7 +3326,7 @@ if (alarmNoticeActive) {
 
         // Während der Rhythmusanalyse wird keine CPR-Zeit addiert.
         if (aedCPRCycleStartedAt !== null) {
-            stopAEDCPRCycle("Rhythmusanalyse gestartet");
+            stopAEDCPRCycle("monitor.reasons.rhythmAnalysisStarted");
         }
         aedCPRPromptPending = false;
 
@@ -3288,12 +3341,15 @@ if (alarmNoticeActive) {
         updateCPRElectrodeDisplay();
 
         if (displayMessage) {
-            displayMessage.textContent = "AED: RHYTHMUSANALYSE";
+            displayMessage.textContent = t("monitor.status.aedRhythmAnalysis");
         }
 
-        logHelperAction("AED-Rhythmusanalyse gestartet.", "AED-Analyse");
+        logHelperAction(
+            "monitor.events.aedAnalysisStarted",
+            { categoryKey: "monitor.eventCategories.aedAnalysis" }
+        );
         playAEDWarningTone();
-        announceAED("Analyse läuft. Patienten nicht berühren.");
+        announceAED("monitor.messages.analysisInProgressDoNotTouchThePatient");
 
         aedAnalysisTimeout = setTimeout(() => {
 
@@ -3320,18 +3376,20 @@ if (alarmNoticeActive) {
                 : "Kein Schock empfohlen";
 
             if (displayMessage) {
-                displayMessage.textContent = decision.toUpperCase();
+                displayMessage.textContent = t(
+                    shockable ? "monitor.status.shockAdvised" : "monitor.status.noShockAdvised"
+                );
             }
 
             if (shockable) {
                 playAEDWarningTone();
-                announceAED("Schock empfohlen. Lade auf 200 Joule. Patienten nicht berühren.");
+                announceAED("monitor.messages.shockAdvisedChargingTo200JoulesDoNotTouchThePatient");
 
                 // AED stellt die Energie automatisch auf 200 Joule.
                 const aedEnergyIndex = energyOptions.indexOf(200);
                 if (aedEnergyIndex === -1) {
                     console.error("AED: 200 Joule sind in energyOptions nicht vorhanden.");
-                    announceAED("Fehler bei der Energieauswahl.");
+                    announceAED("monitor.errors.energySelectionFailed");
                     return;
                 }
 
@@ -3340,9 +3398,11 @@ if (alarmNoticeActive) {
                 updateEnergyDisplay();
 
                 logHelperAction(
-                    "AED empfiehlt Schock; Energie automatisch auf 200 Joule eingestellt.",
-                    "AED",
-                    "Automatische Energieauswahl: 200 J"
+                    "monitor.events.aedShockRecommended",
+                    {
+                        categoryKey: "monitor.eventCategories.aed",
+                        note: "Automatische Energieauswahl: 200 J"
+                    }
                 );
 
                 // Vorhandenen Ladeablauf wiederverwenden.
@@ -3350,26 +3410,29 @@ if (alarmNoticeActive) {
                 startCharging();
             } else {
                 aedShockSequenceActive = false;
-                announceAED(
-                    "Kein Schock empfohlen. Reanimation fortsetzen."
-                );
+                announceAED("monitor.content.noShockAdvisedContinueCpr");
                 startAEDCPRCycle("Kein Schock empfohlen – CPR fortsetzen");
             }
 
             updateCPRElectrodeDisplay();
 
-            const rhythmLabel =
-                AED_RHYTHM_LABELS[rhythm] || rhythm;
+            const rhythmLabelKey = AED_RHYTHM_LABELS[rhythm];
+            const rhythmLabel = rhythmLabelKey ? t(rhythmLabelKey) : rhythm;
 
             logHelperAction(
-                "AED-Analyse abgeschlossen: " +
-                decision +
-                " – Rhythmus: " +
-                rhythmLabel,
-                "AED-Analyse",
-                "Analyse Nr. " + aedAnalysisCount +
-                "; Rhythmus: " + rhythm +
-                "; Entscheidung: " + decision
+                "monitor.events.aedAnalysisCompleted",
+                {
+                    titleParams: {
+                        decision: shockable
+                            ? "monitor.status.shockAdvised"
+                            : "monitor.status.noShockAdvised",
+                        rhythm: rhythmLabelKey || rhythm
+                    },
+                    categoryKey: "monitor.eventCategories.aedAnalysis",
+                    note: "Analyse Nr. " + aedAnalysisCount +
+                        "; Rhythmus: " + rhythm +
+                        "; Entscheidung: " + decision
+                }
             );
 
         }, AED_ANALYSIS_DURATION);
@@ -3386,8 +3449,8 @@ if (alarmNoticeActive) {
         if (!aedCPRFirstActivationLogged) {
             aedCPRFirstActivationLogged = true;
             logHelperAction(
-                "CPR-Modus erstmals aktiviert.",
-                "AED-CPR"
+                "monitor.events.cprModeActivated",
+                { categoryKey: "monitor.eventCategories.aedCpr" }
             );
         }
 
@@ -3439,9 +3502,9 @@ if (alarmNoticeActive) {
         updateEnergyDisplay();
 
         if (displayMessage) {
-            displayMessage.textContent =
-                "ENERGIE GEWÄHLT: " +
-                energyOptions[selectedEnergyIndex] + " J";
+            displayMessage.textContent = t("monitor.messages.energySelected", {
+                energy: energyOptions[selectedEnergyIndex]
+            });
         }
     }
 
@@ -3473,7 +3536,7 @@ if (alarmNoticeActive) {
         }
 
         if (chargingStatus) {
-            chargingStatus.textContent = "LADE...";
+            chargingStatus.textContent = t("monitor.status.chargingInProgress");
         }
 
         showFunctionScreen(chargingScreen);
@@ -3509,8 +3572,7 @@ if (alarmNoticeActive) {
                 stopCharging();
 
                 if (chargingStatus) {
-                    chargingStatus.textContent =
-                        "LADEVORGANG ABGESCHLOSSEN";
+                    chargingStatus.textContent = t("monitor.status.chargingComplete");
                 }
 
                 if (window.LB15Audio) {
@@ -3556,15 +3618,15 @@ if (alarmNoticeActive) {
 
         if (shockInstruction) {
             shockInstruction.textContent = aedShockSequenceActive
-                ? "PATIENTEN NICHT BERÜHREN – SCHOCK ABGEBEN"
-                : "SCHOCK ABGEBEN";
+                ? t("monitor.status.doNotTouchThePatientDeliverShock")
+                : t("monitor.status.deliverShock");
             shockInstruction.classList.remove("shock-delivered");
         }
 
         if (shockHint) {
             shockHint.textContent = aedShockSequenceActive
-                ? "ALLE PERSONEN ZURÜCKTRETEN. SCHOCKTASTE 1 SEKUNDE HALTEN."
-                : "SCHOCKTASTE 1 SEKUNDEN GEDRÜCKT HALTEN";
+                ? t("monitor.status.allPersonsStandClearHoldTheShockButtonFor1Second")
+                : t("monitor.status.holdTheShockButtonFor1Second");
 
             shockHint.classList.remove("shock-delivered");
         }
@@ -3572,7 +3634,7 @@ if (alarmNoticeActive) {
         showFunctionScreen(shockScreen);
 
         if (aedShockSequenceActive) {
-            announceAED("Ladevorgang abgeschlossen. Patienten nicht berühren. Schocktaste gedrückt halten.");
+            announceAED("monitor.messages.chargingCompleteDoNotTouchThePatientPressAndHoldTheShockButton");
         }
 
         if (window.LB15Audio) {
@@ -3641,10 +3703,13 @@ if (alarmNoticeActive) {
         const wasAEDShock = aedShockSequenceActive;
         logHelperAction(
             wasAEDShock
-                ? "AED-Schock Nr. " + (aedShockCount + 1) + " abgegeben"
-                : "Schock abgegeben",
-            "Defibrillation",
-            energyOptions[selectedEnergyIndex] + " Joule"
+                ? "monitor.events.aedShockDelivered"
+                : "monitor.events.shockDelivered",
+            {
+                titleParams: wasAEDShock ? { number: aedShockCount + 1 } : {},
+                categoryKey: "monitor.eventCategories.defibrillation",
+                note: energyOptions[selectedEnergyIndex] + " Joule"
+            }
         );
 
         if (wasAEDShock) {
@@ -3653,13 +3718,12 @@ if (alarmNoticeActive) {
         }
 
         if (shockInstruction) {
-            shockInstruction.textContent = "SCHOCK ABGEGEBEN";
+            shockInstruction.textContent = t("monitor.status.shockDelivered");
             shockInstruction.classList.add("shock-delivered");
         }
 
         if (shockHint) {
-            shockHint.textContent =
-                "SCHOCK ERFOLGREICH ABGEGEBEN";
+            shockHint.textContent = t("monitor.status.shockDeliveredSuccessfully");
 
             shockHint.classList.add("shock-delivered");
         }
@@ -3672,7 +3736,7 @@ if (alarmNoticeActive) {
             // CPR-Zeit beginnt unmittelbar nach der Schockabgabe.
             startAEDCPRCycle("Schock abgegeben – CPR sofort fortsetzen");
 
-            announceAED("Schock abgegeben. Reanimation sofort fortsetzen.");
+            announceAED("monitor.messages.shockDeliveredResumeCprImmediately");
 
             shockCloseTimer = setTimeout(function () {
                 shockCloseTimer = null;
@@ -3814,9 +3878,9 @@ if (alarmNoticeActive) {
 
             } else if (displayMessage) {
 
-                displayMessage.textContent =
-                    "KURVE BESTÄTIGT: " +
-                    curveNames[curveIndex];
+                displayMessage.textContent = t("monitor.messages.waveformConfirmed", {
+                    waveform: t(curveNames[curveIndex])
+                });
             }
 
             return;
@@ -4076,7 +4140,7 @@ if (alarmNoticeActive) {
                     letter-spacing:0.7px;
                     color:#ffffff;
                 ">
-                    12-KANAL-EKG
+                    ${t("monitor.status.twelveLeadEcg")}
                 </div>
 
                 <div id="ecg-recording-countdown" style="
@@ -4095,7 +4159,7 @@ if (alarmNoticeActive) {
                 margin-top:3px;
                 color:#e0e5e6;
             ">
-                Bitte stillhalten – EKG wird aufgezeichnet
+                ${t("monitor.content.pleaseRemainStillEcgIsBeingRecorded")}
             </div>
 
             <div style="
@@ -4166,7 +4230,7 @@ if (alarmNoticeActive) {
                             font-size:17px;
                             font-weight:bold;
                             letter-spacing:1px;
-                        ">12-KANAL-EKG</div>
+                        ">${t("monitor.status.twelveLeadEcg")}</div>
 
                         <div id="ecg-paper-date" style="
                             font-size:10px;
@@ -4175,7 +4239,7 @@ if (alarmNoticeActive) {
                         "></div>
                     </div>
 
-                    <button id="ecg-paper-close" type="button" aria-label="Ausdruck schließen" style="
+                    <button id="ecg-paper-close" type="button" aria-label="${t("monitor.accessibility.closePrintout")}" style="
                         flex:none;
                         width:30px;
                         height:30px;
@@ -4213,7 +4277,7 @@ if (alarmNoticeActive) {
                 ">
                     <span>25 mm/s</span>
                     <span>10 mm/mV</span>
-                    <span>Simulation – kein diagnostisches EKG</span>
+                    <span>${t("monitor.content.simulationNotDiagnosticEcg")}</span>
                 </div>
             </div>
         `;
@@ -4259,9 +4323,9 @@ if (alarmNoticeActive) {
                     padding:13px 16px;
                     border-bottom:1px solid #53636c;
                 ">
-                    <strong style="letter-spacing:1px;">EKG-ARCHIV</strong>
+                    <strong style="letter-spacing:1px;">${t("monitor.status.ecgArchive")}</strong>
 
-                    <button id="ecg-archive-close" type="button" aria-label="Archiv schließen" style="
+                    <button id="ecg-archive-close" type="button" aria-label="${t("monitor.accessibility.closeArchive")}" style="
                         width:29px;
                         height:29px;
                         border:0;
@@ -4458,8 +4522,7 @@ if (alarmNoticeActive) {
         }
 
         if (text) {
-            text.textContent =
-                "Bitte stillhalten – EKG wird aufgezeichnet";
+            text.textContent = t("monitor.content.pleaseRemainStillEcgIsBeingRecorded");
         }
     }
 
@@ -4478,9 +4541,7 @@ if (alarmNoticeActive) {
 
     if (curveVisibility.ecg !== true) {
 
-    showAlarmNotice(
-        "EKG-KURVE NICHT SICHTBAR – AUFZEICHNUNG NICHT MÖGLICH"
-    );
+    showAlarmNotice("monitor.status.ecgWaveformNotVisibleRecordingNotPossible");
 
     return;
 }
@@ -4489,8 +4550,7 @@ if (alarmNoticeActive) {
         if (functionMode !== null || overlayOpen) {
 
             if (displayMessage) {
-                displayMessage.textContent =
-                    "EKG-AUFZEICHNUNG NICHT MÖGLICH";
+                displayMessage.textContent = t("monitor.status.ecgRecordingNotPossible");
             }
 
             return;
@@ -4499,8 +4559,7 @@ if (alarmNoticeActive) {
         if (ecgRecordingActive) {
 
             if (displayMessage) {
-                displayMessage.textContent =
-                    "EKG-AUFZEICHNUNG LÄUFT BEREITS";
+                displayMessage.textContent = t("monitor.status.ecgRecordingAlreadyInProgress");
             }
 
             return;
@@ -4508,8 +4567,7 @@ if (alarmNoticeActive) {
 
         if (!monitorSocket || !monitorSocket.connected) {
             if (displayMessage) {
-                displayMessage.textContent =
-                    "VERBINDUNG WIRD HERGESTELLT – EKG-BEREITSTELLUNG…";
+                displayMessage.textContent = t("monitor.status.connectingPreparingEcg");
             }
             if (monitorSocket) {
                 ecgStartPending = true;
@@ -4535,8 +4593,9 @@ if (alarmNoticeActive) {
         ecgRecordingOverlay.style.display = "block";
 
         if (displayMessage) {
-            displayMessage.textContent =
-    `${currentECGMode}-KANAL-EKG – AUFZEICHNUNG`;
+            displayMessage.textContent = t("monitor.messages.ecgRecordingStarted", {
+                leadCount: currentECGMode
+            });
         }
 
         function updateCountdown() {
@@ -4605,8 +4664,7 @@ if (alarmNoticeActive) {
         }
 
         if (displayMessage) {
-            displayMessage.textContent =
-                "EKG AUFGEZEICHNET – SPEICHERE DATENSATZ";
+            displayMessage.textContent = t("monitor.status.ecgRecordedSavingData");
         }
 
         const recordPayload = {
@@ -4634,8 +4692,7 @@ lead_paths: (
             // offline. Den fertigen Snapshot puffern und nach Reconnect senden.
             pendingECGSavePayload = recordPayload;
             if (displayMessage) {
-                displayMessage.textContent =
-                    "VERBINDUNG UNTERBROCHEN – EKG WIRD NACHVERBUNDEN GESPEICHERT";
+                displayMessage.textContent = t("monitor.status.connectionLostEcgWillBeSavedAfterReconnection");
             }
             if (monitorSocket) monitorSocket.connect();
             return;
@@ -4655,12 +4712,9 @@ lead_paths: (
         // als verbunden erscheinen, obwohl der ACK den Browser nicht erreicht.
         const handleSaveResult = function (ackError, response) {
             if (ackError || !response || !response.success || !response.record) {
-                const serverReason = response && response.error
-                    ? String(response.error)
-                    : "";
-                const reason = serverReason ||
-                    (ackError ? "Keine Serverantwort innerhalb von 12 Sekunden." :
-                    "Der Server hat den Speichervorgang nicht bestätigt.");
+                const reason = ackError
+                    ? t("monitor.content.noServerResponseWithin12Seconds")
+                    : t("monitor.content.theServerDidNotConfirmTheSaveOperation");
 
                 console.error("EKG-Speicherung fehlgeschlagen:", {
                     reason,
@@ -4672,7 +4726,7 @@ lead_paths: (
                 });
 
                 if (displayMessage) {
-                    displayMessage.textContent = "EKG NICHT GESPEICHERT: " + reason;
+                    displayMessage.textContent = t("monitor.messages.ecgNotSavedReason", { reason });
                 }
                 return;
             }
@@ -4685,8 +4739,7 @@ lead_paths: (
             }
 
             if (displayMessage) {
-                displayMessage.textContent =
-                    "12-KANAL-EKG AUFGEZEICHNET UND GESPEICHERT";
+                displayMessage.textContent = t("monitor.status.twelveLeadEcgRecordedAndSaved");
             }
 
             console.log("EKG-Aufzeichnung gespeichert:", response.record.id);
@@ -4892,7 +4945,7 @@ lead_paths: (
         const date = new Date(record.created_at);
 
         dateElement.textContent =
-            "Aufzeichnung: " +
+            t("monitor.content.recordingAt") + ": " +
             date.toLocaleDateString((window.TaviqI18n?.locale?.() || "de-DE")) +
             " – " +
             date.toLocaleTimeString((window.TaviqI18n?.locale?.() || "de-DE"));
@@ -4901,11 +4954,11 @@ lead_paths: (
         const vitals = record.vitals || {};
 
         vitalsElement.innerHTML = `
-            <span><strong>HF:</strong> ${vitals.hr ?? "--"} bpm</span>
-            <span><strong>SpO₂:</strong> ${vitals.spo2 ?? "--"} %</span>
-            <span><strong>AF:</strong> ${vitals.af ?? "--"} /min</span>
-            <span><strong>etCO₂:</strong> ${vitals.co2 ?? "--"} mmHg</span>
-            <span><strong>NIBP:</strong> ${vitals.systolic ?? "--"}/${vitals.diastolic ?? "--"} mmHg</span>
+            <span><strong>${t("monitor.content.heartRate")}:</strong> ${vitals.hr ?? "--"} bpm</span>
+            <span><strong>${t("monitor.content.spo2")}:</strong> ${vitals.spo2 ?? "--"} %</span>
+            <span><strong>${t("monitor.content.respiratoryRate")}:</strong> ${vitals.af ?? "--"} /min</span>
+            <span><strong>${t("monitor.content.etco2")}:</strong> ${vitals.co2 ?? "--"} mmHg</span>
+            <span><strong>${t("monitor.status.nibp")}:</strong> ${vitals.systolic ?? "--"}/${vitals.diastolic ?? "--"} mmHg</span>
         `;
 
         leadsElement.innerHTML = "";
@@ -4973,7 +5026,7 @@ const leadRows = hasChestLeads
         // Langer Rhythmusstreifen II
         const longLabel = document.createElement("div");
 
-        longLabel.textContent = "II – RHYTHMUSSTREIFEN";
+        longLabel.textContent = t("monitor.content.iiRhythmStrip");
         longLabel.style.fontSize = "10px";
         longLabel.style.fontWeight = "bold";
         longLabel.style.marginTop = "7px";
@@ -5052,8 +5105,7 @@ const leadRows = hasChestLeads
         if (!recordToPrint) {
 
             if (displayMessage) {
-                displayMessage.textContent =
-                    "KEIN GESPEICHERTES EKG VORHANDEN";
+                displayMessage.textContent = t("monitor.status.noSavedEcgAvailable");
             }
 
             return;
@@ -5064,11 +5116,11 @@ const leadRows = hasChestLeads
         renderECGPaper(recordToPrint);
 
         if (displayMessage) {
-            displayMessage.textContent =
-    `${recordToPrint.lead_paths &&
-      recordToPrint.lead_paths.V1
-        ? "12"
-        : "6"}-KANAL-EKG WIRD GEDRUCKT`;
+            displayMessage.textContent = t("monitor.messages.ecgPrinting", {
+                leadCount: recordToPrint.lead_paths && recordToPrint.lead_paths.V1
+                    ? 12
+                    : 6
+            });
         }
     }
 
@@ -5101,8 +5153,7 @@ const leadRows = hasChestLeads
 
             const empty = document.createElement("div");
 
-            empty.textContent =
-                "Noch keine EKG-Aufzeichnungen vorhanden.";
+            empty.textContent = t("monitor.content.noEcgRecordingsAvailableYet");
 
             empty.style.padding = "20px 8px";
             empty.style.textAlign = "center";
@@ -5141,13 +5192,11 @@ const leadRows = hasChestLeads
 
                 const vitalText = document.createElement("small");
 
-                vitalText.textContent =
-                    "HF " + (record.vitals?.hr ?? "--") +
-                    " bpm · " +
-                    (record.vitals?.systolic ?? "--") +
-                    "/" +
-                    (record.vitals?.diastolic ?? "--") +
-                    " mmHg";
+                vitalText.textContent = t("monitor.content.ecgArchiveVitals", {
+                    heartRate: record.vitals?.hr ?? "--",
+                    systolic: record.vitals?.systolic ?? "--",
+                    diastolic: record.vitals?.diastolic ?? "--"
+                });
 
                 vitalText.style.display = "block";
                 vitalText.style.color = "#b7c4ce";
@@ -5165,7 +5214,7 @@ const leadRows = hasChestLeads
                 const openButton = document.createElement("button");
 
                 openButton.type = "button";
-                openButton.textContent = "Öffnen";
+                openButton.textContent = t("monitor.content.open");
 
                 Object.assign(openButton.style, {
                     padding: "7px 10px",
@@ -5183,7 +5232,7 @@ const leadRows = hasChestLeads
                 const printButton = document.createElement("button");
 
                 printButton.type = "button";
-                printButton.textContent = "Drucken";
+                printButton.textContent = t("monitor.content.print");
 
                 Object.assign(printButton.style, {
                     padding: "7px 10px",
@@ -5211,7 +5260,7 @@ const leadRows = hasChestLeads
         ecgArchiveOverlay.style.display = "flex";
 
         if (displayMessage) {
-            displayMessage.textContent = "EKG-ARCHIV GEÖFFNET";
+            displayMessage.textContent = t("monitor.status.ecgArchiveOpened");
         }
     }
 
@@ -5274,7 +5323,7 @@ const leadRows = hasChestLeads
         const storageKey = `simulation:${sessionConfig.id}:token`;
         const token = sessionStorage.getItem(storageKey);
         if (!token) {
-            alert("Sitzungstoken nicht gefunden. Die Sitzung konnte nicht regulär verlassen werden.");
+            alert(t("monitor.errors.sessionTokenMissing"));
             return;
         }
 
@@ -5299,7 +5348,7 @@ const leadRows = hasChestLeads
             window.location.replace("/");
         } catch (error) {
             console.error("Sitzung konnte nicht verlassen werden:", error);
-            alert("Die Sitzung konnte nicht verlassen werden. Bitte versuche es erneut.");
+            alert(t("monitor.errors.sessionLeaveFailed"));
         }
     }
 
@@ -5360,16 +5409,16 @@ const leadRows = hasChestLeads
 
                     logHelperAction(
                         analyzeButton.classList.contains("analyze-active")
-                            ? "Analysetaste gedrückt – Analyse gestartet"
-                            : "Analysetaste gedrückt – Analyse beendet",
-                        "Analyse"
+                            ? "monitor.events.analysisStartedFromButton"
+                            : "monitor.events.analysisEndedFromButton",
+                        { categoryKey: "monitor.eventCategories.analysis" }
                     );
 
                     if (displayMessage) {
                         displayMessage.textContent =
                             analyzeButton.classList.contains("analyze-active")
-                                ? "ANALYSE AKTIV"
-                                : "ANALYSE BEENDET";
+                                ? t("monitor.status.analysisActive")
+                                : t("monitor.status.analysisEnded");
                     }
                 }
 
@@ -5378,7 +5427,10 @@ const leadRows = hasChestLeads
 
             if (action === "CPR") {
 
-                logHelperAction("CPR-Taste gedrückt / CPR-Anzeige geöffnet", "CPR");
+                logHelperAction(
+                    "monitor.events.cprButtonPressed",
+                    { categoryKey: "monitor.eventCategories.cpr" }
+                );
                 openCPROverlay("CPR");
                 return;
             }
@@ -5422,8 +5474,7 @@ const leadRows = hasChestLeads
 
                     } else if (displayMessage) {
 
-                        displayMessage.textContent =
-                            "FÜR DIESE KURVE KEINE OPTIONEN";
+                        displayMessage.textContent = t("monitor.status.noOptionsForThisWaveform");
                     }
 
                 } else {
@@ -5499,8 +5550,9 @@ const leadRows = hasChestLeads
             }
 
             if (displayMessage) {
-                displayMessage.textContent =
-                    action.toUpperCase() + " BETÄTIGT";
+                displayMessage.textContent = t("monitor.messages.actionPressed", {
+                    action: this.textContent.trim()
+                });
             }
         });
     });
@@ -5580,8 +5632,9 @@ const leadRows = hasChestLeads
             this.classList.add("side-selected");
 
             if (displayMessage) {
-                displayMessage.textContent =
-                    action.toUpperCase() + " AUSGEWÄHLT";
+                displayMessage.textContent = t("monitor.messages.actionSelected", {
+                    action: this.textContent.trim()
+                });
             }
         });
 
@@ -5628,21 +5681,21 @@ const leadRows = hasChestLeads
             if (monitorIsOn) {
 
                 if (displayMessage) {
-                    displayMessage.textContent = "SYSTEM BEREIT";
+                    displayMessage.textContent = t("monitor.status.systemReady");
                 }
 
-                powerButton.textContent = "ON";
+                powerButton.textContent = t("monitor.status.powerOn");
 
                 evaluateLimitAlarms();
 
             } else {
 
                 if (aedModeActive) {
-                    stopAEDCPRCycle("Monitor ausgeschaltet");
+                    stopAEDCPRCycle("monitor.reasons.monitorSwitchedOff");
                     aedModeActive = false;
                     logHelperAction(
-                        "AED-Modus durch Ausschalten des Monitors beendet.",
-                        "AED"
+                        "monitor.events.aedModeEndedByMonitorPowerOff",
+                        { categoryKey: "monitor.eventCategories.aed" }
                     );
                 }
 
@@ -5661,10 +5714,10 @@ const leadRows = hasChestLeads
                 }
 
                 if (displayMessage) {
-                    displayMessage.textContent = "MONITOR AUS";
+                    displayMessage.textContent = t("monitor.status.monitorOff");
                 }
 
-                powerButton.textContent = "OFF";
+                powerButton.textContent = t("monitor.status.powerOff");
             }
         });
     }
@@ -5850,19 +5903,19 @@ const leadRows = hasChestLeads
             <div class="simulation-end-dialog" role="dialog" aria-modal="true"
                  aria-labelledby="simulation-end-title">
                 <div class="simulation-end-mark">✓</div>
-                <h2 id="simulation-end-title">Simulation beendet</h2>
-                <p>Der Dozent hat die Patientensimulation beendet. Bitte bestätige das Simulationsende. Sobald auch der Dozent bestätigt hat, wirst du zur Startseite zurückgeleitet.</p>
-                <button type="button" id="openSimulationReport">Simulation abschließen</button>
+                <h2 id="simulation-end-title">${t("monitor.content.simulationEnded")}</h2>
+                <p>${t("monitor.content.instructorEndedSimulationPleaseConfirm")}</p>
+                <button type="button" id="openSimulationReport">${t("monitor.content.completeSimulation")}</button>
             </div>`;
         const lb15Page = document.getElementById("lb15-page");
         (lb15Page || document.body).appendChild(endConfirmationOverlay);
         document.getElementById("openSimulationReport").addEventListener("click", () => {
             const button = document.getElementById("openSimulationReport");
             button.disabled = true;
-            button.textContent = "Abschluss wird bestätigt ...";
+            button.textContent = t("monitor.content.confirmingCompletion");
             if (!monitorSocket?.connected) {
                 button.disabled = false;
-                button.textContent = "Simulation abschließen";
+                button.textContent = t("monitor.content.completeSimulation");
                 return;
             }
             monitorSocket.emit("simulation_end_confirm", response => {
@@ -5870,8 +5923,12 @@ const leadRows = hasChestLeads
                     window.location.assign(response.url);
                 } else {
                     button.disabled = false;
-                    button.textContent = "Erneut bestätigen";
-                    alert(response?.error || "Die Auswertung konnte nicht geöffnet werden.");
+                    button.textContent = t("monitor.content.confirmAgain");
+                    console.error(
+                        "Bericht konnte nicht geöffnet werden:",
+                        response?.error
+                    );
+                    alert(t("monitor.errors.theReportCouldNotBeOpened"));
                 }
             });
         });
@@ -5935,8 +5992,7 @@ const leadRows = hasChestLeads
                 }
 
                 if (displayMessage) {
-                    displayMessage.textContent =
-                        "VERBUNDEN – WARTE AUF SIMULATION";
+                    displayMessage.textContent = t("monitor.status.connectedWaitingForSimulation");
                 }
                 if (pagerPhase === "monitor") startMonitorTimeline();
             });
@@ -6041,8 +6097,8 @@ const leadRows = hasChestLeads
                             }
                             functionMode = "CPR";
                             logHelperAction(
-                                "AED-Schocksequenz abgebrochen: Defibrillationselektroden entfernt.",
-                                "AED"
+                                "monitor.events.aedShockSequenceCancelledPadsRemoved",
+                                { categoryKey: "monitor.eventCategories.aed" }
                             );
                             showFunctionScreen(cprScreen);
                         }
@@ -6054,8 +6110,8 @@ const leadRows = hasChestLeads
 
                         if (aedAnalysisInProgress) {
                             logHelperAction(
-                                "AED-Analyse abgebrochen: Defibrillationselektroden entfernt.",
-                                "AED"
+                                "monitor.events.aedAnalysisCancelledPadsRemoved",
+                                { categoryKey: "monitor.eventCategories.aed" }
                             );
                         }
 
@@ -6081,22 +6137,13 @@ const leadRows = hasChestLeads
 
 if (data.ecgPathologies) {
 
-    const rhythmLabels = {
-        VF_LOW: "Niedervoltage-Kammerflimmern",
-        VF: "Kammerflimmern",
-        PVT: "Pulslose ventrikuläre Tachykardie (pVT)",
-        TORSADES: "Torsade de pointes",
-        P_ASYSTOLE: "P-Wellen-Asystolie",
-        ASYSTOLE: "Asystolie"
-    };
-
     const rhythmKey = data.ecgPathologies.rhythm || "NONE";
     currentAEDRhythm = rhythmKey;
 
     const nextRhythm =
-        rhythmLabels[rhythmKey] ||
+        (AED_RHYTHM_LABELS[rhythmKey] ? t(AED_RHYTHM_LABELS[rhythmKey]) : null) ||
         (rhythmKey === "NONE"
-            ? "Kein Reanimationsrhythmus"
+            ? t("monitor.rhythms.noResuscitationRhythm")
             : String(rhythmKey));
 
     if (nextRhythm !== currentResusRhythm) {
@@ -6104,8 +6151,13 @@ if (data.ecgPathologies) {
         currentResusRhythm = nextRhythm;
 
         logHelperAction(
-            "Reanimationsrhythmus eingestellt: " + nextRhythm,
-            "Reanimationsrhythmus"
+            "monitor.events.resuscitationRhythmSet",
+            {
+                titleParams: {
+                    rhythm: AED_RHYTHM_LABELS[rhythmKey] || rhythmKey
+                },
+                categoryKey: "monitor.eventCategories.resuscitationRhythm"
+            }
         );
     }
 
@@ -6153,7 +6205,7 @@ if (data.ecgPathologies) {
                         detail: { connected: lb15Spo2SensorConnected }
                     }));
                     if (wasConnected && !lb15Spo2SensorConnected) {
-                        showAlarmNotice("Sensor lose", 5000);
+                        showAlarmNotice("monitor.errors.spo2SensorDisconnected", 5000);
                     }
                     updateVitalDisplay();
                 }
@@ -6254,8 +6306,7 @@ if (data.ecgPathologies) {
 
                 if (!hasUnacknowledgedAlarm && displayMessage) {
 
-                    displayMessage.textContent =
-                        "NEUE SIMULATIONSDATEN EMPFANGEN";
+                    displayMessage.textContent = t("monitor.status.newSimulationDataReceived");
                 }
 
             });
@@ -6330,9 +6381,13 @@ if (data.ecgPathologies) {
             fullscreenButton.setAttribute("aria-pressed", String(active));
             fullscreenButton.setAttribute(
                 "aria-label",
-                active ? "Vollbild verlassen" : "Vollbild aktivieren"
+                active
+                    ? t("monitor.accessibility.exitFullscreen")
+                    : t("monitor.accessibility.activateFullscreen")
             );
-            fullscreenButton.title = active ? "Vollbild verlassen" : "Vollbild";
+            fullscreenButton.title = active
+                ? t("monitor.accessibility.exitFullscreen")
+                : t("monitor.accessibility.fullscreen");
             fullscreenButton.querySelector("span").textContent = active ? "⤢" : "⛶";
         };
 

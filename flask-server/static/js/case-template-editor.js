@@ -18,8 +18,8 @@
     let coverProcessing = false;
     let coverProcessSequence = 0;
 
-    function translate(message) {
-        return window.TaviqI18n?.translateString?.(message) || message;
+    function t(key, params = {}) {
+        return window.TaviqI18n?.t?.(key, params) ?? key;
     }
 
     function setStatus(element, message, isError) {
@@ -36,7 +36,7 @@
     function renderCoverPreview() {
         if (coverImageData) {
             coverImage.src = coverImageData;
-            coverImage.alt = `${translate("Albumfoto für")} ${document.getElementById("template-name").value.trim()}`;
+            coverImage.alt = `${t("caseTemplates.content.albumCoverFor")} ${document.getElementById("template-name").value.trim()}`;
             coverPreview.hidden = false;
         } else {
             coverImage.removeAttribute("src");
@@ -51,10 +51,10 @@
                 if (typeof reader.result === "string") {
                     resolve(reader.result);
                 } else {
-                    reject(new Error(translate("Das Foto konnte nicht verarbeitet werden.")));
+                    reject(new Error(t("caseTemplates.errors.thePhotoCouldNotBeProcessed")));
                 }
             };
-            reader.onerror = () => reject(new Error(translate("Das Foto konnte nicht gelesen werden.")));
+            reader.onerror = () => reject(new Error(t("caseTemplates.errors.thePhotoCouldNotBeRead")));
             reader.readAsDataURL(blob);
         });
     }
@@ -63,10 +63,10 @@
         const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
         const allowedExtension = /\.(jpe?g|png|webp)$/i.test(file.name);
         if (!allowedTypes.has(file.type) && !allowedExtension) {
-            throw new Error(translate("Bitte wähle ein JPEG-, PNG- oder WebP-Foto aus."));
+            throw new Error(t("caseTemplates.form.chooseAJpegPngOrWebpPhoto"));
         }
         if (file.size > 10 * 1024 * 1024) {
-            throw new Error(translate("Das Foto darf höchstens 10 MB groß sein."));
+            throw new Error(t("caseTemplates.content.thePhotoMustBeNoLargerThan10Mb"));
         }
 
         const objectUrl = URL.createObjectURL(file);
@@ -75,7 +75,7 @@
             await new Promise((resolve, reject) => {
                 image.onload = resolve;
                 image.onerror = () => reject(
-                    new Error(translate("Das Foto konnte nicht gelesen werden."))
+                    new Error(t("caseTemplates.errors.thePhotoCouldNotBeRead"))
                 );
                 image.src = objectUrl;
             });
@@ -85,7 +85,7 @@
                 || image.naturalWidth > 8192
                 || image.naturalHeight > 8192
             ) {
-                throw new Error(translate("Die Bildabmessungen werden nicht unterstützt."));
+                throw new Error(t("caseTemplates.content.theImageDimensionsAreNotSupported"));
             }
 
             let maxDimension = 640;
@@ -100,7 +100,7 @@
                 canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
                 const context = canvas.getContext("2d", { alpha: false });
                 if (!context) {
-                    throw new Error(translate("Das Foto konnte nicht verarbeitet werden."));
+                    throw new Error(t("caseTemplates.errors.thePhotoCouldNotBeProcessed"));
                 }
                 context.fillStyle = "#ffffff";
                 context.fillRect(0, 0, canvas.width, canvas.height);
@@ -119,14 +119,34 @@
             URL.revokeObjectURL(objectUrl);
         }
 
-        throw new Error(translate("Das Foto ist nach dem Verkleinern noch zu groß. Bitte wähle ein anderes Bild."));
+        throw new Error(t("caseTemplates.form.thePhotoIsStillTooLargeAfterResizingChooseAnotherImage"));
     }
 
-    async function apiRequest(url, options) {
-        const response = await fetch(url, options);
+    const API_ERROR_KEYS = {
+        duplicate_filename: "caseTemplates.errors.templateNameAlreadyExists",
+        invalid_blood_pressure: "caseTemplates.errors.invalidBloodPressure"
+    };
+
+    async function apiRequest(url, options, errorKey) {
+        let response;
+        try {
+            response = await fetch(url, options);
+        } catch (_) {
+            throw new Error(t(errorKey));
+        }
         const result = await response.json().catch(() => ({}));
         if (!response.ok) {
-            throw new Error(result.error || `HTTP ${response.status}`);
+            const error = new Error(t(API_ERROR_KEYS[result.error_code] || errorKey));
+            error.code = result.error_code;
+            error.details = result.error || null;
+            error.status = response.status;
+            console.error("Fallvorlagen-Anfrage fehlgeschlagen:", {
+                url,
+                status: response.status,
+                code: error.code,
+                details: error.details
+            });
+            throw error;
         }
         return result;
     }
@@ -136,8 +156,8 @@
         deleteButton.hidden = !id;
         deleteButton.disabled = !id;
         saveButton.textContent = id
-            ? translate("Änderungen speichern")
-            : translate("Vorlage erstellen");
+            ? t("caseTemplates.content.saveChanges")
+            : t("caseTemplates.content.createTemplate");
         updateSaveButtonState();
     }
 
@@ -158,15 +178,19 @@
     async function loadTemplateLibrary(selectedId) {
         templateSelect.disabled = true;
         loadButton.disabled = true;
-        setStatus(libraryStatus, translate("Fallvorlagen werden geladen …"), false);
+        setStatus(libraryStatus, t("caseTemplates.content.loadingCaseTemplates"), false);
 
         try {
-            const result = await apiRequest("/api/case-templates");
+            const result = await apiRequest(
+                "/api/case-templates",
+                undefined,
+                "home.errors.couldNotLoadCaseTemplates"
+            );
             templateSelect.replaceChildren();
 
             const placeholder = document.createElement("option");
             placeholder.value = "";
-            placeholder.textContent = translate("Vorlage auswählen");
+            placeholder.textContent = t("caseTemplates.form.selectATemplate");
             templateSelect.appendChild(placeholder);
 
             result.templates.forEach(template => {
@@ -183,12 +207,14 @@
                 loadButton.disabled = false;
             }
 
-            const errors = result.errors.map(item => `${item.file}: ${translate(item.error)}`);
+            const errors = result.errors.map(item =>
+                t("home.errors.templateFileCouldNotBeRead", { file: item.file })
+            );
             const summary = result.templates.length
-                ? `${result.templates.length} ${translate(result.templates.length === 1
-                    ? "Fallvorlage verfügbar"
-                    : "Fallvorlagen verfügbar")}.`
-                : translate("Noch keine gültigen Fallvorlagen vorhanden.");
+                ? `${result.templates.length} ${t(result.templates.length === 1
+                    ? "home.content.caseTemplateAvailable"
+                    : "home.content.caseTemplatesAvailable")}.`
+                : t("caseTemplates.content.noValidCaseTemplatesYet");
             setStatus(
                 libraryStatus,
                 [summary, ...errors].join(" "),
@@ -198,11 +224,11 @@
             templateSelect.replaceChildren();
             const placeholder = document.createElement("option");
             placeholder.value = "";
-            placeholder.textContent = translate("Vorlagen konnten nicht geladen werden.");
+            placeholder.textContent = t("caseTemplates.errors.couldNotLoadTemplates");
             templateSelect.appendChild(placeholder);
             setStatus(
                 libraryStatus,
-                `${translate("Fallvorlagen konnten nicht geladen werden:")} ${translate(error.message)}`,
+                error.message,
                 true
             );
         }
@@ -245,7 +271,7 @@
     function formPayload() {
         const name = document.getElementById("template-name").value.trim();
         if (!name) {
-            throw new Error(translate("Bitte gib einen Namen für die Vorlage ein."));
+            throw new Error(t("caseTemplates.form.enterANameForTheTemplate"));
         }
 
         const payload = {
@@ -267,7 +293,7 @@
         const systolic = document.getElementById("template-bp-systolic").value;
         const diastolic = document.getElementById("template-bp-diastolic").value;
         if (Boolean(systolic) !== Boolean(diastolic)) {
-            throw new Error(translate("Bitte trage beide Blutdruckwerte ein oder lasse beide Felder leer."));
+            throw new Error(t("caseTemplates.form.enterBothBloodPressureValuesOrLeaveBothFieldsEmpty"));
         }
         if (systolic && diastolic) {
             startValues.blutdruck = `${systolic}/${diastolic}`;
@@ -307,17 +333,17 @@
         const requestSequence = ++coverProcessSequence;
         coverProcessing = true;
         updateSaveButtonState();
-        setStatus(editorStatus, translate("Foto wird vorbereitet …"), false);
+        setStatus(editorStatus, t("caseTemplates.content.preparingPhoto"), false);
         try {
             const imageData = await compressCoverImage(file);
             if (requestSequence !== coverProcessSequence) return;
             coverImageData = imageData;
             renderCoverPreview();
-            setStatus(editorStatus, translate("Albumfoto wurde hinzugefügt."), false);
+            setStatus(editorStatus, t("caseTemplates.content.albumCoverPhotoAdded"), false);
         } catch (error) {
             if (requestSequence !== coverProcessSequence) return;
             coverInput.value = "";
-            setStatus(editorStatus, translate(error.message), true);
+            setStatus(editorStatus, error.message, true);
         } finally {
             if (requestSequence === coverProcessSequence) {
                 coverProcessing = false;
@@ -335,7 +361,7 @@
         updateSaveButtonState();
         setStatus(
             editorStatus,
-            translate("Albumfoto entfernt. Speichere die Vorlage, um die Änderung zu übernehmen."),
+            t("caseTemplates.messages.albumCoverPhotoRemovedSaveTheTemplateToApplyTheChange"),
             false
         );
     });
@@ -349,7 +375,7 @@
         if (hasDifferentSelection) {
             setStatus(
                 editorStatus,
-                translate("Lade die ausgewählte Vorlage, bevor du sie speicherst."),
+                t("caseTemplates.form.loadTheSelectedTemplateBeforeSavingIt"),
                 false
             );
         }
@@ -362,14 +388,16 @@
         loadButton.disabled = true;
         try {
             const result = await apiRequest(
-                `/api/case-templates/${encodeURIComponent(id)}`
+                `/api/case-templates/${encodeURIComponent(id)}`,
+                undefined,
+                "home.errors.theTemplateCouldNotBeRead"
             );
             fillForm(result.template);
             setEditingTemplate(id);
-            setStatus(editorStatus, translate("Vorlage geladen. Du kannst sie jetzt bearbeiten."), false);
+            setStatus(editorStatus, t("caseTemplates.content.templateLoadedYouCanEditItNow"), false);
             document.getElementById("template-name").focus();
         } catch (error) {
-            setStatus(editorStatus, translate(error.message), true);
+            setStatus(editorStatus, error.message, true);
         } finally {
             loadButton.disabled = !templateSelect.value;
         }
@@ -383,7 +411,7 @@
         if (!form.reportValidity()) return;
 
         saveButton.disabled = true;
-        setStatus(editorStatus, translate("Vorlage wird gespeichert …"), false);
+        setStatus(editorStatus, t("caseTemplates.content.savingTemplate"), false);
         try {
             const id = editingTemplateId.value;
             const result = await apiRequest(
@@ -394,17 +422,20 @@
                     method: id ? "PUT" : "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify(formPayload())
-                }
+                },
+                id
+                    ? "home.errors.theTemplateCouldNotBeUpdated"
+                    : "home.errors.theTemplateCouldNotBeSaved"
             );
             setEditingTemplate(result.template.id);
             await loadTemplateLibrary(result.template.id);
             setStatus(
                 editorStatus,
-                translate(id ? "Änderungen gespeichert." : "Vorlage erstellt."),
+                t(id ? "home.content.changesSaved" : "home.content.templateCreated"),
                 false
             );
         } catch (error) {
-            setStatus(editorStatus, translate(error.message), true);
+            setStatus(editorStatus, error.message, true);
         } finally {
             updateSaveButtonState();
         }
@@ -414,21 +445,19 @@
         const id = editingTemplateId.value;
         if (!id) return;
         const name = document.getElementById("template-name").value.trim();
-        const confirmation = translate(
-            "Vorlage wirklich löschen? Dieser Schritt kann nicht rückgängig gemacht werden."
-        );
+        const confirmation = t("caseTemplates.errors.deleteThisTemplateThisCannotBeUndone");
         if (!window.confirm(`${confirmation}\n\n${name}`)) return;
 
         deleteButton.disabled = true;
         try {
             await apiRequest(`/api/case-templates/${encodeURIComponent(id)}`, {
                 method: "DELETE"
-            });
+            }, "home.errors.theTemplateCouldNotBeDeleted");
             clearForm();
             await loadTemplateLibrary("");
-            setStatus(editorStatus, translate("Vorlage gelöscht."), false);
+            setStatus(editorStatus, t("caseTemplates.content.templateDeleted"), false);
         } catch (error) {
-            setStatus(editorStatus, translate(error.message), true);
+            setStatus(editorStatus, error.message, true);
         } finally {
             deleteButton.disabled = !editingTemplateId.value;
         }

@@ -22,6 +22,40 @@ def test_main_pages_render_successfully(client):
         assert response.data
 
 
+def test_case_template_editor_renders_keyed_content(client):
+    response = client.get("/vorlagen/neu")
+
+    assert response.status_code == 200
+    html = response.get_data(as_text=True)
+    assert (
+        '<title data-i18n-key="caseTemplates.page.title">'
+        "Fallvorlagen | TAVIQ</title>"
+    ) in html
+    assert 'data-i18n-key="caseTemplates.content.ecg"' in html
+    assert 'data-i18n-key="home.content.ventricularFibrillationLowAmplitude"' in html
+    assert 'data-i18n-placeholder="instructor.content.systolic"' in html
+
+
+def test_lb15_page_renders_keyed_monitor_content(client):
+    response = client.get("/simulieren/lb15")
+
+    assert response.status_code == 200
+    html = response.get_data(as_text=True)
+    assert (
+        '<title data-i18n-key="common.content.taviqLb15PatientSimulation">'
+        "Taviq LB15 | Patientensimulation</title>"
+    ) in html
+    assert 'data-i18n-key="monitor.status.digitalPager"' in html
+    assert (
+        'data-i18n-key="monitor.content.thePatientSimulationHasBeenPausedByTheInstructor"'
+        in html
+    )
+    assert (
+        'data-i18n-aria-label="common.form.dialTurnToSelectPressToConfirmAndEdit"'
+        in html
+    )
+
+
 def test_instructor_page_renders_monitor_status_target(client, session_factory):
     session = session_factory()
 
@@ -32,6 +66,12 @@ def test_instructor_page_renders_monitor_status_target(client, session_factory):
     assert 'id="monitorConnectionPanel"' in html
     assert 'id="monitorConnectionState"' in html
     assert 'id="monitorConnectionDetail"' in html
+    assert (
+        '<title data-i18n-key="instructor.page.title">Simulation steuern</title>'
+        in html
+    )
+    assert 'data-i18n-key="instructor.content.heartRateAndEcg"' in html
+    assert 'data-i18n-key="common.content.session">Sitzung</span>' in html
     runtime_start = html.index('<div class="runtime-panel">')
     vital_section = html.index("<!-- VITALWERTE -->", runtime_start)
     runtime_end = html.rfind("</div>", runtime_start, vital_section)
@@ -141,7 +181,7 @@ def test_k3_session_route_requires_existing_session(client, session_factory):
 
     assert response.status_code == 200
     assert b'class="lb15-page k3-page"' in response.data
-    assert b"<title>Taviq K3 | Patientensimulation</title>" in response.data
+    assert b'<title data-i18n-key="common.content.taviqK3PatientSimulation">Taviq K3 | Patientensimulation</title>' in response.data
     for asset_path in (
         "/static/css/lb15.css",
         "/static/css/k3.css",
@@ -290,7 +330,15 @@ def test_case_template_can_be_created_updated_and_deleted(
 
     duplicate = client.post("/api/case-templates", json=template)
     assert duplicate.status_code == 409
+    assert duplicate.get_json()["error_code"] == "duplicate_filename"
     assert template_path.exists()
+
+    invalid_blood_pressure = client.post(
+        "/api/case-templates",
+        json={"name": "Ungültiger Blutdruck", "startwerte": {"blutdruck": "120/110"}},
+    )
+    assert invalid_blood_pressure.status_code == 400
+    assert invalid_blood_pressure.get_json()["error_code"] == "invalid_blood_pressure"
 
     loaded = client.get(f"/api/case-templates/{template_id}")
     assert loaded.status_code == 200
@@ -424,12 +472,14 @@ def test_join_session_validates_role_session_and_duplicate_reservation(
         json={"role": "guest"},
     )
     assert invalid_role.status_code == 400
+    assert invalid_role.get_json()["error_code"] == "invalid_role"
 
     missing_session = client.post(
         "/api/sessions/SIM-MISSING1/join",
         json={"role": "monitor"},
     )
     assert missing_session.status_code == 404
+    assert missing_session.get_json()["error_code"] == "session_not_found"
 
     instructor_token = join_factory(session_id, "instructor")
     assert instructor_token
@@ -439,9 +489,38 @@ def test_join_session_validates_role_session_and_duplicate_reservation(
         json={"role": "instructor"},
     )
     assert duplicate.status_code == 409
+    assert duplicate.get_json()["error_code"] == "role_already_assigned"
 
     monitor_token = join_factory(session_id, "monitor")
     assert monitor_token != instructor_token
+
+
+def test_session_mutation_errors_include_stable_codes(client, session_factory, join_factory):
+    missing_name = client.post("/api/sessions", json={})
+    assert missing_name.status_code == 400
+    assert missing_name.get_json()["error_code"] == "session_name_required"
+
+    invalid_monitor = client.post(
+        "/api/sessions",
+        json={"name": "Fehler", "monitor_type": "unknown"},
+    )
+    assert invalid_monitor.status_code == 400
+    assert invalid_monitor.get_json()["error_code"] == "invalid_monitor_type"
+
+    long_name = client.post(
+        "/api/sessions",
+        json={"name": "X" * 61},
+    )
+    assert long_name.status_code == 400
+    assert long_name.get_json()["error_code"] == "session_input_too_long"
+
+    session = session_factory()
+    session_id = session["id"]
+    join_factory(session_id, "instructor")
+    join_factory(session_id, "monitor")
+    blocked_delete = client.delete(f"/api/sessions/{session_id}")
+    assert blocked_delete.status_code == 409
+    assert blocked_delete.get_json()["error_code"] == "session_delete_blocked"
 
 
 def test_monitor_status_requires_instructor_token_and_reports_connection(
@@ -508,6 +587,21 @@ def test_connected_monitor_cannot_be_released_yet(
     )
 
     assert response.status_code == 409
+    assert response.get_json()["error_code"] == "monitor_still_connected"
+
+    invalid_token = client.post(
+        f"/api/sessions/{session_id}/release-monitor",
+        json={"token": "invalid"},
+    )
+    assert invalid_token.status_code == 403
+    assert invalid_token.get_json()["error_code"] == "instructor_connection_invalid"
+
+    missing_session = client.post(
+        "/api/sessions/missing-session/release-monitor",
+        json={"token": instructor_token},
+    )
+    assert missing_session.status_code == 404
+    assert missing_session.get_json()["error_code"] == "session_not_found"
 
 
 def test_heartbeat_and_leave_require_valid_role_token(
@@ -642,6 +736,10 @@ def test_report_page_checks_session_state_and_role(
     report = client.get(f"/auswertung/{session_id}?role=monitor")
     assert report.status_code == 200
     assert b"report_role" in report.data or b"SIMULATION_REPORT" in report.data
+    assert (
+        b'<title data-i18n-key="common.content.simulationReportTaviqLb15">'
+        b"Simulationsauswertung | Taviq LB15</title>"
+    ) in report.data
 
 
 def test_finish_endpoint_requires_both_confirmations_and_valid_token(

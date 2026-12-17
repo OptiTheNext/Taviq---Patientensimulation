@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 
 {% block title %}Open-Source-Lizenzen | TAVIQ{% endblock %}
+{% block title_attributes %} data-i18n-key="licenses.page.title"{% endblock %}
 
 {% block styles %}
 <style>
@@ -24,8 +25,8 @@
 
 {% block content %}
 <section class="licenses-page">
-    <h1>Open-Source-Lizenzen</h1>
-    <p class="licenses-intro">
+    <h1 data-i18n-key="home.content.openSourceLicenses">Open-Source-Lizenzen</h1>
+    <p class="licenses-intro" data-i18n-key="licenses.page.intro">
         TAVIQ verwendet externe Python-Bibliotheken. Die folgende Übersicht wird beim Erstellen
         der Anwendung aus der Build-Umgebung erzeugt und enthält die direkten sowie transitiven
         Python-Abhängigkeiten einschließlich ihrer Versionen und Lizenzangaben.
@@ -33,32 +34,33 @@
         bereitgestellt – mit der Anwendung ausgeliefert.
     </p>
 
-    <h2 style="font-size:1.25rem;font-weight:750;margin:28px 0 12px;">Browserbibliotheken</h2>
+    <h2 style="font-size:1.25rem;font-weight:750;margin:28px 0 12px;" data-i18n-key="licenses.section.browserLibraries">Browserbibliotheken</h2>
     <article class="license-card">
         <h2>Bootstrap 5.3.8</h2>
-        <div class="license-meta">CSS-Framework und JavaScript-Komponenten · MIT License</div>
+        <div class="license-meta" data-i18n-key="licenses.browser.bootstrapDescription">CSS-Framework und JavaScript-Komponenten · MIT License</div>
         <a href="https://github.com/twbs/bootstrap/blob/v5.3.8/LICENSE"
-           target="_blank" rel="noopener noreferrer">Lizenztext von Bootstrap</a>
+           target="_blank" rel="noopener noreferrer" data-i18n-key="licenses.browser.bootstrapLicenseLink">Lizenztext von Bootstrap</a>
     </article>
     <article class="license-card">
         <h2>Lucide</h2>
-        <div class="license-meta">Icon-Bibliothek (Einbindung über unpkg.com/lucide@latest) · ISC License</div>
+        <div class="license-meta" data-i18n-key="licenses.browser.lucideDescription">Icon-Bibliothek (Einbindung über unpkg.com/lucide@latest) · ISC License</div>
         <a href="https://github.com/lucide-icons/lucide/blob/main/LICENSE"
-           target="_blank" rel="noopener noreferrer">Lizenztext von Lucide</a>
+           target="_blank" rel="noopener noreferrer" data-i18n-key="licenses.browser.lucideLicenseLink">Lizenztext von Lucide</a>
     </article>
 
-    <h2 style="font-size:1.25rem;font-weight:750;margin:28px 0 12px;">Python-Bibliotheken</h2>
+    <h2 style="font-size:1.25rem;font-weight:750;margin:28px 0 12px;" data-i18n-key="licenses.section.pythonLibraries">Python-Bibliotheken</h2>
     <div class="licenses-toolbar">
         <input class="licenses-search" id="license-search" type="search"
-               placeholder="Bibliothek oder Lizenz suchen …" aria-label="Bibliotheken und Lizenzen durchsuchen">
+               placeholder="Bibliothek oder Lizenz suchen …" aria-label="Bibliotheken und Lizenzen durchsuchen"
+               data-i18n-placeholder="licenses.search.placeholder" data-i18n-aria-label="licenses.search.ariaLabel">
         <span class="license-count" id="license-count" aria-live="polite"></span>
     </div>
 
     <div id="licenses-list" aria-live="polite">
-        <p class="licenses-status">Lizenzübersicht wird geladen …</p>
+        <p class="licenses-status" data-i18n-key="licenses.status.loading">Lizenzübersicht wird geladen …</p>
     </div>
 
-    <a class="licenses-back" href="{{ url_for('index') }}">← Zurück zu TAVIQ</a>
+    <a class="licenses-back" href="{{ url_for('index') }}" data-i18n-key="licenses.navigation.backToTaviq">← Zurück zu TAVIQ</a>
 </section>
 {% endblock %}
 
@@ -69,6 +71,10 @@
     const search = document.getElementById("license-search");
     const count = document.getElementById("license-count");
     let packages = [];
+    let loaded = false;
+    let loadFailed = false;
+    const setTranslatedText = (element, key, params = {}) =>
+        window.TaviqI18n.setText(element, key, params);
 
     const pick = (item, ...keys) => {
         for (const key of keys) {
@@ -78,19 +84,34 @@
     };
 
     function render() {
+        if (!loaded) return;
+
+        if (loadFailed) {
+            list.replaceChildren();
+            const message = document.createElement("p");
+            message.className = "licenses-status";
+            setTranslatedText(message, "licenses.errors.indexUnavailable");
+            list.append(message);
+            count.textContent = "";
+            return;
+        }
+
         const term = search.value.trim().toLowerCase();
         const filtered = packages.filter(item =>
             [pick(item, "Name", "name"), pick(item, "Version", "version"),
              pick(item, "License", "license"), pick(item, "URL", "url")]
                 .join(" ").toLowerCase().includes(term)
         );
-        count.textContent = `${filtered.length} von ${packages.length} Bibliotheken`;
+        setTranslatedText(count, "licenses.results.count", {
+            count: filtered.length,
+            total: packages.length
+        });
         list.replaceChildren();
 
         if (!filtered.length) {
             const empty = document.createElement("p");
             empty.className = "licenses-status";
-            empty.textContent = "Keine passenden Bibliotheken gefunden.";
+            setTranslatedText(empty, "licenses.results.empty");
             list.append(empty);
             return;
         }
@@ -100,14 +121,24 @@
             card.className = "license-card";
 
             const heading = document.createElement("h2");
-            heading.textContent = pick(item, "Name", "name") || "Unbekannte Bibliothek";
+            const packageName = pick(item, "Name", "name");
+            if (packageName) {
+                heading.textContent = packageName;
+                heading.dataset.noTranslate = "true";
+            } else {
+                setTranslatedText(heading, "licenses.package.unknownName");
+            }
             card.append(heading);
 
             const meta = document.createElement("div");
             meta.className = "license-meta";
             const version = pick(item, "Version", "version");
-            const license = pick(item, "License", "license") || "Lizenzangabe nicht erkannt";
-            meta.textContent = `Version: ${version || "unbekannt"} · Lizenz: ${license}`;
+            const license = pick(item, "License", "license")
+                || window.TaviqI18n.t("licenses.package.unknownLicense");
+            setTranslatedText(meta, "licenses.package.versionAndLicense", {
+                version: version || window.TaviqI18n.t("licenses.package.unknownVersion"),
+                license
+            });
             card.append(meta);
 
             const url = pick(item, "URL", "url");
@@ -116,7 +147,7 @@
                 link.href = url;
                 link.target = "_blank";
                 link.rel = "noopener noreferrer";
-                link.textContent = "Projektseite / weitere Informationen";
+                setTranslatedText(link, "licenses.package.projectInformationLink");
                 link.style.display = "inline-block";
                 link.style.marginTop = "9px";
                 card.append(link);
@@ -124,14 +155,18 @@
 
             const licenseText = pick(item, "LicenseText", "licensetext", "license_text");
             const noticeText = pick(item, "NoticeText", "noticetext", "notice_text");
-            for (const [label, content] of [["Lizenztext", licenseText], ["NOTICE", noticeText]]) {
+            for (const [labelKey, content] of [
+                ["licenses.details.licenseText", licenseText],
+                ["licenses.details.noticeLabel", noticeText]
+            ]) {
                 if (!content) continue;
                 const details = document.createElement("details");
                 const summary = document.createElement("summary");
-                summary.textContent = label;
+                setTranslatedText(summary, labelKey);
                 const pre = document.createElement("pre");
                 pre.className = "license-text";
                 pre.textContent = content;
+                pre.dataset.noTranslate = "true";
                 details.append(summary, pre);
                 card.append(details);
             }
@@ -147,18 +182,17 @@
         .then(data => {
             packages = Array.isArray(data) ? data : [];
             if (!packages.length) throw new Error("Keine Lizenzdaten vorhanden");
+            loaded = true;
             render();
         })
         .catch(() => {
-            list.innerHTML = "";
-            const message = document.createElement("p");
-            message.className = "licenses-status";
-            message.textContent = "Die Lizenzübersicht ist noch nicht erstellt. Bitte den Build mit build_windows.bat erneut ausführen oder die Lizenzdaten mit dem dokumentierten pip-licenses-Befehl generieren.";
-            list.append(message);
-            count.textContent = "";
+            loaded = true;
+            loadFailed = true;
+            render();
         });
 
     search.addEventListener("input", render);
+    window.addEventListener("taviq-language-change", render);
 })();
 </script>
 {% endblock %}

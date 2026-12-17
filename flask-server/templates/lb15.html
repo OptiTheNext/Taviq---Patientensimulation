@@ -2,6 +2,7 @@
 {% extends "base.html" %}
 
 {% block title %}Taviq LB15 | Patientensimulation{% endblock %}
+{% block title_attributes %} data-i18n-key="common.content.taviqLb15PatientSimulation"{% endblock %}
 
 {% block content %}
 
@@ -10,7 +11,9 @@
 <div class="lb15-page" id="lb15-page">
     <button class="lb15-fullscreen-toggle" id="lb15-fullscreen-toggle"
             type="button" aria-label="Vollbild aktivieren"
-            aria-pressed="false" title="Vollbild">
+            data-i18n-aria-label="common.content.enableFullscreen"
+            aria-pressed="false" title="Vollbild"
+            data-i18n-title="common.content.fullscreen">
         <span aria-hidden="true">⛶</span>
     </button>
 
@@ -23,7 +26,7 @@
         <div class="pager-device">
 
             <div class="pager-header">
-                <span>FUNKEMPFÄNGER</span>
+                <span data-i18n-key="monitor.status.pager">FUNKEMPFÄNGER</span>
             </div>
 
             <div class="pager-display">
@@ -32,7 +35,7 @@
                 <div class="pager-display-header">
 
                     <div class="pager-brand">
-                        DIGITALER MELDEEMPFÄNGER
+                        <span data-i18n-key="monitor.status.digitalPager">DIGITALER MELDEEMPFÄNGER</span>
                     </div>
 
                     <div class="pager-clock" id="pager-clock">
@@ -42,7 +45,7 @@
                 </div>
 
                 <div class="pager-status" id="pager-status">
-                    BEREITSCHAFT
+                    <span data-i18n-key="monitor.status.standby">BEREITSCHAFT</span>
                 </div>
 
                 <div class="pager-icon" id="pager-icon">
@@ -53,26 +56,26 @@
 
                 <div class="pager-message" id="pager-message">
 
-                    <div class="pager-message-title">
+                    <div class="pager-message-title" data-i18n-key="monitor.status.incidentInformation">
                         EINSATZINFORMATION
                     </div>
 
                     <div class="pager-message-field">
-                        <div class="pager-field-label">STICHWORT</div>
+                        <div class="pager-field-label" data-i18n-key="monitor.status.keyword">STICHWORT</div>
                         <div class="pager-field-value" id="pager-keyword">
                             --
                         </div>
                     </div>
 
                     <div class="pager-message-field">
-                        <div class="pager-field-label">INFO</div>
+                        <div class="pager-field-label" data-i18n-key="monitor.status.info">INFO</div>
                         <div class="pager-field-value" id="pager-info">
                             --
                         </div>
                     </div>
 
                     <div class="pager-message-field">
-                        <div class="pager-field-label">EINSATZADRESSE</div>
+                        <div class="pager-field-label" data-i18n-key="monitor.status.incidentAddress">EINSATZADRESSE</div>
                         <div class="pager-field-value" id="pager-address">
                             --
                         </div>
@@ -90,7 +93,7 @@
 
                 <div class="pager-signal" id="pager-signal">
                     <span></span>
-                    EMPFANG BEREIT
+                    <span data-i18n-key="monitor.status.readyToReceive">EMPFANG BEREIT</span>
                 </div>
 
                 <div class="pager-buttons">
@@ -100,7 +103,7 @@
                         class="pager-acknowledge-button"
                         id="pager-acknowledge-button"
                         disabled>
-                        QUITTIEREN
+                        <span data-i18n-key="monitor.status.acknowledge">QUITTIEREN</span>
                     </button>
 
                     <button
@@ -108,7 +111,7 @@
                         class="pager-ok-button"
                         id="pager-ok-button"
                         disabled>
-                        OK
+                        <span data-i18n-key="common.content.ok">OK</span>
                     </button>
 
                 </div>
@@ -126,7 +129,7 @@
 
     <div class="pager-exit-area" id="pager-exit-area">
 
-        <button type="button" id="leave-session-button">
+        <button type="button" id="leave-session-button" data-i18n-key="monitor.status.backToHome">
             ← ZURÜCK ZUR STARTSEITE
         </button>
 
@@ -142,7 +145,7 @@
 
         <div class="lb15-header">
             <span>Taviq LB15</span>
-            <span class="simulation-label">PATIENTENSIMULATION</span>
+            <span class="simulation-label" data-i18n-key="common.status.patientSimulation">PATIENTENSIMULATION</span>
         </div>
 
         <!-- LINKES BEDIENFELD -->
@@ -150,15 +153,15 @@
         <div class="lb15-left-panel">
 
             <button class="lb15-button side-button" data-action="12-Kanal">
-                12-Kanal
+                <span data-i18n-key="monitor.content.value12Lead">12-Kanal</span>
             </button>
 
             <button class="lb15-button side-button" data-action="Transmitter">
-                Transmitter
+                <span data-i18n-key="monitor.status.transmitter">Transmitter</span>
             </button>
 
             <button class="lb15-button side-button" data-action="Drucken">
-                Drucken
+                <span data-i18n-key="monitor.content.print">Drucken</span>
             </button>
 
         </div>
@@ -172,15 +175,15 @@
                  aria-live="assertive">
 
                 <span class="alarm-symbol">⚠</span>
-                <span class="alarm-message" id="alarm-message">ALARM</span>
-                <span class="alarm-indicator">ALARM</span>
+                <span class="alarm-message" id="alarm-message"><span data-i18n-key="monitor.status.alarm">ALARM</span></span>
+                <span class="alarm-indicator" data-i18n-key="monitor.status.alarm">ALARM</span>
 
             </div>
 
             <!-- DISPLAY-KOPFZEILE -->
 
             <div class="display-header">
-                <span>Taviq LB15 MONITOR</span>
+                <span data-i18n-key="monitor.status.taviqLb15Monitor">Taviq LB15 MONITOR</span>
                 <span id="monitor-clock">14:49:14</span>
             </div>
 
@@ -205,7 +208,7 @@
                          role="button"
                          tabindex="0">
 
-                        <div class="vital-label">SpO2 <small>%</small></div>
+                        <div class="vital-label"><span data-i18n-key="monitor.content.spo2">SpO2</span> <small>%</small></div>
                         <div class="vital-value" id="spo2-value">98</div>
 
                     </div>
@@ -215,7 +218,7 @@
                          role="button"
                          tabindex="0">
 
-                        <div class="vital-label">CO2 <small>mmHg</small></div>
+                        <div class="vital-label"><span data-i18n-key="monitor.status.co2">CO2</span> <small>mmHg</small></div>
                         <div class="vital-value" id="co2-value">37</div>
 
                     </div>
@@ -235,7 +238,7 @@
                          role="button"
                          tabindex="0">
 
-                        <div class="vital-label">NIBP <small>mmHg</small></div>
+                        <div class="vital-label"><span data-i18n-key="monitor.status.nibp">NIBP</span> <small>mmHg</small></div>
 
                         <div class="vital-value bp-value" id="bp-value">
                             120/80
@@ -244,7 +247,7 @@
                         <small class="bp-map" id="map-value">MAP 93</small>
 
                         <div id="nibp-timestamp" class="nibp-timestamp">
-                            Letzte Messung: --
+                            <span data-i18n-key="monitor.content.lastMeasurement">Letzte Messung: --</span>
                         </div>
 
                     </div>
@@ -273,7 +276,7 @@
 
                     <div class="waveform-row" data-curve="1">
 
-                        <div class="waveform-label spo2-label">SpO2</div>
+                        <div class="waveform-label spo2-label" data-i18n-key="monitor.content.spo2">SpO2</div>
 
                         <svg id="spo2-svg"
                              viewBox="0 0 500 50"
@@ -289,7 +292,7 @@
 
                     <div class="waveform-row" data-curve="2">
 
-                        <div class="waveform-label co2-label">CO2</div>
+                        <div class="waveform-label co2-label" data-i18n-key="monitor.status.co2">CO2</div>
 
                         <svg id="co2-svg"
                              viewBox="0 0 500 50"
@@ -348,8 +351,8 @@
                 <div class="overlay-window">
 
                     <div class="overlay-header">
-                        <span id="overlay-title">EINSTELLUNGEN</span>
-                        <span class="overlay-mode" id="overlay-mode">AUSWAHL</span>
+                        <span id="overlay-title"><span data-i18n-key="monitor.status.settings">EINSTELLUNGEN</span></span>
+                        <span class="overlay-mode" id="overlay-mode"><span data-i18n-key="monitor.form.select">AUSWAHL</span></span>
                     </div>
 
                     <div class="overlay-content">
@@ -357,9 +360,7 @@
                     </div>
 
                     <div class="overlay-footer">
-                        <span id="overlay-hint">
-                            DREHEN: AUSWÄHLEN · DRÜCKEN: BESTÄTIGEN
-                        </span>
+                        <span id="overlay-hint"><span data-i18n-key="monitor.form.turnSelectPressConfirm">DREHEN: AUSWÄHLEN · DRÜCKEN: BESTÄTIGEN</span></span>
                     </div>
 
                 </div>
@@ -373,37 +374,37 @@
                  aria-hidden="true">
 
                 <div class="function-screen cpr-screen" id="cpr-screen">
-    <div class="function-header" id="cpr-window-title">CPR / AED</div>
+    <div class="function-header" id="cpr-window-title"><span data-i18n-key="monitor.status.cprAed">CPR / AED</span></div>
     <div class="function-content cpr-function-content">
         <section class="cpr-aed-section" id="cpr-aed-content">
-            <div class="function-title">DEFIBRILLATION</div>
+            <div class="function-title" data-i18n-key="monitor.status.defibrillation">DEFIBRILLATION</div>
             <div id="cpr-electrode-icon" class="cpr-electrode-icon">🩹 🫀 🩹</div>
-            <div id="cpr-electrode-state" class="cpr-electrode-state">DEFIBRILLATIONSELEKTRODEN ANSCHLIESSEN</div>
-            <div id="cpr-electrode-instruction" class="cpr-electrode-instruction">Elektroden auf dem Brustkorb anlegen</div>
+            <div id="cpr-electrode-state" class="cpr-electrode-state"><span data-i18n-key="monitor.status.connectDefibrillationPads">DEFIBRILLATIONSELEKTRODEN ANSCHLIESSEN</span></div>
+            <div id="cpr-electrode-instruction" class="cpr-electrode-instruction"><span data-i18n-key="monitor.content.placeThePadsOnThePatientSChest">Elektroden auf dem Brustkorb anlegen</span></div>
         </section>
-        <section class="cpr-pacer-section" id="cpr-pacer-content" aria-label="Schrittmachersteuerung" hidden>
-            <div class="function-title">TRANSCUTANEOUS PACING</div>
+        <section class="cpr-pacer-section" id="cpr-pacer-content" data-i18n-aria-label="common.content.pacemakerControls" aria-label="Schrittmachersteuerung" hidden>
+            <div class="function-title" data-i18n-key="monitor.status.transcutaneousPacing">TRANSCUTANEOUS PACING</div>
             <div class="cpr-pacer-values">
-                <div class="pacer-value" id="pacer-current-select"><span>STROM</span><strong><span id="pacer-current-value">0</span> mA</strong></div>
-                <div class="pacer-value" id="pacer-rate-select"><span>FREQUENZ</span><strong><span id="pacer-rate-value">70</span> /min</strong></div>
+                <div class="pacer-value" id="pacer-current-select"><span data-i18n-key="monitor.status.current">STROM</span><strong><span id="pacer-current-value">0</span> mA</strong></div>
+                <div class="pacer-value" id="pacer-rate-select"><span data-i18n-key="monitor.status.rate">FREQUENZ</span><strong><span id="pacer-rate-value">70</span> /min</strong></div>
             </div>
             <div class="cpr-pacer-status" role="status" aria-live="polite">
-                <strong id="pacer-status">Pacer bereit</strong>
-                <span id="pacer-hint">PACER startet · SYNC synchronisiert · RATE/CURRENT wählen den Wert · Drehrad drehen und drücken zum Übernehmen · START stoppt/startet</span>
+                <strong id="pacer-status"><span data-i18n-key="monitor.content.pacerReady">Pacer bereit</span></strong>
+                <span id="pacer-hint"><span data-i18n-key="monitor.form.pacerStartsSyncSynchronizesRateCurrentSelectTheValueTurnAndPressTheDialToApplyStartStopsStarts">PACER startet · SYNC synchronisiert · RATE/CURRENT wählen den Wert · Drehrad drehen und drücken zum Übernehmen · START stoppt/startet</span></span>
             </div>
-            <div class="cpr-pacer-keymap">RATE oder CURRENT wählen · DREHEN: WERT ÄNDERN · DRÜCKEN: WERT ÜBERNEHMEN</div>
+            <div class="cpr-pacer-keymap" data-i18n-key="monitor.form.selectRateOrCurrentTurnChangeValuePressApplyValue">RATE oder CURRENT wählen · DREHEN: WERT ÄNDERN · DRÜCKEN: WERT ÜBERNEHMEN</div>
         </section>
     </div>
-    <div class="function-footer" id="cpr-window-footer">AED / REANIMATIONS-MODUS</div>
+    <div class="function-footer" id="cpr-window-footer"><span data-i18n-key="monitor.status.aedResuscitationMode">AED / REANIMATIONS-MODUS</span></div>
 </div>
 
                 <div class="function-screen energy-screen" id="energy-screen">
 
-                    <div class="function-header">DEFIBRILLATOR</div>
+                    <div class="function-header" data-i18n-key="monitor.status.defibrillator">DEFIBRILLATOR</div>
 
                     <div class="function-content">
 
-                        <div class="function-title">ENERGIEAUSWAHL</div>
+                        <div class="function-title" data-i18n-key="monitor.form.energySelection">ENERGIEAUSWAHL</div>
 
                         <div class="energy-display">
                             <span id="energy-value">50</span>
@@ -411,24 +412,24 @@
                         </div>
 
                         <div class="function-description">
-                            ENERGIE MIT DEM DREHRAD EINSTELLEN
+                            <span data-i18n-key="monitor.status.setEnergyUsingTheDial">ENERGIE MIT DEM DREHRAD EINSTELLEN</span>
                         </div>
 
                     </div>
 
                     <div class="function-footer">
-                        ENERGY + / ENERGY − · CHARGE
+                        <span data-i18n-key="monitor.status.energySelectionControls">ENERGY + / ENERGY − · CHARGE</span>
                     </div>
 
                 </div>
 
                 <div class="function-screen charging-screen" id="charging-screen">
 
-                    <div class="function-header">DEFIBRILLATOR</div>
+                    <div class="function-header" data-i18n-key="monitor.status.defibrillator">DEFIBRILLATOR</div>
 
                     <div class="function-content">
 
-                        <div class="function-title">LADEVORGANG</div>
+                        <div class="function-title" data-i18n-key="monitor.status.charging">LADEVORGANG</div>
 
                         <div class="energy-display">
                             <span id="charging-energy-value">50</span>
@@ -440,38 +441,32 @@
                                  id="charging-bar"></div>
                         </div>
 
-                        <div class="function-description" id="charging-status">
-                            LADE...
-                        </div>
+                        <div class="function-description" id="charging-status"><span data-i18n-key="monitor.status.charging">LADE...</span></div>
 
                     </div>
 
-                    <div class="function-footer">BITTE WARTEN</div>
+                    <div class="function-footer" data-i18n-key="monitor.status.pleaseWait">BITTE WARTEN</div>
 
                 </div>
 
                 <div class="function-screen shock-screen" id="shock-screen">
 
-                    <div class="function-header">DEFIBRILLATOR</div>
+                    <div class="function-header" data-i18n-key="monitor.status.defibrillator">DEFIBRILLATOR</div>
 
                     <div class="function-content">
 
-                        <div class="function-title">SCHOCK BEREIT</div>
+                        <div class="function-title" data-i18n-key="monitor.status.shockReady">SCHOCK BEREIT</div>
 
                         <div class="shock-symbol">⚡</div>
 
-                        <div class="shock-instruction" id="shock-instruction">
-                            SCHOCK ABGEBEN
-                        </div>
+                        <div class="shock-instruction" id="shock-instruction"><span data-i18n-key="monitor.status.deliverShock">SCHOCK ABGEBEN</span></div>
 
-                        <div class="function-description" id="shock-hint">
-                            SCHOCKTASTE 1 SEKUNDEN GEDRÜCKT HALTEN
-                        </div>
+                        <div class="function-description" id="shock-hint"><span data-i18n-key="monitor.status.holdTheShockButtonFor1Second">SCHOCKTASTE 1 SEKUNDEN GEDRÜCKT HALTEN</span></div>
 
                     </div>
 
                     <div class="function-footer">
-                        PATIENTENKONTAKT PRÜFEN
+                        <span data-i18n-key="monitor.status.checkPatientContact">PATIENTENKONTAKT PRÜFEN</span>
                     </div>
 
                 </div>
@@ -490,12 +485,13 @@
 
                     <div class="twelve-lead-header">
 
-                        <span>12-KANAL-EKG</span>
+                        <span data-i18n-key="monitor.status.value12Leadecg">12-KANAL-EKG</span>
 
                         <button
                             type="button"
                             class="twelve-lead-close"
                             id="twelve-lead-close"
+                            data-i18n-aria-label="common.content.close12LeadEcg"
                             aria-label="12-Kanal-EKG schließen">
                             ×
                         </button>
@@ -503,8 +499,8 @@
                     </div>
 
                     <div class="twelve-lead-info">
-                        <span>12 Ableitungen</span>
-                        <span id="twelve-lead-hr">HF: -- /min</span>
+                        <span data-i18n-key="monitor.content.value12Leads">12 Ableitungen</span>
+                        <span id="twelve-lead-hr"><span data-i18n-key="monitor.content.hrMin">HF: -- /min</span></span>
                     </div>
 
                     <div class="twelve-lead-grid">
@@ -599,7 +595,7 @@
 
                     <div class="twelve-lead-rhythm">
 
-                        <span>II – Rhythmusstreifen</span>
+                        <span data-i18n-key="monitor.content.iiRhythmStrip">II – Rhythmusstreifen</span>
 
                         <svg viewBox="0 0 900 70"
                              preserveAspectRatio="none">
@@ -613,7 +609,7 @@
                     <div class="twelve-lead-footer">
                         <span>25 mm/s</span>
                         <span>10 mm/mV</span>
-                        <span>Simulation</span>
+                        <span data-i18n-key="common.content.simulation">Simulation</span>
                     </div>
 
                 </div>
@@ -623,8 +619,8 @@
             <!-- DISPLAY-FUSSZEILE -->
 
             <div class="display-footer">
-                <span id="display-message">SYSTEM BEREIT</span>
-                <span>SIMULATION MODE</span>
+                <span id="display-message"><span data-i18n-key="monitor.status.systemReady">SYSTEM BEREIT</span></span>
+                <span data-i18n-key="monitor.status.simulationMode">SIMULATION MODE</span>
             </div>
         </div>
 
@@ -645,7 +641,7 @@
             <button class="lb15-button ecg-archive-button archive-button"
                     type="button"
                     data-action="EKGArchiv">
-                EKG-ARCHIV
+                <span data-i18n-key="monitor.status.ecgArchive">EKG-ARCHIV</span>
             </button>
 
         </div>
@@ -659,25 +655,25 @@
                 <button class="lb15-button" data-action="CPR">CPR</button>
 
                 <button class="lb15-button" data-action="Analyse">
-                    ANALYZE
+                    <span data-i18n-key="monitor.status.analyze">ANALYZE</span>
                 </button>
 
                 <button class="lb15-button" data-action="Synchronisation">
-                    SYNC
+                    <span data-i18n-key="monitor.status.sync">SYNC</span>
                 </button>
 
-                <button class="lb15-button" data-action="NIBP">NIBP</button>
+                <button class="lb15-button" data-action="NIBP" data-i18n-key="monitor.status.nibp">NIBP</button>
 
                 <button class="lb15-button alarm-button" data-action="Alarm">
-                    ALARMS
+                    <span data-i18n-key="monitor.status.alarm">ALARMS</span>
                 </button>
 
                 <button class="lb15-button" data-action="Optionen">
-                    OPTIONS
+                    <span data-i18n-key="monitor.content.options">OPTIONS</span>
                 </button>
 
                 <button class="lb15-button" data-action="Beenden">
-                    EXIT
+                    <span data-i18n-key="monitor.status.exit">EXIT</span>
                 </button>
 
             </div>
@@ -686,28 +682,29 @@
 
                 <button class="lb15-button power-button power-active"
                         id="power-button">
-                    ON
+                    <span data-i18n-key="monitor.status.powerOn">ON</span>
                 </button>
 
                 <div class="defib-control-row">
 
                     <button class="lb15-button energy-button"
                             data-action="EnergiePlus">
-                        ENERGY +
+                        <span data-i18n-key="monitor.status.energyUp">ENERGY +</span>
                     </button>
 
                     <button class="lb15-button energy-button"
                             data-action="EnergieMinus">
-                        ENERGY −
+                        <span data-i18n-key="monitor.status.energyDown">ENERGY −</span>
                     </button>
 
                     <button class="lb15-button charge-button"
                             data-action="Laden">
-                        CHARGE
+                        <span data-i18n-key="monitor.status.charge">CHARGE</span>
                     </button>
 
                     <button class="lb15-button shock-button"
                             data-action="Schock"
+                            data-i18n-aria-label="monitor.status.deliverShock"
                             aria-label="Schock">
                         ⚡
                     </button>
@@ -720,19 +717,19 @@
                             data-action="Pacer"
                             id="pacer-button"
                             aria-pressed="false">
-                        PACER
+                        <span data-i18n-key="monitor.status.pacer">PACER</span>
                     </button>
 
                     <button class="lb15-button" data-action="Frequenz">
-                        RATE
+                        <span data-i18n-key="monitor.status.rate">RATE</span>
                     </button>
 
                     <button class="lb15-button" data-action="Strom">
-                        CURRENT
+                        <span data-i18n-key="monitor.status.current">CURRENT</span>
                     </button>
 
                     <button class="lb15-button" data-action="Pause">
-                        START
+                        <span data-i18n-key="monitor.status.start">START</span>
                     </button>
 
                 </div>
@@ -748,6 +745,7 @@
             <button class="lb15-dial"
                     id="dial-button"
                     type="button"
+                    data-i18n-aria-label="common.form.dialTurnToSelectPressToConfirmAndEdit"
                     aria-label="Drehrad: drehen zum Auswählen, drücken zum Bestätigen und Bearbeiten">
 
                 <span class="dial-indicator"></span>
@@ -755,7 +753,7 @@
 
             </button>
 
-            <div class="dial-hint">DREHEN / DRÜCKEN</div>
+            <div class="dial-hint" data-i18n-key="monitor.status.turnPress">DREHEN / DRÜCKEN</div>
 
         </div>
 
@@ -771,9 +769,9 @@
          hidden>
         <div class="simulation-pause-dialog">
             <div class="simulation-pause-icon" aria-hidden="true">Ⅱ</div>
-            <h2 id="simulation-pause-title">SIMULATION PAUSIERT</h2>
-            <p>Die Patientensimulation wurde durch den Dozenten angehalten.</p>
-            <span>Bitte warte. Die Simulation wird ohne Zustandsverlust fortgesetzt.</span>
+            <h2 id="simulation-pause-title" data-i18n-key="monitor.status.simulationPaused">SIMULATION PAUSIERT</h2>
+            <p data-i18n-key="monitor.content.thePatientSimulationHasBeenPausedByTheInstructor">Die Patientensimulation wurde durch den Dozenten angehalten.</p>
+            <span data-i18n-key="monitor.messages.pleaseWaitTheSimulationWillResumeWithoutLosingItsState">Bitte warte. Die Simulation wird ohne Zustandsverlust fortgesetzt.</span>
         </div>
     </div>
 
@@ -836,7 +834,9 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         const confirmed = confirm(
-            "Möchtest du die Simulation wirklich verlassen und zur Startseite zurückkehren?"
+            window.TaviqI18n.t(
+                "session.content.doYouReallyWantToLeaveTheSimulationAndReturnToTheHomePage"
+            )
         );
 
         if (!confirmed) return;
@@ -846,12 +846,14 @@ document.addEventListener("DOMContentLoaded", function () {
         );
 
         if (!token) {
-            alert("Sitzungstoken nicht gefunden. Die Sitzung konnte nicht regulär verlassen werden.");
+            window.alert(window.TaviqI18n.t(
+                "session.errors.sessionTokenNotFoundTheSessionCouldNotBeLeftNormally"
+            ));
             return;
         }
 
         leaveButton.disabled = true;
-        leaveButton.textContent = "SITZUNG WIRD VERLASSEN ...";
+        window.TaviqI18n.setText(leaveButton, "session.status.leavingSession");
 
         try {
 
@@ -884,10 +886,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
             console.error(error);
 
-            alert("Die Sitzung konnte nicht verlassen werden. Bitte versuche es erneut.");
+            window.alert(window.TaviqI18n.t(
+                "session.errors.theSessionCouldNotBeLeftPleaseTryAgain"
+            ));
 
             leaveButton.disabled = false;
-            leaveButton.textContent = "← ZURÜCK ZUR STARTSEITE";
+            window.TaviqI18n.setText(leaveButton, "monitor.status.backToHome");
 
         }
 
