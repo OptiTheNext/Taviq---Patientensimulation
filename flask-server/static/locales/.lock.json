@@ -1186,7 +1186,22 @@
     "session.messages.thisRoleHasSinceBeenTakenBySomeoneElsePleaseRejoinTheSimulationFromTheHomePage": "9f1be7099840ca4a5573c7fdd189bd14c74f101589fddf27de4468479d27f831",
     "session.messages.yourSessionConnectionIsMissingPleaseRejoinTheSimulation": "79840d916f517d454945f9299bb552970a92d291c87a37994fd9bc63adc6481b",
     "session.messages.yourSessionConnectionWasReleasedByTheServerOrIsNoLongerValidPleaseRejoinTheSimulation": "d4868deb18e52bbf2732fd7127b99c6c08fb5edcde79c9766ffcbcfb7109cc83",
-    "session.status.leavingSession": "ca07f89a987ac34f9413f8985d14eb8d3c36ad39c0a52484d7186689cc95ba41"
+    "session.status.leavingSession": "ca07f89a987ac34f9413f8985d14eb8d3c36ad39c0a52484d7186689cc95ba41",
+    "versionHistory.release10.badgeLabel": "d0ff5974b6aa52cf562bea5921840c032a860a91a3512f7fe8f768f6bbe005f6",
+    "versionHistory.release10.focusText": "0a45b57422dddbc8fb60d234834573ec0a6cb021a1f745e7c43695e697d6d601",
+    "versionHistory.release10.introduction": "a1fb585dc832a80d82f24a60465e466ed12ee613d8daab30bab36e387301eb96",
+    "versionHistory.release10.languageFeatureItem1": "0396bdb6e9e58f311bd9bddbede3f0f0d6654e1ea4e78cb2a4fc8ece2db8491f",
+    "versionHistory.release10.languageFeatureItem2": "d4776be8cfb4c6056025bfbd313cb8a87b2fd83b54f32b47e729eb61b77600fd",
+    "versionHistory.release10.languageFeatureTitle": "9ab0a839013eb32b336a957bdd72941e870035dd79e1c88a89dee2a0e3d183b4",
+    "versionHistory.release10.monitorFeatureItem1": "8f734c1a0baaba0556b0c67362f2695c77ca5e0b680235221c3fea1c11815ff9",
+    "versionHistory.release10.monitorFeatureItem2": "11e1f8e0c1137969041df852be6b1b96a5514276c094490532e5783bf21a1e5a",
+    "versionHistory.release10.monitorFeatureTitle": "e44fb683637fa9a520dc22c50bd6dd2df44bd51e84319296e0eb83f71f0c125c",
+    "versionHistory.release10.releaseDate": "ec13e39646899f13b271d65f940ff9a4622ecb1257e06f6fa3e93f357ed292c6",
+    "versionHistory.release10.releaseTag": "1340318e7590a5017f425b070f2752c922db53f1652f8ac1ff55d95671c07512",
+    "versionHistory.release10.scenarioFeatureItem1": "e4bb47f37f897233dcecaa7a3facce599e06fd8ae39e3e5790de68dea8eba4e7",
+    "versionHistory.release10.scenarioFeatureItem2": "b8f49b4801f6b7435ca1122883efa171bad7095d964c8509afae115d18b3d6ce",
+    "versionHistory.release10.scenarioFeatureTitle": "124717727c5bad726a849bd249cba858b0173cf4db9d86dfb3b8663d78d215c6",
+    "versionHistory.release10.versionTitle": "ee33e7e3108e98cb9543de275baaee9add61ae07fdbad40db1fac6b55c0ce53c"
   },
   "locales": {
     "de": {
@@ -2376,7 +2391,22 @@
         "session.messages.thisRoleHasSinceBeenTakenBySomeoneElsePleaseRejoinTheSimulationFromTheHomePage": "9f1be7099840ca4a5573c7fdd189bd14c74f101589fddf27de4468479d27f831",
         "session.messages.yourSessionConnectionIsMissingPleaseRejoinTheSimulation": "79840d916f517d454945f9299bb552970a92d291c87a37994fd9bc63adc6481b",
         "session.messages.yourSessionConnectionWasReleasedByTheServerOrIsNoLongerValidPleaseRejoinTheSimulation": "d4868deb18e52bbf2732fd7127b99c6c08fb5edcde79c9766ffcbcfb7109cc83",
-        "session.status.leavingSession": "ca07f89a987ac34f9413f8985d14eb8d3c36ad39c0a52484d7186689cc95ba41"
+        "session.status.leavingSession": "ca07f89a987ac34f9413f8985d14eb8d3c36ad39c0a52484d7186689cc95ba41",
+        "versionHistory.release10.badgeLabel": "d0ff5974b6aa52cf562bea5921840c032a860a91a3512f7fe8f768f6bbe005f6",
+        "versionHistory.release10.focusText": "0a45b57422dddbc8fb60d234834573ec0a6cb021a1f745e7c43695e697d6d601",
+        "versionHistory.release10.introduction": "a1fb585dc832a80d82f24a60465e466ed12ee613d8daab30bab36e387301eb96",
+        "versionHistory.release10.languageFeatureItem1": "0396bdb6e9e58f311bd9bddbede3f0f0d6654e1ea4e78cb2a4fc8ece2db8491f",
+        "versionHistory.release10.languageFeatureItem2": "d4776be8cfb4c6056025bfbd313cb8a87b2fd83b54f32b47e729eb61b77600fd",
+        "versionHistory.release10.languageFeatureTitle": "9ab0a839013eb32b336a957bdd72941e870035dd79e1c88a89dee2a0e3d183b4",
+        "versionHistory.release10.monitorFeatureItem1": "8f734c1a0baaba0556b0c67362f2695c77ca5e0b680235221c3fea1c11815ff9",
+        "versionHistory.release10.monitorFeatureItem2": "11e1f8e0c1137969041df852be6b1b96a5514276c094490532e5783bf21a1e5a",
+        "versionHistory.release10.monitorFeatureTitle": "e44fb683637fa9a520dc22c50bd6dd2df44bd51e84319296e0eb83f71f0c125c",
+        "versionHistory.release10.releaseDate": "ec13e39646899f13b271d65f940ff9a4622ecb1257e06f6fa3e93f357ed292c6",
+        "versionHistory.release10.releaseTag": "1340318e7590a5017f425b070f2752c922db53f1652f8ac1ff55d95671c07512",
+        "versionHistory.release10.scenarioFeatureItem1": "e4bb47f37f897233dcecaa7a3facce599e06fd8ae39e3e5790de68dea8eba4e7",
+        "versionHistory.release10.scenarioFeatureItem2": "b8f49b4801f6b7435ca1122883efa171bad7095d964c8509afae115d18b3d6ce",
+        "versionHistory.release10.scenarioFeatureTitle": "124717727c5bad726a849bd249cba858b0173cf4db9d86dfb3b8663d78d215c6",
+        "versionHistory.release10.versionTitle": "ee33e7e3108e98cb9543de275baaee9add61ae07fdbad40db1fac6b55c0ce53c"
       },
       "contentHashes": {
         "caseTemplates.content.albumCoverFor": "f1ddbb98344aa0df659bbc2f77592bb918ed26e1d955f11270c4bbd41cf93224",
@@ -3564,7 +3594,22 @@
         "session.messages.thisRoleHasSinceBeenTakenBySomeoneElsePleaseRejoinTheSimulationFromTheHomePage": "8e9c1641cdd8135c61d296c3744306f3810474100f418a56a76136dbe9e1cd5d",
         "session.messages.yourSessionConnectionIsMissingPleaseRejoinTheSimulation": "bc97aece5fff8b2a1386c12149187195c143c441872324f88f0ed72db9a98dce",
         "session.messages.yourSessionConnectionWasReleasedByTheServerOrIsNoLongerValidPleaseRejoinTheSimulation": "ca8c6b409e5b6419012b93be5b0d704463e2143684d305ca4dbcbd5e21266d15",
-        "session.status.leavingSession": "5f90362415f47328805f41fa2c6b6d028f200fcb34a7d3afe9919a83e59dfb18"
+        "session.status.leavingSession": "5f90362415f47328805f41fa2c6b6d028f200fcb34a7d3afe9919a83e59dfb18",
+        "versionHistory.release10.badgeLabel": "d0ff5974b6aa52cf562bea5921840c032a860a91a3512f7fe8f768f6bbe005f6",
+        "versionHistory.release10.focusText": "67a74191ec0d0e1632358416f85f3265ea052266beaf93cceee372a965e32906",
+        "versionHistory.release10.introduction": "9be3b0b3246f2a0b1843ae959ab102eb4a0f9e14a01c18efaf2bb167d553a775",
+        "versionHistory.release10.languageFeatureItem1": "d41595ec5c4562054a9b18493a49f12921ba13ce612c01cb17219bece01aeadf",
+        "versionHistory.release10.languageFeatureItem2": "35f1f34fdde55b6eefc1a91b23ec38d3d828ac8f001e117abf67251c500fe4bd",
+        "versionHistory.release10.languageFeatureTitle": "b6a174357fb3702b5cbcce6677f2444095b645858b27374eef8131f1e70728a5",
+        "versionHistory.release10.monitorFeatureItem1": "661ff5afae850b94b513cdb232ed36120b1172e829f3774c034eede170aa3ff1",
+        "versionHistory.release10.monitorFeatureItem2": "f5838059dd7989072d29a86c887e58764a5c7fd17c2641d06ba32d7ae6b0c45b",
+        "versionHistory.release10.monitorFeatureTitle": "77b970db0e01b9c50116c10ecab4c55a664f854252531bc2a7d7bb5a269d00d1",
+        "versionHistory.release10.releaseDate": "246cce1915ace00b15d30c9fbe19024d2239c2d9206fa25e8c992ca2a201defd",
+        "versionHistory.release10.releaseTag": "73696de6d037a8628beae75196434b7060fdb9a86d6ae7c46dcbf5a92c5c4b05",
+        "versionHistory.release10.scenarioFeatureItem1": "4d1dda144c064da2b09db6e27bff3803b98e2bf7f54f706dfe14ac6d9605f6d7",
+        "versionHistory.release10.scenarioFeatureItem2": "7719ddad4ff05c3e3629098e63332aaf7b76a6377d5b9af1beaa7f3a58498c98",
+        "versionHistory.release10.scenarioFeatureTitle": "497e60399a027219d2309274d91f0b8271ce145af742119414e324e91306132d",
+        "versionHistory.release10.versionTitle": "ee33e7e3108e98cb9543de275baaee9add61ae07fdbad40db1fac6b55c0ce53c"
       }
     }
   }

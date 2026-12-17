@@ -22,6 +22,18 @@ def test_main_pages_render_successfully(client):
         assert response.data
 
 
+def test_version_history_shows_final_release_before_beta_entries(client):
+    response = client.get("/versionsverlauf")
+
+    assert response.status_code == 200
+    html = response.get_data(as_text=True)
+    release_position = html.index('data-i18n-key="versionHistory.release10.versionTitle"')
+    beta_position = html.index('data-i18n-key="versionHistory.beta15.versionTitle"')
+    assert release_position < beta_position
+    assert 'datetime="2026-12-17"' in html
+    assert 'data-i18n-key="versionHistory.release10.scenarioFeatureTitle"' in html
+
+
 def test_case_template_editor_renders_keyed_content(client):
     response = client.get("/vorlagen/neu")
 
