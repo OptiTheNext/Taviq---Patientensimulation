@@ -1,3 +1,3 @@
 # Werkzeug zur Erstellung der Drittanbieter-Lizenzübersicht.
 # Wird nur beim Build benötigt, nicht zur Laufzeit von TAVIQ.
-pip-licenses>=6.0.2,<7
+pip-licenses>=5.5.5,<6
