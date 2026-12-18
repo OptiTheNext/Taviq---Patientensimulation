@@ -12,8 +12,10 @@ Im aktivierten Projekt-Environment aus dem Projekt-Hauptverzeichnis:
 python -m pip install -r requirements.txt
 python -m pip install -r requirements-license.txt
 New-Item -ItemType Directory -Force flask-server\static\data | Out-Null
-pip-licenses --from=mixed --format=json --with-urls --with-license-file --with-notice-file --output-file="flask-server\static\data\third_party_licenses.json"
+pip-licenses --from=mixed --format=json --with-urls --with-license-files --with-notice-files --output-file="flask-server\static\data\third_party_licenses.json"
 ```
+
+*(Hinweis zu v6-Optionen: Die früheren Singular-Flags `--with-license-file` und `--with-notice-file` wurden durch die Plural-Optionen `--with-license-files` und `--with-notice-files` ersetzt. Bei Bedarf können Dateipfade separat über `--with-license-paths` bzw. `--with-notice-paths` gesteuert werden.)*
 
 Der Windows-Build führt diese Schritte automatisch aus. Die JSON-Datei wird von der
 Webseite `/lizenzen` geladen und durch PyInstaller mit in die portable Anwendung
