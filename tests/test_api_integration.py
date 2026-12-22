@@ -94,6 +94,27 @@ def test_instructor_page_renders_monitor_status_target(client, session_factory):
     assert '<section class="monitor-connection-panel"' not in html
 
 
+def test_page_scripts_load_after_the_translation_runtime(
+    client, session_factory, join_factory, taviq_module
+):
+    """Seitenskripte nutzen window.TaviqI18n teils schon beim Laden."""
+    session_id = session_factory()["id"]
+    join_factory(session_id, "instructor")
+    pages = {
+        "/": "js/index.js",
+        f"/steuern/{session_id}": "js/steuern.js",
+        f"/simulieren/lb15/{session_id}": "js/session.js",
+        f"/simulieren/k3/{session_id}": "js/session.js",
+        f"/auswertung/{session_id}?role=instructor": "js/auswertung.js",
+    }
+    taviq_module.sessions[session_id]["ended"] = True
+
+    for url, script in pages.items():
+        html = client.get(url).get_data(as_text=True)
+        assert script in html, url
+        assert html.index("js/i18n.js") < html.index(script), url
+
+
 def test_generic_instructor_page_omits_session_monitor_status(client):
     response = client.get("/steuern")
 

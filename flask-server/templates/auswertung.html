@@ -88,6 +88,9 @@
     </footer>
 </main>
 
+{% endblock %}
+
+{% block scripts %}
 <script>
     window.SIMULATION_REPORT = {{ report_data | tojson }};
     window.REPORT_SESSION_ID = {{ report_session_id | tojson }};
