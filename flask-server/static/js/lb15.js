@@ -1534,7 +1534,7 @@ function updateNIBDDisplay() {
 
     let selectedEnergyIndex = 0;
     let functionMode = null;
-    let currentResusRhythm = "Nicht angegeben";
+    let currentResusRhythm = "NONE";
 
     // AED – Analysezustand
     const AED_SHOCKABLE_RHYTHMS = [
@@ -2119,7 +2119,7 @@ function showAlarmNotice(messageKey, duration = 3000) {
 
             {
                 id: "SPO2_HIGH",
-                curveVisible: curveVisibility.spo2,
+                curveVisible: curveVisibility.spo2 && lb15Spo2SensorConnected,
                 value: vitalValues.SpO2,
                 limit: settings.SpO2.upper,
                 condition: vitalValues.SpO2 > settings.SpO2.upper,
@@ -2129,7 +2129,7 @@ function showAlarmNotice(messageKey, duration = 3000) {
 
             {
                 id: "SPO2_LOW",
-                curveVisible: curveVisibility.spo2,
+                curveVisible: curveVisibility.spo2 && lb15Spo2SensorConnected,
                 value: vitalValues.SpO2,
                 limit: settings.SpO2.lower,
                 condition: vitalValues.SpO2 < settings.SpO2.lower,
@@ -5697,6 +5697,11 @@ const leadRows = hasChestLeads
                 if (aedModeActive) {
                     stopAEDCPRCycle("monitor.reasons.monitorSwitchedOff");
                     aedModeActive = false;
+                    aedAnalysisInProgress = false;
+                    if (aedAnalysisTimeout !== null) {
+                        clearTimeout(aedAnalysisTimeout);
+                        aedAnalysisTimeout = null;
+                    }
                     logHelperAction(
                         "monitor.events.aedModeEndedByMonitorPowerOff",
                         { categoryKey: "monitor.eventCategories.aed" }
@@ -5711,6 +5716,8 @@ const leadRows = hasChestLeads
 
                 resetAllAlarms();
 
+                if (nibpMeasurementActive) stopNIBPMeasurement();
+                if (pacerRunning) stopPacing();
                 setPacerState(false);
 
                 if (analyzeButton) {
@@ -6066,6 +6073,7 @@ const leadRows = hasChestLeads
                 applySimulationPauseState(data);
 
                 // Pacer-Schwelle und Pacerstatus übernehmen
+                const previousPacerThreshold = pacerThreshold;
                 if (data.ecgPathologies && Number.isFinite(Number(data.ecgPathologies.pacerThreshold))) {
                     pacerThreshold = Number(data.ecgPathologies.pacerThreshold);
                 }
@@ -6074,6 +6082,11 @@ const leadRows = hasChestLeads
                         window.setLB15ECGPacerState(data.pacer);
                     }
                 }
+                // Capture sofort neu bewerten, nicht erst bei der nächsten Eingabe.
+                if (pacerRunning && pacerThreshold !== previousPacerThreshold) {
+                    renderPacerControls();
+                    sendPacerState();
+                }
 
                 // AED: Defibrillationselektroden übernehmen
                 if (typeof data.defibPadsConnected === "boolean") {
@@ -6081,6 +6094,8 @@ const leadRows = hasChestLeads
                     defibPadsConnected = data.defibPadsConnected;
 
                     if (!defibPadsConnected) {
+
+                        if (pacerRunning) stopPacing();
 
                         if (aedShockSequenceActive) {
                             stopCharging();
@@ -6139,15 +6154,9 @@ if (data.ecgPathologies) {
     const rhythmKey = data.ecgPathologies.rhythm || "NONE";
     currentAEDRhythm = rhythmKey;
 
-    const nextRhythm =
-        (AED_RHYTHM_LABELS[rhythmKey] ? t(AED_RHYTHM_LABELS[rhythmKey]) : null) ||
-        (rhythmKey === "NONE"
-            ? t("monitor.rhythms.noResuscitationRhythm")
-            : String(rhythmKey));
+    if (rhythmKey !== currentResusRhythm) {
 
-    if (nextRhythm !== currentResusRhythm) {
-
-        currentResusRhythm = nextRhythm;
+        currentResusRhythm = rhythmKey;
 
         logHelperAction(
             "monitor.events.resuscitationRhythmSet",
