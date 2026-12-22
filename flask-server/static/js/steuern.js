@@ -2697,6 +2697,8 @@ document.addEventListener("keydown", event => {
 
     if (event.key === "Escape") {
         closeAlarmModal();
+        closeResusModal();
+        closeECGPathologyModal();
     }
 });
 
