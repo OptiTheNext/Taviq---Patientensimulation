@@ -202,7 +202,7 @@ verwendeten Python-Bibliotheken einschließlich transitiver Abhängigkeiten
 werden bei Windows- und macOS-Builds automatisch erfasst. Sie sind in TAVIQ
 unter **Open-Source-Lizenzen** und in
 `flask-server/static/data/third_party_licenses.json` einsehbar. Hinweise zur
-Aktualisierung stehen in [`LICENSES.md`](LICENSE). Das Erzeugungswerkzeug ist
+Aktualisierung stehen in [`LICENSES.md`](LICENSES.md). Das Erzeugungswerkzeug ist
 separat in `requirements-license.txt` aufgeführt und gehört nicht zu den
 Laufzeit-Abhängigkeiten.
 
