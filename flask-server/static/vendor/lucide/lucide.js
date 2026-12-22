@@ -152,10 +152,6 @@
       }
     ]
   ];
-  const ArrowLeft = [
-    ["path", { d: "m12 19-7-7 7-7" }],
-    ["path", { d: "M19 12H5" }]
-  ];
   const ArrowRight = [
     ["path", { d: "M5 12h14" }],
     ["path", { d: "m12 5 7 7-7 7" }]
@@ -407,7 +403,7 @@
     ]
   ];
 
-  const iconAndAliases = { Activity, ArrowLeft, ArrowRight, ChartNoAxesColumnIncreasing, Check, ClipboardList, ClipboardPlus, Droplet, Eye, EyeOff, FastForward, FilePenLine, Files, FolderKanban, FolderOpen, Globe, Images, Languages, LoaderCircle, LockKeyhole, Monitor, Moon, Palette, Pause, Play, Plus, Radio, RefreshCw, Send, ShieldCheck, Siren, SlidersHorizontal, Square, Sun, UserRound, Wind, X, Zap };
+  const iconAndAliases = { Activity, ArrowRight, ChartNoAxesColumnIncreasing, Check, ClipboardList, ClipboardPlus, Droplet, Eye, EyeOff, FastForward, FilePenLine, Files, FolderKanban, FolderOpen, Globe, Images, Languages, LoaderCircle, LockKeyhole, Monitor, Moon, Palette, Pause, Play, Plus, Radio, RefreshCw, Send, ShieldCheck, Siren, SlidersHorizontal, Square, Sun, UserRound, Wind, X, Zap };
 
   const createIcons = ({
     icons = iconAndAliases,
