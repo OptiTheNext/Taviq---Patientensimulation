@@ -5,6 +5,7 @@ from io import BytesIO
 import re
 
 from PIL import Image
+import pytest
 
 
 def test_main_pages_render_successfully(client):
@@ -303,6 +304,30 @@ def test_invalid_case_templates_are_reported_and_cannot_create_sessions(
     )
     assert created.status_code == 400
     assert "JSON" in created.get_json()["error"]
+    assert "Traceback" not in created.get_json()["error"]
+
+
+@pytest.mark.parametrize(
+    "template_id",
+    [
+        "../outside.bp",
+        "..\\outside.bp",
+        "nested/outside.bp",
+        "nested\\outside.bp",
+        "outside.json",
+    ],
+)
+def test_case_template_ids_reject_paths_and_unexpected_extensions(
+    taviq_module, monkeypatch, tmp_path, template_id
+):
+    monkeypatch.setitem(
+        taviq_module.app.config,
+        "CASE_TEMPLATE_DIR",
+        str(tmp_path / "Blueprints"),
+    )
+
+    with pytest.raises(taviq_module.CaseTemplateError):
+        taviq_module._case_template_path(template_id)
 
 
 def test_case_template_directory_is_created_with_example_and_migrates_legacy_files(

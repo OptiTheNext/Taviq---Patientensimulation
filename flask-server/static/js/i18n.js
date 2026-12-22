@@ -26,24 +26,24 @@
         try {
             const value = window.localStorage.getItem(key);
             if (value !== null) return value;
-        } catch (_) { /* local storage may be disabled */ }
+        } catch { /* local storage may be disabled */ }
         try { return window.sessionStorage.getItem(key); }
-        catch (_) { return null; }
+        catch { return null; }
     }
 
     function safeStorageSet(key, value) {
         try { window.localStorage.setItem(key, value); return true; }
-        catch (_) {
+        catch {
             try { window.sessionStorage.setItem(key, value); return true; }
-            catch (_) { return false; }
+            catch { return false; }
         }
     }
 
     function safeStorageRemove(key) {
         try { window.localStorage.removeItem(key); }
-        catch (_) { /* local storage may be disabled */ }
+        catch { /* local storage may be disabled */ }
         try { window.sessionStorage.removeItem(key); }
-        catch (_) { /* session storage may be disabled */ }
+        catch { /* session storage may be disabled */ }
     }
 
     function getLanguage() {
@@ -59,7 +59,7 @@
         try {
             const parsed = JSON.parse(raw);
             return parsed && parsed.sessionId ? parsed : null;
-        } catch (_) {
+        } catch {
             return null;
         }
     }

@@ -267,7 +267,7 @@ if (languageSelect && languageSelectMenu) {
         if (!items.length) return;
 
         const currentIndex = items.indexOf(document.activeElement);
-        let nextIndex = currentIndex;
+        let nextIndex;
 
         if (event.key === "ArrowDown") nextIndex = (currentIndex + 1) % items.length;
         else if (event.key === "ArrowUp") nextIndex = (currentIndex - 1 + items.length) % items.length;
@@ -344,8 +344,8 @@ async function apiRequest(url, options = {}, errorKey = null) {
                 ...(options.headers || {})
             }
         });
-    } catch (_) {
-        throw new Error(t(errorKey || "common.errors.requestFailed"));
+    } catch (error) {
+        throw new Error(t(errorKey || "common.errors.requestFailed"), { cause: error });
     }
 
     const data = await response.json().catch(() => ({}));
@@ -629,7 +629,7 @@ function readCaseTemplateIdList(key) {
     try {
         const value = JSON.parse(localStorage.getItem(key) || "[]");
         return Array.isArray(value) ? value.filter(id => typeof id === "string") : [];
-    } catch (_) {
+    } catch {
         return [];
     }
 }
@@ -641,7 +641,9 @@ function writeCaseTemplateIdList(key, ids) {
                 ? RECENT_CASE_TEMPLATES_LIMIT
                 : FAVORITE_CASE_TEMPLATES_LIMIT
         )));
-    } catch (_) {}
+    } catch {
+        // Favorites and recent templates are best-effort when storage is unavailable.
+    }
 }
 
 function getFavoriteCaseTemplateIds() {
@@ -854,7 +856,7 @@ async function loadCaseTemplates() {
         updateCaseTemplateSelection();
         renderCaseTemplateCards(pendingCaseTemplateId);
         updateCaseTemplateLoadStatus(result);
-    } catch (error) {
+    } catch {
         if (requestSequence !== caseTemplateLoadSequence) return;
         caseTemplateById = new Map();
         caseTemplateCatalogReady = false;
@@ -1143,7 +1145,9 @@ async function joinSession(role) {
                 console.error("Reservierte Rolle konnte nach Speicherfehler nicht freigegeben werden:", releaseError);
             }
 
-            throw new Error(t("home.errors.sessionTokenCouldNotBeSaved"));
+            throw new Error(t("home.errors.sessionTokenCouldNotBeSaved"), {
+                cause: storageError
+            });
         }
 
         const monitorType = result.monitor_type === "k3" ||
@@ -1246,7 +1250,7 @@ async function loadServerInfo() {
         });
         document.getElementById("qr-server-url").textContent = info.url;
 
-    } catch (error) {
+    } catch {
         setTranslatedText(addressElement, "instructor.errors.ipadIpUnavailable");
         addressElement.disabled = true;
     }
@@ -1293,7 +1297,7 @@ document.getElementById("server-address")?.addEventListener("click", () => {
     let alreadyPlayed = false;
     try {
         alreadyPlayed = sessionStorage.getItem(introKey) === "1";
-    } catch (error) {
+    } catch {
         // Die Startseite bleibt auch ohne verfügbaren Session Storage nutzbar.
     }
 
@@ -1305,7 +1309,7 @@ document.getElementById("server-address")?.addEventListener("click", () => {
 
     try {
         sessionStorage.setItem(introKey, "1");
-    } catch (error) {
+    } catch {
         // Das Intro läuft auch ohne verfügbaren Session Storage normal ab.
     }
 

@@ -659,9 +659,6 @@
     let sweepPosition = 0;
 
     let lastTimestamp = null;
-    let lastValueCheck = 0;
-
-    let sweepBars = [];
 
     let heartRateElement;
     let co2Element;
