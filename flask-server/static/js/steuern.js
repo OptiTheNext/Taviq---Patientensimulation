@@ -129,7 +129,6 @@ let ecgPathologyConfig = {
 const MIN_BP_GAP = 20;
 
 const TRANSITION_TICK_MS = 100;
-const TRANSITION_SEND_INTERVAL = 1000;
 
 let vitalTransition = null;
 let vitalTransitionInterval = null;
@@ -1554,7 +1553,7 @@ function updateAllMonitorPreviews() {
 // BLUTDRUCK-SICHERHEIT
 // =========================================
 
-function setBloodPressureTarget(sys, dia, changed = "sys") {
+function setBloodPressureTarget(sys, dia) {
 
     const sysSlider = document.getElementById("bpSysSlider");
     const diaSlider = document.getElementById("bpDiaSlider");
@@ -1590,7 +1589,7 @@ function setBloodPressureTarget(sys, dia, changed = "sys") {
 // VITALPARAMETER SCHIEBEREGLER
 // =========================================
 
-function updateVitalFromSlider(key, changed = null) {
+function updateVitalFromSlider(key) {
 
     const vital = vitals[key];
 
@@ -1605,8 +1604,7 @@ function updateVitalFromSlider(key, changed = null) {
 
         setBloodPressureTarget(
             Number(sysSlider.value),
-            Number(diaSlider.value),
-            changed
+            Number(diaSlider.value)
         );
 
     } else {
@@ -1634,14 +1632,14 @@ Object.keys(vitals).forEach(key => {
             sysSlider.min = MIN_BP_GAP;
 
             sysSlider.addEventListener("input", () => {
-                updateVitalFromSlider("bp", "sys");
+                updateVitalFromSlider("bp");
             });
         }
 
         if (diaSlider) {
 
             diaSlider.addEventListener("input", () => {
-                updateVitalFromSlider("bp", "dia");
+                updateVitalFromSlider("bp");
             });
         }
 
@@ -3983,7 +3981,7 @@ document.getElementById("resusApplyButton")
             if (typeof showToast === "function") {
                 showToast("instructor.content.monitorRoleReleased");
             }
-        } catch (_) {
+        } catch {
             window.alert(i18n.t("instructor.errors.releaseFailed"));
         } finally {
             releaseInProgress = false;

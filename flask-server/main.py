@@ -99,6 +99,7 @@ ROLE_TIMEOUT = 150  # Monitor meldet sich alle 60 s; großzügiger iPad-Hintergr
 PAGER_DURATION = 30
 CASE_TEMPLATE_MAX_BYTES = 2 * 1024 * 1024
 CASE_TEMPLATE_MAX_COVER_BYTES = 1024 * 1024
+CASE_TEMPLATE_MAX_BLOOD_PRESSURE_CHARS = 32
 CASE_TEMPLATE_PATHOLOGIES = {
     "pAtrial",
     "pPulmonale",
@@ -349,8 +350,12 @@ def _normalize_case_template(raw, template_id):
     if "blutdruck" in start_values:
         blood_pressure = start_values["blutdruck"]
         # isdigit() ließe Zeichen wie „²“ zu, an denen int() scheitert.
-        match = isinstance(blood_pressure, str) and re.fullmatch(
-            r"\s*([0-9]{1,3})\s*/\s*([0-9]{1,3})\s*", blood_pressure
+        match = (
+            isinstance(blood_pressure, str)
+            and len(blood_pressure) <= CASE_TEMPLATE_MAX_BLOOD_PRESSURE_CHARS
+            and re.fullmatch(
+                r"\s*([0-9]{1,3})\s*/\s*([0-9]{1,3})\s*", blood_pressure
+            )
         )
         if not match:
             raise CaseTemplateError(
@@ -454,6 +459,8 @@ def _case_template_path(template_id):
     if (
         not isinstance(template_id, str)
         or Path(template_id).name != template_id
+        or "/" in template_id
+        or "\\" in template_id
         or Path(template_id).suffix.lower() != ".bp"
     ):
         raise CaseTemplateError("Ungültige Fallvorlagen-Auswahl.")

@@ -131,8 +131,8 @@
         let response;
         try {
             response = await fetch(url, options);
-        } catch (_) {
-            throw new Error(t(errorKey));
+        } catch (error) {
+            throw new Error(t(errorKey), { cause: error });
         }
         const result = await response.json().catch(() => ({}));
         if (!response.ok) {
