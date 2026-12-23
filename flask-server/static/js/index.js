@@ -267,7 +267,7 @@ if (languageSelect && languageSelectMenu) {
         if (!items.length) return;
 
         const currentIndex = items.indexOf(document.activeElement);
-        let nextIndex = currentIndex;
+        let nextIndex;
 
         if (event.key === "ArrowDown") nextIndex = (currentIndex + 1) % items.length;
         else if (event.key === "ArrowUp") nextIndex = (currentIndex - 1 + items.length) % items.length;
@@ -299,7 +299,10 @@ updateLanguageControls();
 window.addEventListener("taviq-language-change", updateLanguageControls);
 window.addEventListener("taviq-language-lock-change", updateLanguageControls);
 
+let modalReturnFocus = null;
+
 function showModal(modal) {
+    modalReturnFocus = document.activeElement;
     modal.classList.add("show");
     document.body.style.overflow = "hidden";
 }
@@ -312,6 +315,8 @@ function closeModal(modal) {
 
     if (!document.querySelector(".modal-overlay.show")) {
         document.body.style.overflow = "";
+        modalReturnFocus?.focus?.();
+        modalReturnFocus = null;
     }
 }
 
@@ -344,8 +349,8 @@ async function apiRequest(url, options = {}, errorKey = null) {
                 ...(options.headers || {})
             }
         });
-    } catch (_) {
-        throw new Error(t(errorKey || "common.errors.requestFailed"));
+    } catch (error) {
+        throw new Error(t(errorKey || "common.errors.requestFailed"), { cause: error });
     }
 
     const data = await response.json().catch(() => ({}));
@@ -470,6 +475,8 @@ function updateStatistics() {
 // SIMULATIONSKARTEN
 // =========================================
 
+let iconsPending = true;
+
 function createSessionCard(session) {
     const card = document.createElement("article");
     card.className = "session-card";
@@ -542,6 +549,7 @@ function updateSessionCard(card, session) {
     if (card.dataset.sourceContent !== content) {
         card.innerHTML = content;
         card.dataset.sourceContent = content;
+        iconsPending = true;
     }
 }
 
@@ -578,7 +586,11 @@ function renderSessions() {
         if (!currentIds.has(card.dataset.sessionCardId)) card.remove();
     });
 
-    if (window.lucide) window.lucide.createIcons();
+    // createIcons() ersetzt alle Icons der Seite: nur nach echten Änderungen.
+    if (iconsPending && window.lucide) {
+        window.lucide.createIcons();
+        iconsPending = false;
+    }
     updateStatistics();
 }
 
@@ -622,7 +634,7 @@ function readCaseTemplateIdList(key) {
     try {
         const value = JSON.parse(localStorage.getItem(key) || "[]");
         return Array.isArray(value) ? value.filter(id => typeof id === "string") : [];
-    } catch (_) {
+    } catch {
         return [];
     }
 }
@@ -634,7 +646,9 @@ function writeCaseTemplateIdList(key, ids) {
                 ? RECENT_CASE_TEMPLATES_LIMIT
                 : FAVORITE_CASE_TEMPLATES_LIMIT
         )));
-    } catch (_) {}
+    } catch {
+        // Favorites and recent templates are best-effort when storage is unavailable.
+    }
 }
 
 function getFavoriteCaseTemplateIds() {
@@ -660,11 +674,11 @@ function renderCaseTemplateCards(selectedId) {
 
     const favorites = getFavoriteCaseTemplateIds();
     const recent = readCaseTemplateIdList(RECENT_CASE_TEMPLATES_KEY);
+    const recentRank = id => recent.includes(id) ? recent.indexOf(id) : recent.length;
     const templates = Array.from(caseTemplateById.values()).sort((a, b) => {
         const favoriteDiff = Number(favorites.has(b.id)) - Number(favorites.has(a.id));
         if (favoriteDiff !== 0) return favoriteDiff;
-        const recentDiff = recent.indexOf(a.id) - recent.indexOf(b.id);
-        if (recentDiff !== 0 && recentDiff > -8 && recent.indexOf(b.id) > -1) return recentDiff;
+        if (recentRank(a.id) !== recentRank(b.id)) return recentRank(a.id) - recentRank(b.id);
         return a.name.localeCompare(b.name);
     });
 
@@ -847,7 +861,7 @@ async function loadCaseTemplates() {
         updateCaseTemplateSelection();
         renderCaseTemplateCards(pendingCaseTemplateId);
         updateCaseTemplateLoadStatus(result);
-    } catch (error) {
+    } catch {
         if (requestSequence !== caseTemplateLoadSequence) return;
         caseTemplateById = new Map();
         caseTemplateCatalogReady = false;
@@ -1136,7 +1150,9 @@ async function joinSession(role) {
                 console.error("Reservierte Rolle konnte nach Speicherfehler nicht freigegeben werden:", releaseError);
             }
 
-            throw new Error(t("home.errors.sessionTokenCouldNotBeSaved"));
+            throw new Error(t("home.errors.sessionTokenCouldNotBeSaved"), {
+                cause: storageError
+            });
         }
 
         const monitorType = result.monitor_type === "k3" ||
@@ -1239,7 +1255,7 @@ async function loadServerInfo() {
         });
         document.getElementById("qr-server-url").textContent = info.url;
 
-    } catch (error) {
+    } catch {
         setTranslatedText(addressElement, "instructor.errors.ipadIpUnavailable");
         addressElement.disabled = true;
     }
@@ -1286,7 +1302,7 @@ document.getElementById("server-address")?.addEventListener("click", () => {
     let alreadyPlayed = false;
     try {
         alreadyPlayed = sessionStorage.getItem(introKey) === "1";
-    } catch (error) {
+    } catch {
         // Die Startseite bleibt auch ohne verfügbaren Session Storage nutzbar.
     }
 
@@ -1298,7 +1314,7 @@ document.getElementById("server-address")?.addEventListener("click", () => {
 
     try {
         sessionStorage.setItem(introKey, "1");
-    } catch (error) {
+    } catch {
         // Das Intro läuft auch ohne verfügbaren Session Storage normal ab.
     }
 

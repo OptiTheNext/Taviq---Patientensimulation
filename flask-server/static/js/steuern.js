@@ -129,7 +129,6 @@ let ecgPathologyConfig = {
 const MIN_BP_GAP = 20;
 
 const TRANSITION_TICK_MS = 100;
-const TRANSITION_SEND_INTERVAL = 1000;
 
 let vitalTransition = null;
 let vitalTransitionInterval = null;
@@ -905,20 +904,10 @@ function sendSimulationData(
 
     const simulationData = getSimulationData();
 
-    console.log(
-        "Sende Simulationsdaten:",
-        simulationData
-    );
-
     controlSocket.emit(
         "simulation_update",
         simulationData,
         response => {
-
-            console.log(
-                "Antwort des Servers:",
-                response
-            );
 
             if (response && response.success) {
 
@@ -1564,7 +1553,7 @@ function updateAllMonitorPreviews() {
 // BLUTDRUCK-SICHERHEIT
 // =========================================
 
-function setBloodPressureTarget(sys, dia, changed = "sys") {
+function setBloodPressureTarget(sys, dia) {
 
     const sysSlider = document.getElementById("bpSysSlider");
     const diaSlider = document.getElementById("bpDiaSlider");
@@ -1600,7 +1589,7 @@ function setBloodPressureTarget(sys, dia, changed = "sys") {
 // VITALPARAMETER SCHIEBEREGLER
 // =========================================
 
-function updateVitalFromSlider(key, changed = null) {
+function updateVitalFromSlider(key) {
 
     const vital = vitals[key];
 
@@ -1615,8 +1604,7 @@ function updateVitalFromSlider(key, changed = null) {
 
         setBloodPressureTarget(
             Number(sysSlider.value),
-            Number(diaSlider.value),
-            changed
+            Number(diaSlider.value)
         );
 
     } else {
@@ -1644,14 +1632,14 @@ Object.keys(vitals).forEach(key => {
             sysSlider.min = MIN_BP_GAP;
 
             sysSlider.addEventListener("input", () => {
-                updateVitalFromSlider("bp", "sys");
+                updateVitalFromSlider("bp");
             });
         }
 
         if (diaSlider) {
 
             diaSlider.addEventListener("input", () => {
-                updateVitalFromSlider("bp", "dia");
+                updateVitalFromSlider("bp");
             });
         }
 
@@ -2003,7 +1991,7 @@ function finishVitalTransition() {
 
     applyTransitionValues(target);
 
-    sendSimulationData(
+    const sent = sendSimulationData(
         "instructor.content.allVitalSignsTransferred",
         true
     );
@@ -2022,7 +2010,9 @@ function finishVitalTransition() {
     if (transferStatus) {
         setTranslatedText(
             transferStatus,
-            "instructor.content.transferComplete"
+            sent
+                ? "instructor.content.transferComplete"
+                : "instructor.errors.transferFailed"
         );
     }
 
@@ -2031,7 +2021,9 @@ function finishVitalTransition() {
         "instructor.content.allTargetValuesReached"
     );
 
-    showToast("instructor.content.allVitalSignsTransferred");
+    showToast(sent
+        ? "instructor.content.allVitalSignsTransferred"
+        : "instructor.errors.monitorConnectionUnavailable");
 }
 
 
@@ -2697,6 +2689,8 @@ document.addEventListener("keydown", event => {
 
     if (event.key === "Escape") {
         closeAlarmModal();
+        closeResusModal();
+        closeECGPathologyModal();
     }
 });
 
@@ -3710,10 +3704,12 @@ updateEtco2PathologyLabel();
 etco2PathologyMenu?.querySelectorAll("[data-etco2-pathology]").forEach(button => {
     button.addEventListener("click", () => {
         const pathology = button.dataset.etco2Pathology;
-        selectedEtco2Pathology = pathology;
-        if (controlSocket?.connected) {
-            controlSocket.emit("etco2_pathology_update", { pathology });
+        if (!controlSocket?.connected) {
+            showToast("instructor.errors.monitorConnectionUnavailable");
+            return;
         }
+        selectedEtco2Pathology = pathology;
+        controlSocket.emit("etco2_pathology_update", { pathology });
         updateEtco2PathologyLabel();
         etco2PathologyMenu.hidden = true;
     });
@@ -3993,7 +3989,7 @@ document.getElementById("resusApplyButton")
             if (typeof showToast === "function") {
                 showToast("instructor.content.monitorRoleReleased");
             }
-        } catch (_) {
+        } catch {
             window.alert(i18n.t("instructor.errors.releaseFailed"));
         } finally {
             releaseInProgress = false;

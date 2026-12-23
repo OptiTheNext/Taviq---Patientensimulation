@@ -892,7 +892,8 @@
                     );
 
                     throw new Error(
-                        `Der Server lieferte keine gültige JSON-Antwort (HTTP ${response.status}). Bitte Browser-Konsole prüfen.`
+                        `Der Server lieferte keine gültige JSON-Antwort (HTTP ${response.status}). Bitte Browser-Konsole prüfen.`,
+                        { cause: parseError }
                     );
 
                 }

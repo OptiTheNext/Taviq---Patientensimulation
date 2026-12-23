@@ -423,7 +423,6 @@ function updateResuscitationRhythm(pathologies) {
 
     let selectedIndex = 0;
     let confirmedCurve = null;
-    let selectedVital = null;
 
     // Socket wird später initialisiert
     let monitorSocket = null;
@@ -915,7 +914,6 @@ function setPagerPhase(data) {
 
     let nibpMeasurementActive = false;
     let nibpMeasurementInterval = null;
-    let nibpMeasurementStartedAt = null;
 
     let lastNIBPMeasurement = null;
 
@@ -934,7 +932,6 @@ function setPagerPhase(data) {
         window.LB15Audio?.stopNIBP();
         nibpMeasurementInterval = null;
         nibpMeasurementActive = false;
-        nibpMeasurementStartedAt = null;
 
         const measuredSystolic = measurementValues.systolic;
         const measuredDiastolic = measurementValues.diastolic;
@@ -1126,15 +1123,8 @@ function updateNIBDDisplay() {
 
         if (!visibility) return;
 
-        const mapping = {
-            hr: "HR",
-            bp: "NIBP",
-            af: "AF",
-            co2: "CO2",
-            spo2: "SpO2"
-        };
-
-        Object.entries(mapping).forEach(([key, vital]) => {
+        const keys = ["hr", "bp", "af", "co2", "spo2"];
+        keys.forEach(key => {
 
             if (typeof visibility[key] !== "boolean") return;
 
@@ -1534,7 +1524,7 @@ function updateNIBDDisplay() {
 
     let selectedEnergyIndex = 0;
     let functionMode = null;
-    let currentResusRhythm = "Nicht angegeben";
+    let currentResusRhythm = "NONE";
 
     // AED – Analysezustand
     const AED_SHOCKABLE_RHYTHMS = [
@@ -1564,6 +1554,7 @@ function updateNIBDDisplay() {
     // AED-Schritt 4: CPR-Zyklus und Reanimationsstatistik
     const AED_CPR_CYCLE_DURATION = 120 * 1000;
     let aedCPRCycleInterval = null;
+    let lastSentAEDCountdown = null;
     let aedCPRCycleStartedAt = null;
     let aedCPRCycleEndsAt = null;
     let aedTotalCPRTimeMs = 0;
@@ -1771,11 +1762,14 @@ function updateNIBDDisplay() {
             aedShockCountText.textContent = String(aedShockCount);
         }
 
-        // Kompakte Restzeit an die Dozentenansicht übertragen.
-        if (monitorSocket?.connected) {
+        // Die Dozentenansicht zeigt ganze Sekunden; häufiger senden bringt nichts.
+        const active = aedCPRCycleStartedAt !== null;
+        const countdown = active ? Math.ceil(remaining / 1000) : null;
+        if (monitorSocket?.connected && countdown !== lastSentAEDCountdown) {
+            lastSentAEDCountdown = countdown;
             monitorSocket.emit("resus_analysis_countdown_update", {
-                active: aedCPRCycleStartedAt !== null,
-                remaining: aedCPRCycleStartedAt !== null ? remaining / 1000 : null
+                active,
+                remaining: countdown
             });
         }
     }
@@ -2115,7 +2109,7 @@ function showAlarmNotice(messageKey, duration = 3000) {
 
             {
                 id: "SPO2_HIGH",
-                curveVisible: curveVisibility.spo2,
+                curveVisible: curveVisibility.spo2 && lb15Spo2SensorConnected,
                 value: vitalValues.SpO2,
                 limit: settings.SpO2.upper,
                 condition: vitalValues.SpO2 > settings.SpO2.upper,
@@ -2125,7 +2119,7 @@ function showAlarmNotice(messageKey, duration = 3000) {
 
             {
                 id: "SPO2_LOW",
-                curveVisible: curveVisibility.spo2,
+                curveVisible: curveVisibility.spo2 && lb15Spo2SensorConnected,
                 value: vitalValues.SpO2,
                 limit: settings.SpO2.lower,
                 condition: vitalValues.SpO2 < settings.SpO2.lower,
@@ -2421,7 +2415,6 @@ if (alarmNoticeActive) {
 
             const vital = box.dataset.vital;
 
-            selectedVital = vital;
 
             if (displayMessage && vitalConfig[vital]) {
                 displayMessage.textContent = t("monitor.messages.vitalSelected", {
@@ -2661,20 +2654,6 @@ if (alarmNoticeActive) {
     }
 
 
-    function closeOverlay() {
-
-        if (!overlayOpen) return;
-
-        closeOverlaySilently();
-
-        if (displayMessage) {
-            displayMessage.textContent = t("monitor.status.settingsClosed");
-        }
-
-        updateSelection();
-    }
-
-
     function closeOverlaySilently() {
 
         if (!overlayOpen) return;
@@ -2895,7 +2874,6 @@ if (alarmNoticeActive) {
 
         const initialPressure = settings.NIBP.initialPressure;
         const startTime = getSimulationNow();
-        nibpMeasurementStartedAt = startTime;
 
         const totalDuration =
             NIBP_INFLATION_DURATION +
@@ -3019,7 +2997,6 @@ if (alarmNoticeActive) {
         window.LB15Audio?.stopNIBP();
         nibpMeasurementInterval = null;
         nibpMeasurementActive = false;
-        nibpMeasurementStartedAt = null;
         if (bpCuffPressure) {
             bpCuffPressure.classList.remove("nibp-cuff-deflating");
             bpCuffPressure.style.display = "none";
@@ -3254,7 +3231,7 @@ if (alarmNoticeActive) {
             primer.lang = window.TaviqI18n?.locale?.() || "de-DE";
             primer.volume = 0;
             window.speechSynthesis.speak(primer);
-        } catch (error) {
+        } catch {
             speechOutputPrimed = false;
         }
     }
@@ -3417,7 +3394,6 @@ if (alarmNoticeActive) {
             updateCPRElectrodeDisplay();
 
             const rhythmLabelKey = AED_RHYTHM_LABELS[rhythm];
-            const rhythmLabel = rhythmLabelKey ? t(rhythmLabelKey) : rhythm;
 
             logHelperAction(
                 "monitor.events.aedAnalysisCompleted",
@@ -3895,7 +3871,6 @@ if (alarmNoticeActive) {
 
         const vital = box.dataset.vital;
 
-        selectedVital = vital;
 
         openOverlay(vital);
     }
@@ -4004,7 +3979,6 @@ if (alarmNoticeActive) {
                 waveforms.length +
                 vitalBoxes.indexOf(this);
 
-            selectedVital = vital;
 
             updateSelection();
         });
@@ -4027,7 +4001,6 @@ if (alarmNoticeActive) {
                 selectedIndex =
                     waveforms.length + index;
 
-                selectedVital = vital;
 
                 updateSelection();
                 openOverlay(vital);
@@ -4058,14 +4031,6 @@ if (alarmNoticeActive) {
     ===================================== */
 
     const ECG_RECORDING_DURATION = 20;
-
-    const ECG_LEADS = [
-        "I", "II", "III",
-        "aVR", "aVL", "aVF",
-        "V1", "V2", "V3",
-        "V4", "V5", "V6",
-        "II-long"
-    ];
 
     let ecgRecordingActive = false;
     let ecgRecordingInterval = null;
@@ -5508,7 +5473,6 @@ const leadRows = hasChestLeads
                 selectedIndex =
                     waveforms.length + nibpIndex;
 
-                selectedVital = "NIBP";
 
                 updateSelection();
 
@@ -5693,6 +5657,11 @@ const leadRows = hasChestLeads
                 if (aedModeActive) {
                     stopAEDCPRCycle("monitor.reasons.monitorSwitchedOff");
                     aedModeActive = false;
+                    aedAnalysisInProgress = false;
+                    if (aedAnalysisTimeout !== null) {
+                        clearTimeout(aedAnalysisTimeout);
+                        aedAnalysisTimeout = null;
+                    }
                     logHelperAction(
                         "monitor.events.aedModeEndedByMonitorPowerOff",
                         { categoryKey: "monitor.eventCategories.aed" }
@@ -5707,6 +5676,8 @@ const leadRows = hasChestLeads
 
                 resetAllAlarms();
 
+                if (nibpMeasurementActive) stopNIBPMeasurement();
+                if (pacerRunning) stopPacing();
                 setPacerState(false);
 
                 if (analyzeButton) {
@@ -6057,16 +6028,12 @@ const leadRows = hasChestLeads
 
             monitorSocket.on("simulation_update", data => {
 
-                console.log(
-                    "Neue Simulationsdaten empfangen:",
-                    data
-                );
-
                 if (!data) return;
 
                 applySimulationPauseState(data);
 
                 // Pacer-Schwelle und Pacerstatus übernehmen
+                const previousPacerThreshold = pacerThreshold;
                 if (data.ecgPathologies && Number.isFinite(Number(data.ecgPathologies.pacerThreshold))) {
                     pacerThreshold = Number(data.ecgPathologies.pacerThreshold);
                 }
@@ -6075,6 +6042,11 @@ const leadRows = hasChestLeads
                         window.setLB15ECGPacerState(data.pacer);
                     }
                 }
+                // Capture sofort neu bewerten, nicht erst bei der nächsten Eingabe.
+                if (pacerRunning && pacerThreshold !== previousPacerThreshold) {
+                    renderPacerControls();
+                    sendPacerState();
+                }
 
                 // AED: Defibrillationselektroden übernehmen
                 if (typeof data.defibPadsConnected === "boolean") {
@@ -6082,6 +6054,8 @@ const leadRows = hasChestLeads
                     defibPadsConnected = data.defibPadsConnected;
 
                     if (!defibPadsConnected) {
+
+                        if (pacerRunning) stopPacing();
 
                         if (aedShockSequenceActive) {
                             stopCharging();
@@ -6140,15 +6114,9 @@ if (data.ecgPathologies) {
     const rhythmKey = data.ecgPathologies.rhythm || "NONE";
     currentAEDRhythm = rhythmKey;
 
-    const nextRhythm =
-        (AED_RHYTHM_LABELS[rhythmKey] ? t(AED_RHYTHM_LABELS[rhythmKey]) : null) ||
-        (rhythmKey === "NONE"
-            ? t("monitor.rhythms.noResuscitationRhythm")
-            : String(rhythmKey));
+    if (rhythmKey !== currentResusRhythm) {
 
-    if (nextRhythm !== currentResusRhythm) {
-
-        currentResusRhythm = nextRhythm;
+        currentResusRhythm = rhythmKey;
 
         logHelperAction(
             "monitor.events.resuscitationRhythmSet",
@@ -6397,7 +6365,11 @@ if (data.ecgPathologies) {
             if (active) {
                 lb15Page.classList.remove("is-fullscreen");
                 if (document.fullscreenElement && document.exitFullscreen) {
-                    try { await document.exitFullscreen(); } catch (error) {}
+                    try {
+                        await document.exitFullscreen();
+                    } catch {
+                        // The CSS fullscreen state is already cleared.
+                    }
                 }
             } else {
                 lb15Page.classList.add("is-fullscreen");
@@ -6405,7 +6377,7 @@ if (data.ecgPathologies) {
                     try {
                         await lb15Page.requestFullscreen();
                         lb15Page.classList.remove("is-fullscreen");
-                    } catch (error) {
+                    } catch {
                         // CSS-Fallback bleibt aktiv, z. B. in iOS Safari.
                     }
                 }

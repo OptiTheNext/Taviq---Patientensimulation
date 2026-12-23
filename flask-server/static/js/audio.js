@@ -254,7 +254,9 @@
 
             try {
                 oscillator.stop();
-            } catch (error) {}
+            } catch {
+                // stop() may reject an oscillator that has already stopped.
+            }
 
         });
 
@@ -376,7 +378,9 @@
 
             try {
                 source.stop(now + 0.06);
-            } catch (error) {}
+            } catch {
+                // stop() may reject a sound node that has already stopped.
+            }
         });
         nibpSoundNodes.clear();
         nibpContinuousSoundActive = false;
@@ -925,7 +929,9 @@
 
             try {
                 oscillator.stop();
-            } catch (error) {}
+            } catch {
+                // stop() may reject an oscillator that has already stopped.
+            }
 
         });
 
@@ -1045,7 +1051,9 @@
             oscillator.stop(
                 now + CONFIG.charging.fadeOutDuration + 0.01
             );
-        } catch (error) {}
+        } catch {
+            // stop() may reject an oscillator that has already stopped.
+        }
     }
 
 
@@ -1204,7 +1212,9 @@
 
             try {
                 oscillator.stop();
-            } catch (error) {}
+            } catch {
+                // stop() may reject an oscillator that has already stopped.
+            }
 
         });
 

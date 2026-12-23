@@ -3,7 +3,10 @@
 import pytest
 
 
-@pytest.mark.parametrize("value", ["120/²", "²/80", "9" * 5000 + "/80", 120, "120"])
+@pytest.mark.parametrize(
+    "value",
+    ["120/²", "²/80", "9" * 5000 + "/80", " " * 5000 + "120/80", 120, "120"],
+)
 def test_invalid_blood_pressure_is_rejected_without_server_error(
     client, taviq_module, monkeypatch, tmp_path, value
 ):
@@ -13,6 +16,17 @@ def test_invalid_blood_pressure_is_rejected_without_server_error(
     )
     assert response.status_code == 400
     assert response.get_json()["error_code"] == "invalid_blood_pressure"
+
+
+def test_blood_pressure_allows_normal_whitespace(
+    client, taviq_module, monkeypatch, tmp_path
+):
+    monkeypatch.setitem(taviq_module.app.config, "CASE_TEMPLATE_DIR", str(tmp_path))
+    response = client.post(
+        "/api/case-templates",
+        json={"name": "Fall", "startwerte": {"blutdruck": " 120 / 80 "}},
+    )
+    assert response.status_code == 201
 
 
 def test_one_broken_template_does_not_hide_the_others(
