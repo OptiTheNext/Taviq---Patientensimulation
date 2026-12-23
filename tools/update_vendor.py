@@ -15,20 +15,20 @@ import urllib.request
 
 SERVER = Path(__file__).resolve().parents[1] / "flask-server"
 VENDOR = SERVER / "static" / "vendor"
-BOOTSTRAP, LUCIDE, SOCKET_IO = "bootstrap@5.3.8", "lucide@1.95.0", "socket.io-client@4.7.5"
+BOOTSTRAP, LUCIDE, SOCKET_IO = "bootstrap@5.3.9", "lucide@1.95.0", "socket.io-client@4.8.4"
 
 # SHA-256 der Dateien aus den offiziellen npm-Paketen
 SOURCES = {
-    f"{BOOTSTRAP}/dist/css/bootstrap.css": "4a50207b956a4ab943640ee993118b554a34e96a23261cfe58b9aa1807a7849b",
-    f"{BOOTSTRAP}/LICENSE": "4620c84ad5ce8602ff65640ed6b7c8b78ebb9e036584f0ebc1ccc88206a4bb51",
+    f"{BOOTSTRAP}/dist/css/bootstrap.css": "ec743fa098b0dc109177873c05296547234dcff6777c5a7d7324974a1aa4c172",
+    f"{BOOTSTRAP}/LICENSE": "bc0cd18d94c028f1c0b62ec9fdaddcb9921c1e07c29cf52dc7df8cca9daf2488",
     f"{LUCIDE}/dist/umd/lucide.js": "65babc3dfd8d4f96719d82213c4750a4773dcd9af9de7679923f50549df92fee",
     f"{LUCIDE}/LICENSE": "b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57",
-    f"{SOCKET_IO}/dist/socket.io.min.js": "73eba16bc895fdfa454e27ecb80def31ede8d861f99e175ff93b110eabec044f",
-    f"{SOCKET_IO}/LICENSE": "62e2032a1e1458b1d92a62f5fc51be48e08b95062295c91a9f3bd3686809d37e",
+    f"{SOCKET_IO}/dist/socket.io.min.js": "d5d79a35039e860b32bdef4795528b05c2f788d4b2d9dacc913120e2878f7b3f",
+    f"{SOCKET_IO}/LICENSE": "73cb68c437d59e066f9386ef97be57298df4db119fdbd7d7150817c6dbd9f189",
     # In socket.io.min.js enthaltene Pakete mit eigenem Urhebervermerk
-    "engine.io-client@6.5.4/LICENSE": "bb996a5665c8e18041251e833e52b590f0da5050c1878aa3e3a47f71bb16fa6d",
+    "engine.io-client@6.6.7/LICENSE": "70aebb46c7195354683546b0ffebd5989cb18e726e715d9ba71d964f929f0075",
     "engine.io-parser@5.2.3/LICENSE": "d96e657000a00ad35280309c8a3d66db9c575efaa652720b82e619185581c835",
-    "socket.io-parser@4.2.4/LICENSE": "56b7b228fde8d638cc7f1c3d0022cf111764083ac4f803b7a50a90388dce3788",
+    "socket.io-parser@4.2.7/LICENSE": "7fcf6b69636551493328a8cd9a5241843d7b246b3c42ed7b06c777fc5f044b86",
     "@socket.io/component-emitter@3.1.2/LICENSE": "0f0b408b8b871d983e767528c6dc51e0ad7efaa022890c449fe2b2e1ee24dbb7",
 }
 
@@ -101,7 +101,7 @@ def build_bootstrap(css, source):
     css = re.sub(r"/\*.*?\*/", "", css, flags=re.S).replace('@charset "UTF-8";', "")
     return (
         '@charset "UTF-8";\n'
-        "/*!\n * Bootstrap v5.3.8 (https://getbootstrap.com/)\n"
+        "/*!\n * Bootstrap v5.3.9 (https://getbootstrap.com/)\n"
         " * Copyright 2011-2025 The Bootstrap Authors\n"
         " * Licensed under MIT, siehe LICENSE.txt\n"
         " * Gekürzter Auszug für TAVIQ, erzeugt mit tools/update_vendor.py\n */\n"

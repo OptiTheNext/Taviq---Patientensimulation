@@ -68,7 +68,7 @@ def test_css_excerpt_keeps_only_used_rules(update_vendor):
 
 def test_socket_io_client_is_the_unmodified_release(update_vendor):
     content = (VENDOR / "socket.io" / "socket.io.min.js").read_bytes()
-    expected = update_vendor.SOURCES["socket.io-client@4.7.5/dist/socket.io.min.js"]
+    expected = update_vendor.SOURCES["socket.io-client@4.8.4/dist/socket.io.min.js"]
     digest = update_vendor.hashlib.sha256(content.replace(b"\r\n", b"\n")).hexdigest()
     assert digest == expected
 

@@ -264,6 +264,11 @@
     ["circle", { cx: "13", cy: "7", r: "1", fill: "currentColor" }],
     ["rect", { x: "8", y: "2", width: "14", height: "14", rx: "2" }]
   ];
+  const Info = [
+    ["circle", { cx: "12", cy: "12", r: "10" }],
+    ["path", { d: "M12 16v-4" }],
+    ["path", { d: "M12 8h.01" }]
+  ];
   const Languages = [
     ["path", { d: "m5 8 6 6" }],
     ["path", { d: "m4 14 6-6 2-3" }],
@@ -403,7 +408,7 @@
     ]
   ];
 
-  const iconAndAliases = { Activity, ArrowRight, ChartNoAxesColumnIncreasing, Check, ClipboardList, ClipboardPlus, Droplet, Eye, EyeOff, FastForward, FilePenLine, Files, FolderKanban, FolderOpen, Globe, Images, Languages, LoaderCircle, LockKeyhole, Monitor, Moon, Palette, Pause, Play, Plus, Radio, RefreshCw, Send, ShieldCheck, Siren, SlidersHorizontal, Square, Sun, UserRound, Wind, X, Zap };
+  const iconAndAliases = { Activity, ArrowRight, ChartNoAxesColumnIncreasing, Check, ClipboardList, ClipboardPlus, Droplet, Eye, EyeOff, FastForward, FilePenLine, Files, FolderKanban, FolderOpen, Globe, Images, Info, Languages, LoaderCircle, LockKeyhole, Monitor, Moon, Palette, Pause, Play, Plus, Radio, RefreshCw, Send, ShieldCheck, Siren, SlidersHorizontal, Square, Sun, UserRound, Wind, X, Zap };
 
   const createIcons = ({
     icons = iconAndAliases,
