@@ -454,7 +454,7 @@
 
 
 {% block scripts %}
-<script src="https://unpkg.com/lucide@latest"></script>
+<script src="{{ url_for('static', filename='vendor/lucide/lucide.js') }}"></script>
 <script>window.lucide?.createIcons();</script>
 <script src="{{ url_for('static', filename='js/index.js') }}"></script>
 {% endblock %}
